@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
+using AF.TapeDeck.Infrastructure;
 using AF.TapeDeck.ViewModels;
 
 namespace AF.TapeDeck;
@@ -121,6 +122,14 @@ public partial class RecorderDeck : UserControl
         {
             await recorder.FinishAsync();
             await recorder.DisposeAsync();
+        }
+        catch (Exception ex)
+        {
+            // Ausschalten darf nie den Player mitreißen: protokollieren, melden, Gerät trotzdem ausschalten
+            ErrorLog.Write("Recorder switch-off", ex);
+            DeckMessage.Show(Window.GetWindow(this), "Recorder switched off",
+                $"The recorder could not be shut down cleanly: {ex.Message}{Environment.NewLine}Details: {ErrorLog.FilePath}",
+                DeckMessageKind.Warning);
         }
         finally
         {

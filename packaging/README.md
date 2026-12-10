@@ -7,7 +7,7 @@ Es gibt zwei Wege, AF.TAPEDECK zu verteilen:
 | Erstellung | **automatisch bei jedem Release-Build** | manuell mit `Build-Msix.ps1` |
 | Ergebnis | `artifacts\setup\AF.TapeDeck-Setup-<Version>.exe` | `artifacts\AF.TapeDeck_<Version>_<Arch>.msix` |
 | Zertifikat nötig | nein (Signieren optional) | ja, sonst nicht installierbar |
-| .NET-Laufzeit | wird bei Bedarf vom Setup nachgeladen | im Paket enthalten |
+| .NET-Laufzeit | enthalten (self-contained, win-x64) | im Paket enthalten |
 
 ```
 packaging/
@@ -48,7 +48,7 @@ packaging/
 
 Das Postbuild-Ziel `CreateSetupAfterReleaseBuild` in `AF.TapeDeck.csproj` übersetzt nach jedem Build in der Konfiguration **Release** das Skript `innosetup\AF.TapeDeck.iss` – in Visual Studio wie mit `dotnet build -c Release`.
 
-- **Quelle** ist die Build-Ausgabe `bin\Release\net10.0-windows10.0.19041.0` (ohne `.pdb` und XML-Dokumentation). Es gibt also kein zweites, verschachteltes Publish.
+- **Quelle** ist die Build-Ausgabe `bin\Release\net10.0-windows10.0.19041.0\win-x64` (ohne `.pdb` und XML-Dokumentation). Das Projekt ist **self-contained** (`win-x64`): Die .NET-10-Laufzeit liegt in der Build-Ausgabe und wird mitinstalliert; ein zweites, verschachteltes Publish gibt es nicht. Bei `dotnet publish` entsteht kein Setup.
 - **ffmpeg.exe** kommt direkt aus `third-party\ffmpeg` und wird neben `AF.TapeDeck.exe` installiert; vorhandene `LICENSE*`-Dateien landen in `licenses\ffmpeg`. Bei jedem Build (auch Debug) wird `ffmpeg.exe` außerdem in die Build-Ausgabe kopiert.
 - **Version** kommt aus `<Version>` im Projekt.
 - **Fehlermeldungen** in der Fehlerliste:
@@ -61,7 +61,7 @@ Das Postbuild-Ziel `CreateSetupAfterReleaseBuild` in `AF.TapeDeck.csproj` übers
   | `Error on line …` | Fehler im Skript, z. B. „benötigt Inno Setup 7“ bei einer älteren `ISCC.exe` |
 
 - **Abschalten** für einen einzelnen Build: `dotnet build -c Release -p:SkipSetup=true`.
-- Builds mit RuntimeIdentifier (z. B. `dotnet publish -r win-x64`, auch das MSIX-Skript) lösen das Setup nicht aus.
+- `dotnet publish` (auch im MSIX-Skript) löst das Setup nicht aus.
 
 Manuell übersetzen (nach einem Release-Build):
 
@@ -83,7 +83,7 @@ Die Vorlagen liegen als SVG in `Assets\Source`. Nach einer Änderung die PNGs in
 
 - **Installation ohne Administratorrechte** für den aktuellen Benutzer (`%LocalAppData%\Programs\AF.TapeDeck`); auf Wunsch im Dialog für alle Benutzer (`Programme`, dann mit UAC).
 - **Sprachen:** Englisch und Deutsch (Auswahl nach Systemsprache).
-- **.NET 10 Desktop Runtime:** Fehlt sie, zeigt die Zusammenfassung einen Hinweis; das Setup lädt die aktuelle x64-Runtime von Microsoft (`aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe`) herunter und installiert sie mit Fortschrittsanzeige (eigener UAC-Dialog). Scheitert das, kann der Benutzer abbrechen oder trotzdem fortfahren.
+- **.NET 10:** Die Laufzeit ist im Setup enthalten (self-contained); auf dem Ziel-PC muss nichts vorinstalliert werden, eine Internetverbindung ist nicht nötig.
 - **ffmpeg.exe** neben `AF.TapeDeck.exe` (mit Lizenztexten in `licenses\ffmpeg`, falls abgelegt).
 - **Startmenü**, optional **Desktopsymbol**, Start nach der Installation.
 - **Dateizuordnungen** (Aufgaben, standardmäßig an):

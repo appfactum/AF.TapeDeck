@@ -26,8 +26,14 @@
     <Description>Music player in the style of a late-80s cassette deck.</Description>
     <!-- Programmsymbol der EXE (Explorer, Fenster und Taskleiste ohne MSIX) -->
     <ApplicationIcon>AF.TapeDeck.ico</ApplicationIcon>
-    <!-- Zielplattformen für das optionale MSIX-Paket (packaging\Build-Msix.ps1, self-contained) -->
+    <!-- Self-contained: die .NET-10-Laufzeit liegt in der Build-Ausgabe und im Setup;
+         auf dem Ziel-PC muss nichts vorinstalliert sein. Standard ist x64 (läuft auf
+         ARM64 per Emulation); das MSIX-Skript baut zusätzlich win-arm64 (-r überschreibt). -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <SelfContained>true</SelfContained>
+    <!-- Nur englische und deutsche Ressourcen der Laufzeit mitnehmen (spart Platz im Setup) -->
+    <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
     <!-- XML-Dokumentation erzeugen: sichert die Dokumentationsregel (Summary je Klasse/Methode) ab -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
@@ -62,12 +68,12 @@
   <!-- Postbuild bei "Release": Setup mit Inno Setup 7 erstellen (packaging\innosetup\AF.TapeDeck.iss).
        - ISCC.exe kommt immer aus der Umgebungsvariablen INNOSETUP_ISCC (Pfad zu ISCC.exe oder
          zum Installationsordner von Inno Setup 7). Es wird nicht gesucht.
-       - Quelle: diese Build-Ausgabe (framework-abhängig); das Setup lädt bei Bedarf die
-         .NET 10 Desktop Runtime nach. ffmpeg.exe kommt aus third-party\ffmpeg.
+       - Quelle: diese Build-Ausgabe (self-contained, mit .NET-Laufzeit, win-x64).
+         ffmpeg.exe kommt aus third-party\ffmpeg.
        - Version: aus <Version>; Ergebnis: artifacts\setup\AF.TapeDeck-Setup-<Version>.exe
-       - Nur ohne RuntimeIdentifier (also nicht beim "dotnet publish -r …" des MSIX-Skripts).
+       - Nicht bei "dotnet publish" (z. B. im MSIX-Skript, das zusätzlich SkipSetup=true setzt).
        - Abschalten: dotnet build -c Release -p:SkipSetup=true -->
-  <Target Name="CreateSetupAfterReleaseBuild" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(SkipSetup)' != 'true' and '$(RuntimeIdentifier)' == '' and '$(DesignTimeBuild)' != 'true' and '$(OS)' == 'Windows_NT'">
+  <Target Name="CreateSetupAfterReleaseBuild" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(SkipSetup)' != 'true' and '$(_IsPublishing)' != 'true' and '$(DesignTimeBuild)' != 'true' and '$(OS)' == 'Windows_NT'">
     <PropertyGroup>
       <SetupScriptPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\packaging\innosetup\AF.TapeDeck.iss'))</SetupScriptPath>
       <SetupOutputDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\artifacts\setup'))</SetupOutputDir>

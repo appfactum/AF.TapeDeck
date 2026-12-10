@@ -26,7 +26,7 @@ AF.TAPEDECK ist ein einzelnes, rahmenloses Gerät, das wenig Platz auf dem Deskt
 
 **Unterstützte Audioformate:** MP3, FLAC, AAC (`.aac`, `.m4a`) und Ogg Vorbis (`.ogg`).
 
-**Voraussetzungen:** Windows 10 (ab Version 2004) oder Windows 11 und die .NET 10 Desktop Runtime. Den Mitschnitt einer einzelnen Anwendung mit dem Recorder gibt es ab Windows 11.
+**Voraussetzungen:** Windows 10 (ab Version 2004) oder Windows 11 – weitere Software ist nicht nötig, die .NET-Laufzeit ist enthalten. Den Mitschnitt einer einzelnen Anwendung mit dem Recorder gibt es ab Windows 11.
 
 Die Frontplatte von links nach rechts:
 
@@ -41,7 +41,7 @@ Die Frontplatte von links nach rechts:
 
 ## 2. Erste Schritte
 
-**Installation:** Starten Sie `AF.TapeDeck-Setup-<Version>.exe` und folgen Sie dem Assistenten. Administratorrechte sind nicht nötig – AF.TAPEDECK wird für Sie installiert; auf Wunsch wählen Sie im ersten Dialog die Installation für alle Benutzer. Fehlt auf dem PC die .NET 10 Desktop Runtime, lädt das Setup sie von Microsoft herunter und installiert sie (dafür ist eine Internetverbindung nötig, Windows fragt dabei nach der Bestätigung). Danach erscheint AF.TAPEDECK im Startmenü, und `.tape`- und `.mixtape`-Dateien öffnen sich per Doppelklick. Deinstallieren Sie es über *Einstellungen → Apps*; Ihre Tapes, Mixtapes und Einstellungen bleiben erhalten. Alternativ gibt es ein MSIX-Paket (`AF.TapeDeck_<Version>_x64.msix`, Doppelklick → **Installieren**); meldet Windows, dass ihm nicht vertraut wird, muss zuerst das Herausgeberzertifikat installiert werden.
+**Installation:** Starten Sie `AF.TapeDeck-Setup-<Version>.exe` und folgen Sie dem Assistenten. Administratorrechte sind nicht nötig – AF.TAPEDECK wird für Sie installiert; auf Wunsch wählen Sie im ersten Dialog die Installation für alle Benutzer. Danach erscheint AF.TAPEDECK im Startmenü, und `.tape`- und `.mixtape`-Dateien öffnen sich per Doppelklick. Deinstallieren Sie es über *Einstellungen → Apps*; Ihre Tapes, Mixtapes und Einstellungen bleiben erhalten. Alternativ gibt es ein MSIX-Paket (`AF.TapeDeck_<Version>_x64.msix`, Doppelklick → **Installieren**); meldet Windows, dass ihm nicht vertraut wird, muss zuerst das Herausgeberzertifikat installiert werden.
 
 1. Starten Sie AF.TAPEDECK über das Startmenü (oder `AF.TapeDeck.exe`).
 2. Ziehen Sie Musikdateien oder einen ganzen Ordner auf den Player. Ordner werden einschließlich aller Unterordner durchsucht.

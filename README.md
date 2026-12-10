@@ -55,7 +55,7 @@ Built with C# 14 / .NET 10 and WPF, with a custom device look throughout.
 ## Requirements
 
 - Windows 10 version 2004 (build 19041) or later, Windows 11 recommended. Recording a single application needs Windows 11.
-- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) – the setup downloads and installs it if it is missing.
+- Nothing else: AF.TAPEDECK is **self-contained** – the .NET 10 runtime is included.
 
 ## Installation
 
@@ -86,7 +86,7 @@ Open `AF.TapeDeck.slnx` in Visual Studio to work on the code. Debug builds need 
 
 ### Setup (Inno Setup 7)
 
-Every **Release** build – in Visual Studio or with `dotnet build -c Release` – also creates the setup `artifacts\setup\AF.TapeDeck-Setup-<version>.exe`. It needs:
+The project builds **self-contained** for `win-x64` (the output in `bin\<configuration>\net10.0-windows10.0.19041.0\win-x64` contains the .NET runtime). Every **Release** build – in Visual Studio or with `dotnet build -c Release` – also creates the setup `artifacts\setup\AF.TapeDeck-Setup-<version>.exe`. It needs:
 
 1. **[Inno Setup 7](https://jrsoftware.org/isinfo.php)** and the environment variable **`INNOSETUP_ISCC`** with the path to `ISCC.exe`. The build takes ISCC.exe *only* from this variable and does not search for it:
 
@@ -133,7 +133,6 @@ AF.TAPEDECK works offline. Online services are used only for these features:
 | [MusicBrainz](https://musicbrainz.org) | audio CD names, recorder tags, cover search | CD table of contents (disc ID), or artist and title |
 | [Cover Art Archive](https://coverartarchive.org) | covers | release ID |
 | [GnuDB](https://gnudb.org) | audio CD names – only if you enter a contact e-mail | disc ID and that e-mail |
-| Microsoft | .NET Desktop Runtime download in the setup, if missing | – |
 
 Switch off **AUTO TAGS** in the recorder if artist and title should not be sent to MusicBrainz.
 

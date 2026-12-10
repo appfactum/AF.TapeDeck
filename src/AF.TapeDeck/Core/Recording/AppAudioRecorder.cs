@@ -281,7 +281,9 @@ public sealed class AppAudioRecorder : IAsyncDisposable
         }
 
         isDisposed = true;
-        stopCapture();
+
+        // Mitschnitt außerhalb des UI-Threads beenden (wartet auf den Aufnahme-Thread)
+        await Task.Run(stopCapture).ConfigureAwait(false);
 
         // Erst alle bereits eingegangenen Blöcke verarbeiten, dann den letzten Titel abschließen
         blocks.Writer.TryComplete();

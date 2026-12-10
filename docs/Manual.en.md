@@ -24,7 +24,7 @@ AF.TAPEDECK is a single, frameless device that takes up little space on the desk
 
 **Supported audio formats:** MP3, FLAC, AAC (`.aac`, `.m4a`) and Ogg Vorbis (`.ogg`).
 
-**Requirements:** Windows 10 (version 2004 or later) or Windows 11 and the .NET 10 Desktop Runtime. Recording a single application with the recorder needs Windows 11.
+**Requirements:** Windows 10 (version 2004 or later) or Windows 11 – nothing else is needed, the .NET runtime is included. Recording a single application with the recorder needs Windows 11.
 
 The front panel, from left to right:
 
@@ -39,7 +39,7 @@ The front panel, from left to right:
 
 ## 2. Getting started
 
-**Installation:** run `AF.TapeDeck-Setup-<version>.exe` and follow the wizard. No administrator rights are needed – AF.TAPEDECK is installed for you; if you like, choose the installation for all users in the first dialog. If the .NET 10 Desktop Runtime is missing, the setup downloads it from Microsoft and installs it (this needs an internet connection, and Windows asks for confirmation). AF.TAPEDECK then appears in the Start menu, and `.tape` and `.mixtape` files open with a double-click. Uninstall it via *Settings → Apps*; your tapes, mixtapes and settings are kept. Alternatively, there is an MSIX package (`AF.TapeDeck_<version>_x64.msix`, double-click → **Install**); if Windows reports that the package is not trusted, the publisher certificate must be installed first.
+**Installation:** run `AF.TapeDeck-Setup-<version>.exe` and follow the wizard. No administrator rights are needed – AF.TAPEDECK is installed for you; if you like, choose the installation for all users in the first dialog. AF.TAPEDECK then appears in the Start menu, and `.tape` and `.mixtape` files open with a double-click. Uninstall it via *Settings → Apps*; your tapes, mixtapes and settings are kept. Alternatively, there is an MSIX package (`AF.TapeDeck_<version>_x64.msix`, double-click → **Install**); if Windows reports that the package is not trusted, the publisher certificate must be installed first.
 
 1. Start AF.TAPEDECK from the Start menu (or `AF.TapeDeck.exe`).
 2. Drag music files or a whole folder onto the player. Folders are searched including all subfolders.

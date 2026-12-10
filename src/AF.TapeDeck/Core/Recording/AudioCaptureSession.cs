@@ -61,6 +61,16 @@ public sealed class AudioCaptureSession : IDisposable
     /// <summary>Aufnahme-Thread.</summary>
     private readonly Thread captureThread;
 
+    /// <summary>1, sobald <see cref="Dispose"/> aufgerufen wurde (0 = aktiv).</summary>
+    private int disposeState;
+
+    /// <summary>
+    /// True, wenn <see cref="Dispose"/> im Aufnahme-Thread selbst aufgerufen wurde
+    /// (z. B. aus der Ausfallmeldung): Dann gibt der Thread beim Verlassen der
+    /// Schleife auch die Signale frei.
+    /// </summary>
+    private bool isDisposedOnCaptureThread;
+
     /// <summary>Puffer für ergänzte Stille (100 ms, nur Nullen).</summary>
     private readonly byte[] silenceBlock = new byte[Format.AverageBytesPerSecond / 10];
 
@@ -168,34 +178,56 @@ public sealed class AudioCaptureSession : IDisposable
     }
 
     /// <summary>
-    /// Beendet den Mitschnitt und wartet auf das Ende des Threads.
+    /// Beendet den Mitschnitt und wartet auf das Ende des Threads. Darf aus jedem
+    /// Thread aufgerufen werden – auch aus dem UI-Thread: Den Audioclient stoppt und
+    /// freigibt ausschließlich der Aufnahme-Thread (siehe <see cref="releaseAudioClient"/>).
     /// </summary>
     public void Dispose()
     {
-        if (stopping.IsCancellationRequested)
+        if (Interlocked.Exchange(ref disposeState, 1) != 0)
         {
             return;
         }
 
         stopping.Cancel();
         dataReady.Set();
-        if (Thread.CurrentThread != captureThread)
+        if (Thread.CurrentThread == captureThread)
         {
-            captureThread.Join();
+            // Aufruf aus dem Aufnahme-Thread (Ausfallmeldung): Er räumt beim Verlassen der Schleife selbst auf
+            isDisposedOnCaptureThread = true;
+            return;
         }
 
+        captureThread.Join();
+        dataReady.Dispose();
+        stopping.Dispose();
+    }
+
+    /// <summary>
+    /// Stoppt den Audioclient und gibt ihn frei – im Aufnahme-Thread, also im
+    /// selben COM-Apartment (MTA), in dem er benutzt wurde. Aus dem UI-Thread (STA)
+    /// aufgerufen, scheitern diese Aufrufe je nach Audioclient mit einer
+    /// InvalidCastException, die früher das ganze Programm beendet hat.
+    /// </summary>
+    private void releaseAudioClient()
+    {
         try
         {
             audioClient.Stop();
         }
-        catch (COMException)
+        catch (Exception ex) when (ex is COMException or InvalidCastException or InvalidComObjectException)
         {
-            // Gerät bereits entfernt – nichts mehr zu stoppen
+            // Gerät bereits entfernt oder Client unbrauchbar – nichts mehr zu stoppen
         }
 
-        audioClient.Dispose();
-        dataReady.Dispose();
-        stopping.Dispose();
+        try
+        {
+            audioClient.Dispose();
+        }
+        catch (Exception ex) when (ex is COMException or InvalidCastException or InvalidComObjectException)
+        {
+            // Freigabe gescheitert: Der Laufzeit-Wrapper wird mit dem Objekt aufgeräumt
+        }
     }
 
     /// <summary>
@@ -234,6 +266,16 @@ public sealed class AudioCaptureSession : IDisposable
             if (!token.IsCancellationRequested)
             {
                 Failed?.Invoke(this, ex);
+            }
+        }
+        finally
+        {
+            // Audioclient im eigenen Thread stoppen und freigeben (nie im UI-Thread)
+            releaseAudioClient();
+            if (isDisposedOnCaptureThread)
+            {
+                dataReady.Dispose();
+                stopping.Dispose();
             }
         }
     }

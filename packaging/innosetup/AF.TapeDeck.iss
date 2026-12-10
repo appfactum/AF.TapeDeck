@@ -5,16 +5,15 @@
 ; CreateSetupAfterReleaseBuild in AF.TapeDeck.csproj; ISCC.exe kommt dort
 ; immer aus der Umgebungsvariablen INNOSETUP_ISCC). Von dort kommen:
 ;   /DAppVersion=<Version>   Produktversion aus <Version> im Projekt
-;   /DSourceDir=<Ordner>     Build-Ausgabe (bin\Release\net10.0-windows10.0.19041.0)
+;   /DSourceDir=<Ordner>     Build-Ausgabe (bin\Release\net10.0-windows10.0.19041.0\win-x64)
 ;   /DFfmpegDir=<Ordner>     Ordner mit ffmpeg.exe (third-party\ffmpeg)
 ;   /O<Ordner>               Zielordner des Setups (artifacts\setup)
 ;
 ; Manuell (aus diesem Ordner):
 ;   "%INNOSETUP_ISCC%" AF.TapeDeck.iss
 ;
-; Das Setup installiert die framework-abhängige Build-Ausgabe (klein, schnell
-; zu bauen) und ffmpeg.exe. Fehlt auf dem Ziel-PC die .NET 10 Desktop Runtime,
-; lädt das Setup sie von Microsoft herunter und installiert sie vorab.
+; Das Setup installiert die self-contained Build-Ausgabe (mit .NET-10-Laufzeit,
+; auf dem Ziel-PC muss nichts vorinstalliert sein) und ffmpeg.exe.
 ;
 ; Grafiken (Assets\, Vorlagen in Assets\Source\*.svg):
 ;   SetupIcon.ico             Symbol der Setup-Datei (Kassette mit Download-Pfeil)
@@ -27,7 +26,7 @@
 #endif
 
 #ifndef SourceDir
-  #define SourceDir "..\..\src\AF.TapeDeck\bin\Release\net10.0-windows10.0.19041.0"
+  #define SourceDir "..\..\src\AF.TapeDeck\bin\Release\net10.0-windows10.0.19041.0\win-x64"
 #endif
 
 #ifndef AppVersion
@@ -48,8 +47,6 @@
 #define AppPublisher  "AppFactum"
 #define AppUrl        "https://www.appfactum.de"
 #define AppExeName    "AF.TapeDeck.exe"
-; Neueste .NET 10 Desktop Runtime (x64) – fester Microsoft-Link
-#define RuntimeUrl    "https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe"
 
 [Setup]
 ; AppId nie ändern – sie verbindet Updates und Deinstallation mit der Installation
@@ -109,12 +106,6 @@ english.AudioFileType=Audio file
 german.AudioFileType=Audiodatei
 english.PlaylistFileType=M3U playlist
 german.PlaylistFileType=M3U-Playlist
-english.RuntimeMemo=.NET 10 Desktop Runtime (will be downloaded from Microsoft and installed)
-german.RuntimeMemo=.NET 10 Desktop Runtime (wird von Microsoft heruntergeladen und installiert)
-english.RuntimeInstalling=Installing the .NET 10 Desktop Runtime ...
-german.RuntimeInstalling=.NET 10 Desktop Runtime wird installiert ...
-english.RuntimeFailed=The .NET 10 Desktop Runtime could not be installed (%1).%n%n{#AppName} needs it to start. Continue anyway?
-german.RuntimeFailed=Die .NET 10 Desktop Runtime konnte nicht installiert werden (%1).%n%n{#AppName} benötigt sie zum Start. Trotzdem fortfahren?
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -171,104 +162,3 @@ Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; F
 
 ; Hinweis: Regal, Einstellungen und Tapes (%AppData%\AF.TapeDeck, Musikordner)
 ; gehören dem Benutzer und bleiben beim Deinstallieren bewusst erhalten.
-
-[Code]
-var
-  { Fortschrittsseite für Download und Installation der Runtime }
-  RuntimeDownloadPage: TDownloadWizardPage;
-  { True, wenn die .NET 10 Desktop Runtime fehlt }
-  NeedsRuntime: Boolean;
-
-{ Prüft, ob eine .NET 10 Desktop Runtime (x64) installiert ist. Auf ARM64
-  liegt die x64-Runtime im Unterordner dotnet\x64. }
-function IsDesktopRuntimeInstalled: Boolean;
-var
-  FindRec: TFindRec;
-  SharedDir: String;
-begin
-  Result := False;
-  if IsArm64 then
-    SharedDir := ExpandConstant('{commonpf64}\dotnet\x64\shared\Microsoft.WindowsDesktop.App\')
-  else
-    SharedDir := ExpandConstant('{commonpf64}\dotnet\shared\Microsoft.WindowsDesktop.App\');
-
-  if FindFirst(SharedDir + '10.*', FindRec) then
-  begin
-    try
-      repeat
-        if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
-        begin
-          Result := True;
-          Break;
-        end;
-      until not FindNext(FindRec);
-    finally
-      FindClose(FindRec);
-    end;
-  end;
-end;
-
-{ Ermittelt einmalig, ob die Runtime fehlt, und legt die Downloadseite an. }
-procedure InitializeWizard;
-begin
-  NeedsRuntime := not IsDesktopRuntimeInstalled;
-  RuntimeDownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), SetupMessage(msgPreparingDesc), nil);
-end;
-
-{ Ergänzt die Zusammenfassung vor der Installation um den Runtime-Hinweis. }
-function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo,
-  MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
-begin
-  Result := '';
-  if MemoDirInfo <> '' then Result := Result + MemoDirInfo + NewLine + NewLine;
-  if MemoGroupInfo <> '' then Result := Result + MemoGroupInfo + NewLine + NewLine;
-  if MemoTasksInfo <> '' then Result := Result + MemoTasksInfo + NewLine + NewLine;
-  if NeedsRuntime then Result := Result + Space + CustomMessage('RuntimeMemo');
-end;
-
-{ Lädt die Runtime herunter und installiert sie (eigener UAC-Dialog von Microsoft).
-  Liefert True, wenn das Setup fortgesetzt werden soll. }
-function InstallDesktopRuntime: Boolean;
-var
-  ResultCode: Integer;
-begin
-  Result := True;
-  RuntimeDownloadPage.Clear;
-  RuntimeDownloadPage.Add('{#RuntimeUrl}', 'windowsdesktop-runtime-win-x64.exe', '');
-  RuntimeDownloadPage.Show;
-  try
-    try
-      RuntimeDownloadPage.Download;
-      RuntimeDownloadPage.SetText(CustomMessage('RuntimeInstalling'), '');
-      RuntimeDownloadPage.ProgressBar.Style := npbstMarquee;
-
-      { 0 = OK, 1641/3010 = OK, Neustart nötig }
-      if not Exec(ExpandConstant('{tmp}\windowsdesktop-runtime-win-x64.exe'), '/install /passive /norestart',
-                  '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then
-        ResultCode := -1;
-
-      if (ResultCode = 0) or (ResultCode = 1641) or (ResultCode = 3010) then
-        NeedsRuntime := False
-      else
-        Result := SuppressibleMsgBox(FmtMessage(CustomMessage('RuntimeFailed'), [IntToStr(ResultCode)]),
-                                     mbConfirmation, MB_YESNO, IDYES) = IDYES;
-    except
-      if RuntimeDownloadPage.AbortedByUser then
-        Result := False
-      else
-        Result := SuppressibleMsgBox(FmtMessage(CustomMessage('RuntimeFailed'), [GetExceptionMessage]),
-                                     mbConfirmation, MB_YESNO, IDYES) = IDYES;
-    end;
-  finally
-    RuntimeDownloadPage.ProgressBar.Style := npbstNormal;
-    RuntimeDownloadPage.Hide;
-  end;
-end;
-
-{ Vor dem Kopieren der Dateien (Seite "Bereit"): fehlende Runtime nachinstallieren. }
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  if (CurPageID = wpReady) and NeedsRuntime then
-    Result := InstallDesktopRuntime;
-end;

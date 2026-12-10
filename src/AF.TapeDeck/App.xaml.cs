@@ -42,6 +42,9 @@ public partial class App : Application
     /// <summary>Zeitpunkt des letzten Öffnens von Dateien.</summary>
     private DateTime lastOpenUtc;
 
+    /// <summary>True, solange eine Fehlermeldung angezeigt wird (keine zweite darüber öffnen).</summary>
+    private bool isShowingError;
+
     /// <summary>
     /// Baut die Anwendung auf. Ohne Kommandozeile liegt die zuletzt gespielte
     /// Kassette an der alten Bandposition wieder im Deck ("Fortsetzen");
@@ -53,6 +56,11 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Unerwartete Fehler protokollieren; Fehler im UI-Thread beenden das Programm nicht mehr
+        DispatcherUnhandledException += onDispatcherUnhandledException;
+        TaskScheduler.UnobservedTaskException += onUnobservedTaskException;
+        AppDomain.CurrentDomain.UnhandledException += onDomainUnhandledException;
 
         // Ereignisse des Players im UI-Thread zustellen lassen
         if (SynchronizationContext.Current is not DispatcherSynchronizationContext)
@@ -114,6 +122,56 @@ public partial class App : Application
             singleInstance.StartListening();
         }
     }
+
+    /// <summary>
+    /// Unerwarteter Fehler im UI-Thread: protokollieren, melden und weiterlaufen,
+    /// statt das Programm (samt laufender Wiedergabe) zu beenden.
+    /// </summary>
+    /// <param name="sender">Dispatcher.</param>
+    /// <param name="e">Fehler; wird als behandelt markiert.</param>
+    private void onDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        e.Handled = true;
+        ErrorLog.Write("UI", e.Exception);
+
+        // Folgefehler (z. B. beim Zeichnen) nicht als Meldungsflut anzeigen
+        if (isShowingError)
+        {
+            return;
+        }
+
+        isShowingError = true;
+        try
+        {
+            DeckMessage.Show(mainWindow is { IsVisible: true } ? mainWindow : null, "Unexpected error",
+                $"{e.Exception.Message}{Environment.NewLine}{Environment.NewLine}AF.TAPEDECK keeps running. Details: {ErrorLog.FilePath}",
+                DeckMessageKind.Warning);
+        }
+        finally
+        {
+            isShowingError = false;
+        }
+    }
+
+    /// <summary>
+    /// Fehler einer nicht abgewarteten Aufgabe: nur protokollieren.
+    /// </summary>
+    /// <param name="sender">Aufgabe.</param>
+    /// <param name="e">Fehler; wird als beobachtet markiert.</param>
+    private static void onUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        ErrorLog.Write("Background task", e.Exception);
+        e.SetObserved();
+    }
+
+    /// <summary>
+    /// Fehler in einem anderen Thread: Das Programm endet danach zwangsläufig –
+    /// wenigstens die Ursache festhalten.
+    /// </summary>
+    /// <param name="sender">Anwendungsdomäne.</param>
+    /// <param name="e">Fehler.</param>
+    private static void onDomainUnhandledException(object sender, UnhandledExceptionEventArgs e) =>
+        ErrorLog.Write(e.IsTerminating ? "Thread (terminating)" : "Thread", e.ExceptionObject as Exception);
 
     /// <summary>
     /// Eine weitere Instanz wurde gestartet: Fenster nach vorn holen und ihre
