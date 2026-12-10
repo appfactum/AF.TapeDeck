@@ -1,0 +1,46 @@
+<!--
+    Meldung im Look von AF.TAPEDECK: dunkle Kassettenhülle mit Statuslampe und
+    Titel, die Nachricht in Handschrift auf einer Einlegekarte, darunter die
+    OK-Taste im Stil der Laufwerkstasten. Rahmenlos, per Ziehen verschiebbar;
+    Enter und Esc schließen. Aufruf über DeckMessage.Show(…).
+-->
+<Window x:Class="AF.TapeDeck.DeckMessageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AF.TAPEDECK" Width="440" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="onWindowMouseLeftButtonDown">
+
+    <Border Margin="12" Padding="18,12,18,18" CornerRadius="8" BorderBrush="#FF55555C" BorderThickness="1.5">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F2222226" Offset="0"/>
+                <GradientStop Color="#F20E0E10" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.7"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <!-- Kopf: Statuslampe (Farbe je Art der Meldung) und Titel -->
+            <DockPanel Margin="0,0,0,12">
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BrandText}" Text="AF.TAPEDECK"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Ellipse x:Name="statusLamp" Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="titleText" Style="{StaticResource DeviceTitle}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Nachricht auf der Einlegekarte -->
+            <Border Padding="16,12,14,14" CornerRadius="3" Background="#FFEFE8D5" BorderBrush="#FFBDB39E" BorderThickness="1">
+                <TextBlock x:Name="messageText" FontFamily="Segoe Print" FontSize="13" TextWrapping="Wrap"
+                           Foreground="{StaticResource InkBrush}"/>
+            </Border>
+
+            <Button Style="{StaticResource DialogKey}" Margin="0,16,2,0" HorizontalAlignment="Right" Width="110"
+                    Content="OK" IsDefault="True" IsCancel="True" Click="onOkClicked"/>
+        </StackPanel>
+    </Border>
+</Window>

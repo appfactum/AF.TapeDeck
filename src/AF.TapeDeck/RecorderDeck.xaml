@@ -1,0 +1,359 @@
+<!--
+    Recorder als zweites Gerät im HiFi-Rack unterhalb des Players. Gleiche
+    Frontplatte, gleiche Tasten, gleiches LED-Display und dieselbe Spalten-
+    aufteilung wie der Player, damit beide Geräte bündig übereinanderstehen:
+      links   Kassettenfach (Spulen drehen sich während der Aufnahme), darunter REC, PAUSE, STOP
+      Mitte   LED-Display mit Statuslampen, Zählwerk, erkanntem Titel, Wellenform und Status,
+              darunter die Quellenwahl
+      rechts  zwei analoge VU-Meter, darunter die Formatwahl (2 × 2 Tasten wie am Player)
+    Unten eine Bedienleiste mit Titeltrennung, automatischen Tags und Speicherort.
+    Die Netztaste oben links schaltet den Recorder aus (Aufnahme wird beendet und gespeichert).
+-->
+<UserControl x:Class="AF.TapeDeck.RecorderDeck"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AF.TapeDeck.Controls"
+             xmlns:recording="clr-namespace:AF.TapeDeck.Core.Recording">
+
+    <UserControl.Resources>
+        <!-- Statuslampe im Display: Beschriftung leuchtet, wenn aktiv -->
+        <Style x:Key="StatusLamp" TargetType="TextBlock" BasedOn="{StaticResource LedIndicator}">
+            <Setter Property="Margin" Value="0,0,16,0"/>
+        </Style>
+
+        <!-- Formatwahl: 2 × 2 Tasten in Anzeigebreite wie die Funktionstasten des Players -->
+        <Style x:Key="FormatKeyCell" TargetType="RadioButton" BasedOn="{StaticResource FunctionToggleKey}">
+            <Setter Property="Width" Value="92"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="GroupName" Value="RecorderFormat"/>
+            <Style.Triggers>
+                <!-- Während der Aufnahme gesperrt: Taste wird matt -->
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Schalter der Bedienleiste (Titeltrennung, Tags) -->
+        <Style x:Key="OptionKey" TargetType="ToggleButton" BasedOn="{StaticResource FunctionToggleKey}">
+            <Setter Property="Width" Value="110"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Laufwerkstaste mit Textbeschriftung (OPEN, CHANGE …) -->
+        <Style x:Key="TextKey" TargetType="Button" BasedOn="{StaticResource TransportKey}">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+
+        <!-- Beschriftung einer Gruppe in der Bedienleiste -->
+        <Style x:Key="GroupLabel" TargetType="TextBlock" BasedOn="{StaticResource DeviceLabel}">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,10,3"/>
+        </Style>
+
+        <!-- Quellenwahl: Rauchglasfeld mit Pfeil, Liste im Frontplatten-Look -->
+        <Style x:Key="SourceComboItem" TargetType="ComboBoxItem">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Back" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="#33FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="#22FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SourceCombo" TargetType="ComboBox">
+            <Setter Property="Height" Value="33"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource SourceComboItem}"/>
+            <Setter Property="MaxDropDownHeight" Value="320"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Field" CornerRadius="3" BorderThickness="1" BorderBrush="#FF2E2E33"
+                                                Background="{StaticResource GlassBrush}">
+                                            <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,1"
+                                                       FontFamily="Segoe UI Symbol" FontSize="10" Foreground="{StaticResource SilverTextBrush}" Text="▼"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Field" Property="BorderBrush" Value="#FF8A8A92"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter Margin="10,0,30,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+                            <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
+                                   Focusable="False" PopupAnimation="Slide">
+                                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="0,2,6,6"
+                                        CornerRadius="3" BorderThickness="1" BorderBrush="#FF4C4C52">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#FF26262B" Offset="0"/>
+                                            <GradientStop Color="#FF141417" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.6"/>
+                                    </Border.Effect>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Eintrag der Quellenliste: ♪ = Anwendung gibt gerade Ton aus -->
+        <DataTemplate x:Key="SourceTemplate" DataType="{x:Type recording:AudioSource}">
+            <DockPanel LastChildFill="True">
+                <TextBlock x:Name="Note" DockPanel.Dock="Left" Width="14" FontFamily="Segoe UI Symbol" FontSize="11"
+                           Foreground="{DynamicResource LedOnBrush}" Text="♪" Visibility="Hidden"/>
+                <TextBlock x:Name="AppName" DockPanel.Dock="Left" FontFamily="Segoe UI" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{StaticResource SilverTextBrush}" Text="{Binding ApplicationName}"/>
+                <TextBlock x:Name="WindowTitleText" FontFamily="Segoe UI" FontSize="11" Foreground="#FF7E838C" Margin="6,0,0,0"
+                           TextTrimming="CharacterEllipsis" MaxWidth="330" Text="{Binding WindowTitle, StringFormat='– {0}'}"/>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsPlayingAudio}" Value="True">
+                    <Setter TargetName="Note" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSystemMix}" Value="True">
+                    <Setter TargetName="WindowTitleText" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="AppName" Property="Foreground" Value="{DynamicResource LedOnBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- Frontplatte des Recorders: dieselbe Platte wie der Player -->
+    <Border Style="{StaticResource RackUnit}">
+        <DockPanel>
+            <!-- Kopfzeile wie beim Player: Netztaste, Gerätebezeichnung, Marke -->
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <Button DockPanel.Dock="Left" Margin="0,0,22,0" Style="{StaticResource PowerButton}" Click="onPowerClicked"
+                        ToolTip="{controls:SuperTip 'Power', Text='Switches the recorder off. A running recording is stopped first and the last track is saved.', Hint='Switch it on again with the RECORDER key on the player.'}"/>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BrandText}" Text="AF.TAPEDECK"/>
+                <TextBlock Style="{StaticResource DeviceTitle}" VerticalAlignment="Center" Text="STEREO CASSETTE RECORDER"/>
+            </DockPanel>
+
+            <!-- ===== Bedienleiste: Titeltrennung, Tags, Speicherort ===== -->
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <!-- Feine Trennkante wie zwischen zwei Funktionsbereichen einer Frontplatte -->
+                <Border DockPanel.Dock="Top" Height="2" Margin="0,0,0,12" BorderThickness="0,1,0,1"
+                        BorderBrush="#FF050506" Background="#FF2A2A2F" SnapsToDevicePixels="True"/>
+
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource GroupLabel}" Text="SPLIT"/>
+                    <ToggleButton Style="{StaticResource OptionKey}" Content="AT PAUSES" IsChecked="{Binding AutoSplit}"
+                                  ToolTip="{controls:SuperTip 'Split at pauses', Text='Starts a new track after 2 seconds of silence and leaves the silence out.', Hint='Off: one long recording – split manually with the pause key.'}"/>
+                    <ToggleButton Style="{StaticResource OptionKey}" Content="ON NEW TITLE" IsChecked="{Binding SplitOnTitleChange}"
+                                  ToolTip="{controls:SuperTip 'Split on new title', Text='Starts a new track as soon as the source shows a new title – also for songs without a pause between them.'}"/>
+                    <TextBlock Style="{StaticResource GroupLabel}" Margin="12,0,10,3" Text="TAGS"/>
+                    <ToggleButton Style="{StaticResource OptionKey}" Margin="0" Content="AUTO TAGS" IsChecked="{Binding LookUpTags}"
+                                  IsEnabled="{Binding CanChangeSettings}"
+                                  ToolTip="{controls:SuperTip 'Automatic tags', Text='Completes album, album artist, year, track number, genre and the cover of each recorded track: details of the source application (e.g. album and cover from Spotify) come first, missing ones from the MusicBrainz music database and the Cover Art Archive.', Hint='Needs a recognised artist and title. For the online search, artist and title are sent to MusicBrainz. Off: only the details of the source application are used.'}"/>
+                </StackPanel>
+
+                <!-- Speicherort -->
+                <Button DockPanel.Dock="Right" Width="80" Style="{StaticResource TextKey}" Content="CHANGE …"
+                        IsEnabled="{Binding CanChangeSettings}" Click="onChangeFolderClicked"
+                        ToolTip="{controls:SuperTip 'Folder', Text='Chooses where the recorded tracks are saved.', Hint='The folder can only be changed while not recording.'}"/>
+                <Button DockPanel.Dock="Right" Width="58" Style="{StaticResource TextKey}" Content="OPEN" Click="onOpenFolderClicked"
+                        ToolTip="{controls:SuperTip 'Open folder', Text='Shows the recorded tracks in Explorer.'}"/>
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource GroupLabel}" Margin="22,0,10,3" Text="SAVE TO"/>
+                <Border Style="{StaticResource LedWindow}" Height="33" Margin="0,0,0,3" Padding="10,0">
+                    <TextBlock VerticalAlignment="Center" Style="{StaticResource LedText}" FontSize="11" TextTrimming="CharacterEllipsis"
+                               Text="{Binding FolderText}" ToolTip="{Binding Folder}"/>
+                </Border>
+            </DockPanel>
+
+            <!-- ===== Hauptteil: gleiche Spalten wie der Player ===== -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="520"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Kassettenfach mit Rauchglas, darunter REC, PAUSE, STOP -->
+                <StackPanel Margin="0,0,18,0">
+                    <Border Width="250" Height="166" CornerRadius="4" BorderThickness="2" BorderBrush="#FF3C3C40" Background="#FF050506">
+                        <Grid Margin="14,12">
+                            <controls:CassetteView LabelText="{Binding CassetteLabel}" LengthText="C-90"
+                                                   CassetteColor="#FF7E1C1C" IsSpinning="{Binding IsTapeRunning}"
+                                                   TapeLeft="{Binding TapeLeft}" TapeRight="{Binding TapeRight}"/>
+                            <!-- Rauchglas-Spiegelung wie beim Player -->
+                            <Border Margin="-12,-10" CornerRadius="3" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#30FFFFFF" Offset="0"/>
+                                        <GradientStop Color="#08FFFFFF" Offset="0.45"/>
+                                        <GradientStop Color="#50000000" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <!-- Laufwerkstasten des Recorders: 3 × 80 + 2 × 5 = 250 (Breite des Fachs) -->
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Style="{StaticResource RecordKey}" Width="80" Margin="0" Content="REC" Tag="{Binding IsRecLampOn}"
+                                Command="{Binding RecordCommand}"
+                                ToolTip="{controls:SuperTip 'Record', Text='Starts recording the chosen source. The first track begins as soon as sound arrives.', Hint='Tracks are saved automatically and added to the current cassette.'}"/>
+                        <Button Style="{StaticResource TransportKey}" Width="80" Margin="5,0,0,0" Content="❚❚" Command="{Binding PauseCommand}"
+                                ToolTip="{controls:SuperTip 'Pause / new track', Text='Ends the current track and pauses. Press again to start a new track.', Hint='Use it between songs when automatic splitting is off – or to leave out commercials.'}"/>
+                        <Button Style="{StaticResource TransportKey}" Width="80" Margin="5,0,0,0" Content="■" Command="{Binding StopCommand}"
+                                ToolTip="{controls:SuperTip 'Stop', Text='Stops recording and saves the current track.'}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- LED-Display, darunter die Quellenwahl -->
+                <StackPanel Grid.Column="1">
+                    <Border Style="{StaticResource LedWindow}" Height="166" Padding="14,8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Statuslampen, Quelle und Format links; Zählwerk (Titelnummer, Länge) rechts -->
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource LedText}" FontSize="10" Margin="0,0,5,6" VerticalAlignment="Bottom" Opacity="0.75" Text="TRK"/>
+                                    <TextBlock Style="{StaticResource LedText}" FontSize="30" Text="{Binding TrackText}"/>
+                                    <TextBlock Style="{StaticResource LedText}" FontSize="30" Margin="16,0,0,0" Text="{Binding TimeText}"/>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource StatusLamp}" Text="● REC" IsEnabled="{Binding IsRecLampOn}"/>
+                                        <TextBlock Style="{StaticResource StatusLamp}" Text="SYNC" IsEnabled="{Binding IsSyncLampOn}" ToolTipService.ShowOnDisabled="True"
+                                                   ToolTip="{controls:SuperTip 'Sync start', Text='Waiting for sound – the next track starts with the signal.'}"/>
+                                        <TextBlock Style="{StaticResource StatusLamp}" Text="PAUSE" IsEnabled="{Binding IsPauseLampOn}"/>
+                                        <TextBlock Style="{StaticResource StatusLamp}" Margin="0" Text="SAVE" IsEnabled="{Binding IsSaveLampOn}" ToolTipService.ShowOnDisabled="True"
+                                                   ToolTip="{controls:SuperTip 'Saving', Text='Finished tracks are being converted and saved in the background.'}"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource LedText}" FontSize="10" Margin="0,3,0,0" Opacity="0.75" TextTrimming="CharacterEllipsis"
+                                               Text="{Binding FormatDisplayText, StringFormat='FORMAT  {0}'}"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- Erkannter Titel -->
+                            <TextBlock Grid.Row="1" Style="{StaticResource LedText}" FontSize="15" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis" Text="{Binding TitleText}"
+                                       ToolTip="{controls:SuperTip 'Current title', Text='Title read from the source (Windows media controls or the window title). It becomes the file name.', Hint='Without a title the tracks are named Titel001_MM_SS (number, minutes, seconds).'}"/>
+
+                            <!-- Laufende Wellenform als Teil des Displays -->
+                            <controls:WaveformMonitor Grid.Row="2" Margin="0,6,0,6"
+                                                      Monitor="{Binding Monitor}" Revision="{Binding WaveformRevision}"
+                                                      Fill="{DynamicResource LedOnBrush}" MarkerBrush="{DynamicResource LedPeakBrush}"
+                                                      Effect="{DynamicResource LedGlow}"
+                                                      ToolTip="{controls:SuperTip 'Signal monitor', Text='The recorded signal of the last seconds. Dashed lines mark the start and end of tracks.'}"/>
+
+                            <!-- Statuszeile: zuletzt gespeicherte Datei, Anzahl gespeicherter Titel -->
+                            <DockPanel Grid.Row="3">
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource LedIndicator}" Margin="16,0,0,0"
+                                           Text="{Binding SavedCount, StringFormat='SAVED {0}'}"/>
+                                <TextBlock Style="{StaticResource LedIndicator}" TextTrimming="CharacterEllipsis" Text="{Binding StatusText}"/>
+                            </DockPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Quelle: Fenster der Anwendung, deren Ton aufgenommen wird -->
+                    <DockPanel Margin="0,12,0,0">
+                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource GroupLabel}" Text="SOURCE"/>
+                        <Button DockPanel.Dock="Right" Margin="6,0,0,0" Style="{StaticResource TransportKey}" Width="44" Content="⟳"
+                                Command="{Binding RefreshSourcesCommand}"
+                                ToolTip="{controls:SuperTip 'Refresh', Text='Reads the list of open windows again.', Hint='♪ marks applications that are playing sound right now.'}"/>
+                        <ComboBox x:Name="sourceCombo" Style="{StaticResource SourceCombo}" Margin="0,0,0,3"
+                                  ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
+                                  ItemTemplate="{StaticResource SourceTemplate}" IsEnabled="{Binding CanChangeSettings}"
+                                  DropDownOpened="onSourceDropDownOpened"
+                                  ToolTip="{controls:SuperTip 'Source', Text='The window whose sound is recorded – including its helper processes (e.g. the audio process of a browser).', Hint='All system sound records everything you hear.'}"/>
+                    </DockPanel>
+                    <TextBlock Margin="54,4,0,0" Style="{StaticResource DeviceLabel}" FontStyle="Italic" FontWeight="Normal"
+                               TextWrapping="Wrap" Text="{Binding SourceHint}"
+                               Visibility="{Binding HasSourceHint, Converter={StaticResource BoolToVisibility}}"/>
+                </StackPanel>
+
+                <!-- Pegel (zwei VU-Meter) und Formatwahl (2 × 2 Tasten) -->
+                <Grid Grid.Column="2" Margin="18,0,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="116"/>
+                        <ColumnDefinition Width="116"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.ColumnSpan="2" Style="{StaticResource DeviceLabel}" HorizontalAlignment="Center" Text="LEVEL"/>
+                    <controls:AnalogVuMeter Grid.Row="1" Width="112" Height="76" Margin="0,6,0,0" Channel="L"
+                                            Level="{Binding LeftLevel}" IsPeak="{Binding LeftPeak}"
+                                            ToolTip="{controls:SuperTip 'Level', Text='Recording level of the left channel. 0 VU equals -12 dBFS; the red PEAK LED lights up at full scale.'}"/>
+                    <controls:AnalogVuMeter Grid.Row="1" Grid.Column="1" Width="112" Height="76" Margin="0,6,0,0" Channel="R"
+                                            Level="{Binding RightLevel}" IsPeak="{Binding RightPeak}"
+                                            ToolTip="{controls:SuperTip 'Level', Text='Recording level of the right channel. 0 VU equals -12 dBFS; the red PEAK LED lights up at full scale.'}"/>
+
+                    <!-- Formatwahl:  MP3 | FLAC
+                                      AAC | OGG -->
+                    <RadioButton Grid.Row="2" Style="{StaticResource FormatKeyCell}" Content="MP3" IsChecked="{Binding IsMp3}"
+                                 IsEnabled="{Binding CanChangeSettings}"
+                                 ToolTip="{controls:SuperTip 'MP3', Text='MP3 at 320 kbit/s – plays everywhere.', Hint='The format can only be changed while not recording.'}"/>
+                    <RadioButton Grid.Row="2" Grid.Column="1" Style="{StaticResource FormatKeyCell}" Content="FLAC" IsChecked="{Binding IsFlac}"
+                                 IsEnabled="{Binding CanChangeSettings}"
+                                 ToolTip="{controls:SuperTip 'FLAC', Text='Lossless – exactly what the application played, about 5–6 MB per minute.', Hint='The format can only be changed while not recording.'}"/>
+                    <RadioButton Grid.Row="3" Style="{StaticResource FormatKeyCell}" Content="AAC" IsChecked="{Binding IsAac}"
+                                 IsEnabled="{Binding CanChangeSettings}"
+                                 ToolTip="{controls:SuperTip 'AAC', Text='AAC at 192 kbit/s (*.m4a) – small files with very good quality.', Hint='The format can only be changed while not recording.'}"/>
+                    <RadioButton Grid.Row="3" Grid.Column="1" Style="{StaticResource FormatKeyCell}" Content="OGG" IsChecked="{Binding IsOggVorbis}"
+                                 IsEnabled="{Binding CanChangeSettings}"
+                                 ToolTip="{controls:SuperTip 'Ogg Vorbis', Text='Ogg Vorbis – a free format with good quality.', Hint='The format can only be changed while not recording.'}"/>
+                </Grid>
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,47 @@
+<!--
+    Drei Farbpunkte (Rot, Grün, Blau) zur Wahl der LED-Farbe. Der aktive
+    Punkt trägt einen silbernen Ring und glimmt. Gedacht für das Hauptdisplay
+    der Player.
+-->
+<UserControl x:Class="AF.TapeDeck.Controls.LedColorSelector"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AF.TapeDeck.Controls">
+
+    <UserControl.Resources>
+        <!-- Farbpunkt: Füllung = Background, Ring = BorderBrush (gesetzt im Code-Behind) -->
+        <Style x:Key="ColorDot" TargetType="Button">
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Height" Value="14"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Ellipse Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1.5"/>
+                            <Ellipse x:Name="Dot" Margin="3" Fill="{TemplateBinding Background}" Opacity="0.55"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Dot" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <!-- Aktiver Punkt: Tag = "Active" (gesetzt im Code-Behind) -->
+                            <Trigger Property="Tag" Value="Active">
+                                <Setter TargetName="Dot" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="redDot" Style="{StaticResource ColorDot}" ToolTip="{controls:SuperTip 'Display color: red', Text='Switches all LED displays and key lights to red.', Hint='The color is remembered for the next start.'}" Click="onRedClicked"/>
+        <Button x:Name="greenDot" Style="{StaticResource ColorDot}" ToolTip="{controls:SuperTip 'Display color: green', Text='Switches all LED displays and key lights to green.', Hint='The color is remembered for the next start.'}" Click="onGreenClicked"/>
+        <Button x:Name="blueDot" Style="{StaticResource ColorDot}" ToolTip="{controls:SuperTip 'Display color: blue', Text='Switches all LED displays and key lights to blue.', Hint='The color is remembered for the next start.'}" Click="onBlueClicked"/>
+    </StackPanel>
+</UserControl>

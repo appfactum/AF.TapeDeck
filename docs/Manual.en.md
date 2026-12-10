@@ -1,0 +1,428 @@
+# AF.TAPEDECK
+
+## User Manual
+
+*A German version of this manual is available in [Handbuch.de.md](Handbuch.de.md).*
+
+---
+
+## Introduction
+
+**AF.TAPEDECK** is a music player for the music files on your computer. Instead of a technical list window, it brings back the feel of a late-1980s cassette deck: a black front panel, a glowing LED display and a cassette whose reels turn while the music plays.
+
+The application is built around three ideas:
+
+* **Your playlist is a cassette.** You "load" music onto it by dragging in files or whole folders, and you can rearrange the tracks on its handwritten inlay card.
+* **Finished playlists become mixtapes.** You keep them on a shelf and play them again with a single click – just like picking a tape off the shelf in the old days.
+* **Mixtapes can be passed on.** A recorded *tape* contains the playlist and all of its music in one file, so a friend can play your mixtape in their own AF.TAPEDECK.
+
+AF.TAPEDECK is a single, frameless device that takes up little space on the desktop and concentrates on what matters for listening: playing, a display with spectrum analyzer or VU meter, volume, equalizer presets and the mixtape shelf.
+
+---
+
+## 1. At a glance
+
+**Supported audio formats:** MP3, FLAC, AAC (`.aac`, `.m4a`) and Ogg Vorbis (`.ogg`).
+
+**Requirements:** Windows 10 (version 2004 or later) or Windows 11 and the .NET 10 Desktop Runtime. Recording a single application with the recorder needs Windows 11.
+
+The front panel, from left to right:
+
+| Area | Contents |
+|---|---|
+| Top left | Power key (⏻) – quits the player |
+| Left | Cassette compartment, **⏏ EJECT**, **MIXTAPES** and **RECORDER** keys |
+| Centre | LED display, below it the transport keys and **REC** |
+| Right | **VOLUME** and **EQUALIZER** knobs with their displays; below them four function keys with symbols in two rows: ▮▯ AUTO LEVEL (uneven level bars becoming even) and 🔀 RANDOM, 🔂 REPEAT and 🔁 AUTO REVERSE |
+
+---
+
+## 2. Getting started
+
+**Installation:** run `AF.TapeDeck-Setup-<version>.exe` and follow the wizard. No administrator rights are needed – AF.TAPEDECK is installed for you; if you like, choose the installation for all users in the first dialog. If the .NET 10 Desktop Runtime is missing, the setup downloads it from Microsoft and installs it (this needs an internet connection, and Windows asks for confirmation). AF.TAPEDECK then appears in the Start menu, and `.tape` and `.mixtape` files open with a double-click. Uninstall it via *Settings → Apps*; your tapes, mixtapes and settings are kept. Alternatively, there is an MSIX package (`AF.TapeDeck_<version>_x64.msix`, double-click → **Install**); if Windows reports that the package is not trusted, the publisher certificate must be installed first.
+
+1. Start AF.TAPEDECK from the Start menu (or `AF.TapeDeck.exe`).
+2. Drag music files or a whole folder onto the player. Folders are searched including all subfolders.
+3. The first track starts automatically.
+
+You can also pass files, folders, a mixtape or a tape on the command line, for example:
+
+```
+AF.TapeDeck.exe "D:\Music\My Album"
+```
+
+After installation, a double-click on a `.mixtape` or `.tape` file opens it directly; audio files and M3U playlists can be opened via **Open with → AF.TAPEDECK**. You can deselect these associations in the setup under *Additional tasks*.
+
+AF.TAPEDECK runs only once. If you start it again – or open files from Explorer while it is running – the running player comes to the front and takes over the files: a mixtape or tape is inserted, audio files are added to the cassette and the first one starts. Several files opened together in Explorer all end up on the same cassette.
+
+---
+
+## 3. Terms
+
+| Term | Meaning |
+|---|---|
+| **Cassette** | The current playlist. It is shown in the cassette compartment and edited in the cassette window. |
+| **Mixtape** (`.mixtape`) | A saved playlist. It only refers to your music files and is therefore very small. |
+| **Tape** (`.tape`) | A recorded mixtape: the playlist **and all music files** in a single file – ideal for passing on. |
+| **M3U playlist** (`.m3u`, `.m3u8`) | The common playlist format of other players (VLC, Winamp, foobar2000, Windows Media Player …). AF.TAPEDECK loads and saves it like a mixtape. |
+| **Shelf** | Shows all mixtapes and tapes you have saved, loaded or recorded. A click inserts the cassette and starts playing. |
+
+---
+
+## 4. Operating the player
+
+### 4.1 Moving, minimising, quitting and resuming
+
+* **Move:** the player has no window frame. Hold the left mouse button on any free area of the front panel and drag.
+* **Minimise:** click the player's icon in the Windows taskbar.
+* **Quit:** press the power key ⏻ (top left) or Alt+F4. The LED in the power key shows that the device is switched on.
+* **Resume:** when you switch the player off, it remembers the cassette (including the order of the tracks), the current track and the tape position, as well as volume, AUTO LEVEL, the equalizer and the keys RANDOM, REPEAT and AUTO REVERSE. On the next start the cassette is back in the deck at exactly that position – press ▶ and it carries on. Missing files are skipped. If you start the player with files (e.g. by double-clicking a `.mixtape`), those files are loaded instead; volume and sound settings are still restored.
+* **Help on every control:** rest the mouse pointer on a key, knob or button. A tooltip shows its name, what it does and – where useful – a **TIP**. Tooltips also appear on keys that are currently disabled.
+
+### 4.2 The display
+
+| Element | Meaning |
+|---|---|
+| `TRACK 03/12` | Current track / number of tracks. `NO TAPE` means the cassette is empty. |
+| Large counter | Elapsed playing time of the current track. |
+| `TOTAL 05:31` | Length of the current track. |
+| Text line | `ARTIST – TITLE` from the tags of the file, otherwise the file name. `INSERT CASSETTE` appears when the cassette is empty. |
+| Level display | Spectrum analyzer or VU meter (see section 9). |
+| Music calendar (right) | 5 × 5 track numbers as on CD players: **lit** = track on the cassette, **dimmed** = free position, **flashing** = current track. Click a number to play that track. |
+| `OVER` · `26-50` | Below the music calendar: lit when the cassette has more than 25 tracks; the calendar then shows the block with the current track (range on the right). Turn the mouse wheel over the calendar to page through. |
+| `▶ PLAY` · `❚❚ PAUSE` · `■ STOP` | Current state – the active lamp is lit. |
+| `AUTO LEVEL` | Lit when automatic volume normalisation is switched on. |
+| `● REC 45 %` | Lit while a tape is being recorded, with progress. |
+| `SPEC` · `VU` | Selects the level display. |
+| Three coloured dots | Selects the LED colour: red, green or blue. |
+
+### 4.3 Cassette compartment, EJECT and MIXTAPES
+
+The compartment shows the inserted cassette. Its label shows the name of the mixtape or – without a mixtape – the album name. While music is playing, the reels turn and the tape visibly moves from the left reel to the right one; at the end of a track the left reel is almost empty.
+
+* **⏏ EJECT** or a click on the compartment opens the **cassette window** (section 5).
+* **MIXTAPES** shows or hides the **mixtape shelf** below the player (section 6). The LED in the key is lit while the shelf is visible.
+* **RECORDER** switches the **cassette recorder** on or off; it then stands below the player like a second device in a hi-fi rack (chapter 8). The LED in the key is lit while the recorder is on.
+
+### 4.4 Transport keys
+
+| Key | Function |
+|---|---|
+| ⏮ | Previous track (from the first track: jump to the last one). The tooltip shows which track will play. |
+| ⏪ | Rewind 10 seconds |
+| ▶ | Play |
+| ⏸ | Pause |
+| ⏹ | Stop and return to the beginning of the track |
+| ⏩ | Fast forward 10 seconds |
+| ⏭ | Next track (from the last track: jump to the first one). The tooltip shows which track will play. |
+| **REC** | Record the cassette as a tape (section 7). Press again to stop. The LED in the key is lit while recording. |
+
+At the end of a track the next one starts automatically. After the last track, playback stops – unless AUTO REVERSE is switched on.
+
+### 4.4.1 RANDOM, REPEAT and AUTO REVERSE
+
+The three keys in the key block on the right (next to and below AUTO LEVEL) carry the usual symbols and switch playback functions on and off; the LED in each key is lit while the function is active. They can be combined. Resting the mouse pointer on a key shows its name.
+
+| Key | Function |
+|---|---|
+| 🔀 **RANDOM** | The next track is chosen at random. Every track of the cassette is played once before one repeats. The tooltip of ⏭ already shows which track comes next; ⏮ jumps back to the track you heard before. |
+| 🔂 **REPEAT** | The current track is repeated over and over. ⏮ and ⏭ still change the track – the new track is then repeated. |
+| 🔁 **AUTO REVERSE** | After the last track, playback starts again from the first one instead of stopping. Together with RANDOM, a new random round begins. |
+
+The settings of the three keys are remembered when you switch the player off (see 4.1).
+
+### 4.5 VOLUME knob
+
+Hold the left mouse button on the knob and drag **up** (louder) or **down** (quieter). Alternatively, turn the mouse wheel while the pointer is over the knob. The display below the knob shows the volume, for example `VOL 80`.
+
+### 4.6 EQUALIZER knob
+
+The EQUALIZER knob is a step switch with fixed positions. Operate it like the VOLUME knob; the mouse wheel moves exactly one position at a time.
+
+| Position | Sound |
+|---|---|
+| `OFF` (far left) | Equalizer switched off |
+| Neutral | No change to the sound |
+| Rock | Strong bass and treble, reduced mids |
+| Pop | Bass foundation, more presence for vocals |
+| Funk | Punchy bass, crisp treble |
+| Classical | Mostly neutral, warm and with a soft shine |
+| Speech | Less rumble, clearer speech |
+| Schlager | Warm and smooth |
+| Jazz | Warm with silky treble |
+| Dance | Deep bass and brilliant treble |
+| Bass-Boost | Bass only, everything else unchanged |
+
+The selected position is shown below the knob.
+
+### 4.7 AUTO LEVEL
+
+AUTO LEVEL evens out the volume of different songs in real time: quiet songs are raised, loud ones lowered. The key with the level-bar symbol (uneven bars → even bars) sits directly below the volume display (top left in the key block) and switches the function on and off; the LED bar in the key is lit while it is active. It may take one or two seconds at the start of a song until the level has settled.
+
+---
+
+## 5. The cassette window (playlist)
+
+Open the cassette window with **⏏ EJECT** or a click on the cassette compartment. It looks like an opened cassette case:
+
+* **Top:** the title bar with **✕**, which closes the window.
+* **Left:** the inlay card with the handwritten track list and the controls.
+* **Right:** the cassette with its turning reels.
+
+Drag a free area to move the window.
+
+| Action | How |
+|---|---|
+| Add files | **+ Files**, or drag files onto the window |
+| Add a folder | **+ Folder**, or drag a folder onto the window (including subfolders) |
+| Play a track | Double-click it. The current track is marked with a red ▶ and highlighted. |
+| Change the order | Drag a track up or down. A red line shows where it will be inserted; the list scrolls automatically at the top and bottom edge. |
+| Remove a track | Drag it onto the bin (**REMOVE**) at the bottom right of the inlay card. The track is only removed from the cassette – the music file is kept. If the track is playing, playback continues with the next one. |
+| Empty the cassette | **Clear** |
+| Load a mixtape, tape or M3U playlist | **Load mixtape …**, a click on the shelf, or drag the file onto the window |
+| Save as mixtape, tape or M3U playlist | **Save mixtape …** (section 6.1) |
+| Record from another application | **● Recorder …** switches on the recorder below the player (chapter 8) |
+| Find covers again | **Find covers …** (see below) |
+
+Artist and title appear on the inlay card as soon as the player has read the tags; until then, the file name is shown.
+
+**Find covers …** looks up the cover of every music file on the cassette again – with the same search as the recorder (MusicBrainz and Cover Art Archive, section 8.4) – and writes it into the files as front cover. Artist, title and album come from the tags (without tags, from a file name like `Artist - Title.mp3`); the album in the tags has priority, so a song from a compilation gets the compilation's cover. Songs of the same album are looked up only once. With **ONLY MISSING COVERS**, songs that already have a cover are left alone; otherwise an existing front cover is replaced (other embedded pictures are kept, and a song keeps its cover if nothing is found). The LED display shows the progress, **CANCEL** stops after the current song, and a message sums up the result. Tracks from a tape or an audio CD and the song that is currently playing are skipped; read-only files are reported.
+
+---
+
+## 6. Mixtapes and the shelf
+
+### 6.1 Saving a mixtape (`.mixtape`, `.tape` or `.m3u8`)
+
+**Save mixtape …** in the cassette window saves the current cassette. Choose the format with **Save as type** in the dialog:
+
+| Type | Result |
+|---|---|
+| **Mixtape list (\*.mixtape)** | Saves only the playlist (references to the music files). |
+| **Tape with tracks (\*.tape)** | Records a tape with all music files – exactly like the **REC** key (chapter 7). Progress is shown in the player's display. |
+| **M3U playlist (\*.m3u8;\*.m3u)** | Saves the playlist for other players and devices. Without an extension, `.m3u8` (UTF-8) is used – recommended, because names with umlauts and other special characters are always stored correctly. Type `.m3u` at the end of the name for the classic format for older devices. |
+
+The file name becomes the name of the mixtape and appears on the cassette label. The dialog opens in `%AppData%\Music`. If the cassette contains tracks from a tape, **Tape with tracks** is preselected, because such tracks cannot be saved as a list.
+
+A mixtape stores the paths of the music files **relative** to its own location. If you keep the mixtape in your music folder, you can move or copy both together – for example to a USB stick.
+
+When a mixtape is loaded, tracks whose files no longer exist are skipped; a message tells you how many.
+
+**M3U playlists** are loaded with **Load mixtape …**, from the shelf, by dragging them onto the window or via **Open with → AF.TAPEDECK**; they then appear on the shelf like mixtapes. Relative and absolute paths as well as `file://` addresses are understood; internet streams (`http://…`) are skipped. When saving, AF.TAPEDECK also writes the track names and playing times, so other players show them right away. Like mixtapes, M3U playlists store the paths relative to the playlist.
+
+### 6.2 Using the shelf
+
+Press **MIXTAPES** to show the shelf below the player. The cassettes stand upright in their cases; their spines show the names of the mixtapes.
+
+Every mixtape has its own color, which is derived from its name. The cassette in the deck, the colored stripe on the J-card of the cassette window and the recording dialog use the same color as the spine on the shelf. A new, unsaved cassette is blue.
+
+The colored stripe on the cassette also shows its length like a real tape: the total playing time of all tracks, rounded up to 5 minutes – for example **C-45** for 41 minutes. An empty cassette shows **C-90**.
+
+| Action | Result |
+|---|---|
+| Click a spine | Inserts the cassette and starts playing. |
+| Mouse wheel over the shelf | Scrolls sideways when the shelf is full. |
+| Drag `.tape`, `.mixtape` or `.m3u`/`.m3u8` files onto the shelf | Adds them to the shelf; the first one starts immediately. |
+| Click the empty case **+ ADD TAPE** (always the last one on the shelf) | Opens a file dialog for `.tape`, `.mixtape` and `.m3u`/`.m3u8` files; the selected files are added to the shelf, the first one starts immediately. |
+| Drag a cassette onto the bin (**REMOVE**) | Removes the cassette **only from the shelf** – the file is kept. While you drag, the cassette spine moves with the mouse pointer and the bin's lid opens. |
+
+Every time the shelf is shown, the player checks whether the files still exist and removes missing entries automatically.
+
+### 6.3 Audio CDs
+
+If your computer has a CD, DVD or Blu-ray drive, AF.TAPEDECK plays audio CDs, too:
+
+1. Insert an audio CD. After a few seconds the shelf opens and the CD appears on the far left as a cassette – marked **CD** on the spine and labelled with the drive, e.g. *Audio CD (D:)*.
+2. Click the spine: the CD is inserted as a cassette and the first track starts. The tracks carry their titles (see below) or *Track 01*, *Track 02* …; the cassette shows the playing time of the whole CD.
+3. When you take the CD out, it disappears from the shelf. If it was playing, the cassette is ejected.
+
+**Artist, album and track titles:** As soon as a CD is inserted, AF.TAPEDECK looks for its names – one source after the other, until one knows the CD:
+
+| Order | Source | Note |
+|---|---|---|
+| 1 | Names already stored on your computer | including names you entered yourself |
+| 2 | **CD-Text** on the disc itself | offline; not every CD has it |
+| 3 | [MusicBrainz](https://musicbrainz.org) | free online music database |
+| 4 | [GnuDB](https://gnudb.org) (successor of freedb/CDDB) | only if you have entered a contact e-mail (see below) |
+
+If a source finds the CD, the cassette is renamed to *Artist – Album* (on the shelf and in the deck) and the tracks get their real titles – even if the CD is already playing. If one source is unavailable (offline, server problems), the next one is used. The online sources only receive the CD's table of contents (its *disc ID*); GnuDB additionally receives the contact e-mail. Results are stored on your computer, so a CD is looked up only once and keeps its names offline. If no source knows the CD, it simply stays *Audio CD* with *Track 01*, *Track 02* … The shelf tooltip of a CD shows where its names came from.
+
+**Correcting names – CD info …:** While an audio CD is the cassette, the cassette window shows the button **CD info …**. The dialog shows artist, album, year and all track names:
+
+* Correct any field and press **SAVE**. Your names are stored and take priority over all sources from now on.
+* **SEARCH AGAIN** looks the CD up in all sources once more (ignoring stored names) – useful if you were offline before or a wrong album was found.
+* **CONTACT E-MAIL FOR GNUDB:** GnuDB only answers requests that include a valid e-mail address. Enter yours to use GnuDB as an additional source; leave the field empty to use CD-Text and MusicBrainz only. The address is only sent to gnudb.org and stored on this computer.
+
+Good to know:
+
+* The CD stays on the shelf only while it is in the drive; it cannot be dragged onto the bin.
+* All functions work as usual – RANDOM, REPEAT, AUTO REVERSE, the music calendar and resuming after a restart (if the CD is still in the drive).
+* **Saving a CD – as a tape or as files:** Press **REC** while the CD is the cassette. By default, AF.TAPEDECK records **one tape file with AAC**. Click **▸ Advanced options** in the dialog to choose differently:
+
+  | Choice | Options |
+  |---|---|
+  | **SAVE AS** | **Tape (one file)** – everything in a single `.tape` file. **Files + mixtape list** – one audio file per track plus a `.mixtape` list in a subfolder named after the cassette, e.g. `Music\Artist – Album\01 - Title.flac`. |
+  | **FORMAT OF THE CD TRACKS** | **AAC** (`.m4a`, 192 kbit/s, ≈ 1.4 MB/min) · **MP3** (320 kbit/s, ≈ 2.4 MB/min) · **FLAC** (lossless, exactly like the CD, ≈ 5–6 MB/min) · **Ogg Vorbis** (≈ 190 kbit/s, ≈ 1.4 MB/min) |
+
+  AF.TAPEDECK reads each track from the CD, converts it and stores it with the names; audio files also get tags (title, artist, album, track number, year), so other players show them correctly. The result plays without the CD. This takes a few minutes, depending on the speed of the drive and the format; the REC display shows the progress. *Save mixtape …* as `.tape` in the cassette window always uses AAC. CD tracks can also be mixed with music files on one cassette – music files are copied unchanged.
+* The drive cannot play and record a CD at the same time: if the CD is playing when you press REC, a message asks you to stop playback (■) first. While the CD is being recorded, it cannot be played – a message explains this if you try (▶, ⏮/⏭, the music calendar, the track list or the CD on the shelf). Press REC again to cancel the recording.
+* A mixtape list (`.mixtape`) with CD tracks only works while the CD is in the drive.
+* Data discs and video DVDs/Blu-rays are ignored.
+
+---
+
+## 7. Recording a tape (`.tape`)
+
+A tape contains the playlist **and** all music files of the cassette in one file, so you can pass a mixtape on in full.
+
+1. Put the cassette together.
+2. Press **REC** on the player.
+3. In the dialog, enter the **TAPE NAME**. The cassette label shows the name while you type.
+4. Below it you see the **FOLDER** where the tape will be saved. The default is `%AppData%\Music`; **Change …** selects another folder.
+5. Press **● RECORD** (or Enter). **CANCEL** (or Esc) closes the dialog without recording.
+
+During recording, the display shows `● REC` with the progress and the LED in the REC key is lit. Press **REC** again to cancel; no incomplete file is left behind. The finished tape appears on the shelf automatically, and a message shows its name, the number of tracks, the file size and the folder. A cancelled recording is confirmed by a message, too. This applies to every way of recording – the REC key and *Save mixtape …* as `.tape`.
+
+If a tape with the same name already exists in the folder, the dialog warns you that it will be replaced. Names with the characters `\ / : * ? " < > |` are not allowed.
+
+**Good to know:**
+
+* Recording copies the music files **losslessly**, including their tags and covers. It therefore takes seconds, not the playing time of the mixtape. With a short playlist the REC lamp may only flash briefly.
+* Tracks from an **audio CD** are read from the disc and converted to the chosen format (AAC, MP3, FLAC or Ogg Vorbis) – this takes a few minutes per CD (section 6.3). For a cassette with CD tracks, **Advanced options** in the dialog can also save **files + a mixtape list** instead of a tape and choose another format.
+* Equalizer settings and AUTO LEVEL are **not** recorded. The recipient chooses them in their own player.
+* A tape can only be opened with AF.TAPEDECK; it cannot be opened as a ZIP archive.
+* During playback, each track is unpacked **into memory only** – nothing is extracted to the hard disk.
+* A cassette that contains tracks from a tape cannot be saved as a `.mixtape` or M3U playlist, because those tracks do not exist as separate files. Record it as a new tape instead.
+* Instead of REC you can also use **Save mixtape …** in the cassette window and choose **Tape with tracks (\*.tape)** (section 6.1).
+
+> **Please respect copyright.** Pass on tapes only with music you are allowed to share.
+
+---
+
+## 8. The recorder (taping from other applications)
+
+Like taping songs from the radio: the recorder records the sound of **any application that is playing on your PC** – a streaming app, a web radio or a video in the browser. The recording is split into **one file per song**, named after the song if possible, and the files are **added to the current cassette** automatically.
+
+Switch the recorder on with the **RECORDER** key on the player (or **● Recorder …** in the cassette window). It then appears **below the player as a second device, like in a hi-fi rack** – with the same black front panel, keys and LED display as the player, and the same layout:
+
+| Area | Content |
+|---|---|
+| Top left | Power key (⏻) – switches the recorder off |
+| Left | Cassette compartment (the reels turn while recording), below it **REC**, **❚❚** and **■** |
+| Middle | LED display with the lamps **● REC**, **SYNC**, **PAUSE** and **SAVE**, the format, the counter (**TRK** track number and length), the recognised title, the signal monitor and a status line (last saved file, **SAVED** count); below it the **SOURCE** selection |
+| Right | Two analog VU meters (**LEVEL**), below them the format keys **MP3**, **FLAC**, **AAC** and **OGG** |
+| Bottom | **SPLIT AT PAUSES**, **SPLIT ON NEW TITLE**, **AUTO TAGS** and the folder (**SAVE TO**) |
+
+The recorder belongs to the player: it keeps running when you close the cassette window, and the player window grows by the recorder while it is on. Switch it off with its power key ⏻ or **RECORDER** again; a running recording is stopped and the last track saved first.
+
+### 8.1 Recording
+
+1. Start playback in the other application.
+2. Choose the **SOURCE**: the window of that application. A **♪** marks applications that are playing sound right now. **All system sound** records everything you hear. The VU meters and the signal monitor show the level as soon as a source is chosen – before you record.
+3. Choose the **FORMAT** (**MP3**, **FLAC**, **AAC** or **OGG**) and the folder under **SAVE TO** (**CHANGE …**; **OPEN** shows the folder in Explorer). The default is `Music\AF.TapeDeck Recorder`.
+4. Press **REC** on the recorder. The **SYNC** lamp flashes until sound arrives; then the first track starts, the reels turn and the counter shows the track number (**TRK**) and its length.
+5. **■** stops the recording and saves the current track.
+
+Each finished track is converted in the background (lamp **SAVE**) and added to the end of the cassette – without starting playback, so the player does not end up in the recording. The status line names the last saved file and counts the tracks.
+
+### 8.2 Splitting into songs
+
+| Key | Effect |
+|---|---|
+| **SPLIT AT PAUSES** | After **2 seconds of silence** the track ends (without the silence); the next one starts with the next sound. Shorter pauses stay inside the song. |
+| **SPLIT ON NEW TITLE** | A new track starts as soon as the source shows a new title – also for songs without a pause between them. |
+| **❚❚** (pause key) | Ends the current track and pauses (lamp **PAUSE**). Press it again: the next track starts with the next sound. Use it when automatic splitting is off – or to leave out an advert. |
+
+The beginning of a song is kept even if it fades in: the recorder also stores the quarter of a second before the sound starts. Tracks shorter than 3 seconds (clicks, short notification sounds) are discarded. Dashed lines in the signal monitor mark where tracks begin and end.
+
+### 8.3 Track names
+
+The recorder reads the current title from the source – first via the media controls of Windows (as shown in the Windows volume pop-up; Spotify, browsers, Apple Music and many other players provide artist and title there), otherwise from the window title (e.g. `Artist - Title - YouTube`). The display shows the recognised title. The file is then named `Artist - Title.mp3`, and the title and artist are written to the tags.
+
+If no title can be found, the tracks are numbered: `Titel001_03_45.mp3` = track 1, 3 minutes 45 seconds. The numbering continues with the next free number in the folder. If a window keeps showing the same text for several tracks (e.g. only the name of a radio station), the numbered names are used as well. Files are never overwritten – a duplicate name gets ` (2)`.
+
+### 8.4 Tags: album, year and cover
+
+With **AUTO TAGS** switched on (default), each recorded track also gets **album, album artist, year, track number, genre and the cover**:
+
+1. First from the source application itself – many players report the album and the cover to Windows (Spotify, for example). Since some players update the cover only a moment after the title, the recorder keeps reading it for the first seconds of each song; a cover still showing the previous album is discarded.
+2. Missing details come from the free music database **MusicBrainz** (the same source as for audio CDs), the cover from the **Cover Art Archive**. The recorder looks for the original release: an official album rather than a compilation or live album, so album, year and track number match the original. Additions such as "(feat. …)" or "- Remastered 2011" are ignored for the search, and the length has to match.
+
+The search needs a recognised **artist and title**; numbered tracks (`Titel001_…`) get no tags. It runs in the background while the track is converted; without an internet connection the track is saved without the extra tags. The status line shows what was found, e.g. `Saved: a-ha - Take On Me.mp3  (Hunting High and Low · 1985 · cover)`.
+
+> For the online search, artist and title are sent to MusicBrainz. Switch **AUTO TAGS** off if you do not want that – then only the details reported by the application itself are added.
+
+**Good to know:**
+
+* Recording a **single application** needs **Windows 11**. On Windows 10 the recorder always records the whole system sound (a note says so); the titles are still read from the chosen window. Mute other applications and AF.TAPEDECK itself while recording.
+* The volume of the source application does not matter for the recording level in Windows 11 – the level comes straight from the application. 0 VU on the meters corresponds to −12 dBFS; the red **PEAK** LED lights when the signal reaches full scale.
+* If the source application is closed during a recording, the recorder stops and saves the last track.
+* Switching the recorder off or closing the player stops a running recording; the recorder stays visible (lamp **SAVE**) until the last tracks are saved.
+* If a track cannot be converted, it is kept as a `.wav` file in the folder and a message says so.
+* If AF.TAPEDECK was ended unexpectedly during a recording, the unfinished track is recovered as `Recovered recording ….wav` in the folder the next time you switch on the recorder.
+* Very long recordings without splitting are continued seamlessly in a new file every 3 hours.
+
+> **Please respect copyright.** Recordings of streaming services are usually only allowed for private use – check the terms of the service.
+
+---
+
+## 9. Display settings
+
+* **LED colour:** the three dots in the display select red, green or blue. The colour applies to the display, the knobs, the level display and the LEDs in the keys at once.
+* **Level display:** `SPEC` shows the spectrum analyzer with 20 frequency bands; `VU` shows the VU meter with separate bars for the left (`L`) and right (`R`) channel. The uppermost segments of the VU meter correspond to the red zone of a classic VU meter; a bright mark shows the most recent peak.
+
+Both settings are saved and restored the next time the player starts.
+
+---
+
+## 10. Files and storage locations
+
+| File | Location | Content |
+|---|---|---|
+| Mixtape shelf | `%AppData%\AF.TapeDeck\mixtapes.json` | Paths of all mixtapes and tapes on the shelf |
+| Display settings | `%AppData%\AF.TapeDeck\display.json` | LED colour, level display and recorder settings (source, format, folder, splitting) |
+| Resume | `%AppData%\AF.TapeDeck\session.json` | Last cassette, track, tape position and sound settings |
+| CD information | `%AppData%\AF.TapeDeck\cdinfo.json` | Artist, album and track titles of audio CDs (found or entered by hand) |
+| Recorded tapes | `%AppData%\Music` (default) | Your `.tape` files |
+| Recorder tracks | `Music\AF.TapeDeck Recorder` (default) | Tracks recorded from other applications |
+
+`%AppData%` usually means `C:\Users\<name>\AppData\Roaming`. Deleting `display.json` resets the display settings; deleting `mixtapes.json` empties the shelf (the mixtape and tape files themselves are kept).
+
+If you used the predecessor *Simple Audio Player*, your shelf and display settings are taken over automatically the first time AF.TAPEDECK starts. Tapes and mixtapes created with it can still be opened.
+
+---
+
+## 11. Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| A file is ignored when dragged in | Only MP3, FLAC, AAC/M4A and Ogg Vorbis are supported. `.ogg` files with Opus audio cannot be played. |
+| "… could not be played" | The file is damaged or uses an unsupported variant of the format. The other tracks keep playing. |
+| A mixtape loads with missing tracks | The music files were moved or deleted. Move them back, or put the cassette together again and save it. |
+| A shelf entry has disappeared | The file was deleted or moved. Drag it onto the shelf again from its new location. |
+| The REC lamp only flashes | The recording was already complete – see section 7. |
+| The recorder shows no level | Start playback in the source application and check the selected window (**⟳** reads the list again). Some applications only produce sound while they are in the foreground or not muted. |
+| Recorded tracks are named `Titel001_…` | The source provides no title – see section 8.3. |
+| The recording contains other sounds | On Windows 10 the whole system sound is recorded – mute other applications (section 8). |
+| The player is no longer visible | Click its icon in the taskbar. If it has been moved off the screen, quit it with Alt+F4 (after clicking the taskbar icon) and start it again – it always opens in the centre of the screen. |
+
+---
+
+## Quick reference
+
+| Action | Mouse / keyboard |
+|---|---|
+| Move the player | Drag a free area of the front panel |
+| Quit | Power key ⏻ or Alt+F4 |
+| Turn a knob | Hold and drag up/down, or mouse wheel |
+| Open the cassette window | **⏏ EJECT** or click the cassette compartment |
+| Show/hide the shelf | **MIXTAPES** |
+| Play a track | Double-click it in the cassette window |
+| Remove a track | Drag it onto the bin on the inlay card |
+| Reorder tracks | Drag them in the cassette window |
+| Play a mixtape | Click its spine on the shelf |
+| Remove from the shelf | Drag the cassette onto the bin |
+| Record a tape | **REC** → enter name → Enter |
+| Cancel a recording | **REC** again |
+| Record another application | **RECORDER** → choose source → **REC** on the recorder |
+| End a song / start a new one | Pause key **❚❚** in the recorder |

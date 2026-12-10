@@ -1,0 +1,128 @@
+<!--
+    Dialog "CD info" im Kassetten-Layout: oben die Kassette mit live
+    aktualisiertem Etikett ("Interpret – Album"), darunter die Einlegekarte mit
+    Interpret, Album, Jahr und den Titelnamen sowie der Kontakt-E-Mail für
+    GnuDB. Rahmenlos, per Ziehen verschiebbar; Enter speichert, Esc bricht ab.
+-->
+<Window x:Class="AF.TapeDeck.CdInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AF.TapeDeck.Controls"
+        Title="CD info" Width="560" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="onWindowMouseLeftButtonDown">
+
+    <!-- Kassettenhülle aus dunklem Kunststoff -->
+    <Border Margin="12" Padding="18,12,18,18" CornerRadius="8" BorderBrush="#FF55555C" BorderThickness="1.5">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F2222226" Offset="0"/>
+                <GradientStop Color="#F20E0E10" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.7"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BrandText}" Text="AF.TAPEDECK"/>
+                <TextBlock Style="{StaticResource DeviceTitle}" VerticalAlignment="Bottom" Text="CD INFO"/>
+            </DockPanel>
+
+            <!-- Kassette: Etikett zeigt die Eingaben sofort -->
+            <controls:CassetteView Width="300" Height="192" HorizontalAlignment="Center"
+                                   LabelText="{Binding Label}" CassetteColor="{Binding CassetteColor}"
+                                   LengthText="{Binding LengthText}" TapeLeft="1" TapeRight="0"/>
+
+            <!-- Einlegekarte -->
+            <Border Margin="0,14,0,0" Padding="16,10,14,12" CornerRadius="3" Background="#FFEFE8D5"
+                    BorderBrush="#FFBDB39E" BorderThickness="1">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardCaption}" Text="ARTIST"/>
+                            <TextBox x:Name="artistBox" Style="{StaticResource CardTextBox}" FontSize="15" Margin="0,2,0,0"
+                                     Text="{Binding Artist, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource CardCaption}" Text="YEAR"/>
+                            <TextBox Style="{StaticResource CardTextBox}" FontSize="15" Margin="0,2,0,0" MaxLength="4"
+                                     Text="{Binding Year, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource CardCaption}" Margin="0,8,0,0" Text="ALBUM"/>
+                    <TextBox Style="{StaticResource CardTextBox}" FontSize="15" Margin="0,2,0,0"
+                             Text="{Binding Album, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Farbstreifen passend zur Kassette -->
+                    <StackPanel Margin="-16,10,-14,8">
+                        <Rectangle Height="2" Fill="#FF101014"/>
+                        <Rectangle Height="4">
+                            <Rectangle.Fill>
+                                <SolidColorBrush Color="{Binding CassetteColor}"/>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle Height="2" Fill="#FF101014"/>
+                    </StackPanel>
+
+                    <!-- Titelnamen in Handschrift, eine Zeile je Titel -->
+                    <TextBlock Style="{StaticResource CardCaption}" Text="TRACKS"/>
+                    <ScrollViewer MaxHeight="230" Margin="0,2,0,0" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Tracks}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,1">
+                                        <TextBlock DockPanel.Dock="Left" Width="30" VerticalAlignment="Center"
+                                                   FontFamily="Segoe Print" FontSize="12" Foreground="{StaticResource InkBrush}"
+                                                   Text="{Binding NumberText}"/>
+                                        <TextBox Style="{StaticResource CardTextBox}" FontSize="12"
+                                                 Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Herkunft der Angaben bzw. Ergebnis der Suche (rote Tinte) -->
+                    <TextBlock Margin="0,8,0,0" FontFamily="Segoe Print" FontSize="11" Foreground="#FFC0392B" TextWrapping="Wrap"
+                               Text="{Binding StatusText}"/>
+
+                    <!-- Kontakt-E-Mail für GnuDB -->
+                    <TextBlock Style="{StaticResource CardCaption}" Margin="0,10,0,0" Text="CONTACT E-MAIL FOR GNUDB (OPTIONAL)"/>
+                    <TextBox Style="{StaticResource CardTextBox}" FontSize="12" Margin="0,2,0,0"
+                             Text="{Binding ContactEmail, UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.ToolTip>
+                            <controls:SuperToolTip Title="Contact e-mail for GnuDB"
+                                                   Text="GnuDB (gnudb.org) only answers requests that carry a valid e-mail address. Without one, AF.TAPEDECK uses CD-Text and MusicBrainz only."
+                                                   Hint="The address is only sent to gnudb.org and stored on this computer."/>
+                        </TextBox.ToolTip>
+                    </TextBox>
+                    <TextBlock Margin="0,2,0,0" FontFamily="Segoe Print" FontSize="10" Foreground="#FFC0392B"
+                               Text="This is not a valid e-mail address."
+                               Visibility="{Binding HasInvalidEmail, Converter={StaticResource BoolToVisibility}}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Tasten -->
+            <DockPanel Margin="0,16,0,0">
+                <Button DockPanel.Dock="Left" Style="{StaticResource DialogKey}" Content="SEARCH AGAIN"
+                        IsEnabled="{Binding IsIdle}" Click="onSearchAgainClicked"
+                        ToolTip="{controls:SuperTip 'Search again', Text='Looks the CD up again in CD-Text, MusicBrainz and GnuDB (ignoring the stored names).', Hint='A match is applied immediately.'}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource DialogKey}" Content="CANCEL" IsCancel="True"/>
+                    <Button Style="{StaticResource DialogKey}" Margin="8,0,2,0" Content="SAVE" IsDefault="True"
+                            IsEnabled="{Binding IsIdle}" Click="onSaveClicked"
+                            ToolTip="{controls:SuperTip 'Save', Text='Saves your names for this CD. They take priority over all sources from now on.'}"/>
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</Window>

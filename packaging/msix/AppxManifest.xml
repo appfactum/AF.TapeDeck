@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MSIX-Paketmanifest von AF.TAPEDECK (Vorlage).
+    Build-Msix.ps1 ersetzt beim Paketieren die Platzhalter:
+      $(PackageName)   Paketname (Identity Name)
+      $(Publisher)     Herausgeber, muss exakt dem Antragsteller (Subject) des Signaturzertifikats entsprechen
+      $(PublisherName) Anzeigename des Herausgebers
+      $(Version)       Paketversion (vierteilig, z. B. 1.0.0.0)
+      $(Arch)          Prozessorarchitektur (x64 oder arm64)
+
+    Besonderheiten:
+    - Vollvertrauenswürdige Desktop-App (runFullTrust), gestartet über AF.TapeDeck.exe.
+    - Dateizuordnungen: *.tape und *.mixtape (Doppelklick öffnet im Player) sowie
+      Audioformate für "Öffnen mit". Der Dateipfad wird als Argument übergeben
+      (App.OnStartup → OpenPathsAsync).
+    - Schreibvirtualisierung (Windows 11): %AppData%\AF.TapeDeck (Regal, Einstellungen,
+      Fortsetzen) und %AppData%\Music (Standardordner der Tapes) werden NICHT in den
+      privaten Paketspeicher umgeleitet – Tapes bleiben so im Explorer sichtbar, und
+      Einstellungen gelten gleichermaßen für MSIX- und Direktinstallation.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:virtualization="http://schemas.microsoft.com/appx/manifest/virtualization/windows10"
+  IgnorableNamespaces="uap uap3 rescap virtualization">
+
+  <Identity
+    Name="$(PackageName)"
+    Publisher="$(Publisher)"
+    Version="$(Version)"
+    ProcessorArchitecture="$(Arch)" />
+
+  <Properties>
+    <DisplayName>AF.TAPEDECK</DisplayName>
+    <PublisherDisplayName>$(PublisherName)</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Music player in the style of a late-80s cassette deck with mixtapes, tapes and LED display.</Description>
+
+    <!-- Nicht virtualisierte Ordner unter %AppData% (wirkt ab Windows 11; ältere Systeme ignorieren es) -->
+    <virtualization:FileSystemWriteVirtualization>
+      <virtualization:ExcludedDirectories>
+        <virtualization:ExcludedDirectory>$(KnownFolder:RoamingAppData)\AF.TapeDeck</virtualization:ExcludedDirectory>
+        <virtualization:ExcludedDirectory>$(KnownFolder:RoamingAppData)\Music</virtualization:ExcludedDirectory>
+      </virtualization:ExcludedDirectories>
+    </virtualization:FileSystemWriteVirtualization>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 10 2004 und neuer; die Ordnerausnahmen oben greifen ab Windows 11 -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="AFTapeDeck" Executable="AF.TapeDeck.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="AF.TAPEDECK"
+        Description="Cassette deck music player"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile
+          ShortName="AF.TAPEDECK"
+          Wide310x150Logo="Assets\Wide310x150Logo.png"
+          Square71x71Logo="Assets\Square71x71Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo" />
+            <uap:ShowOn Tile="wide310x150Logo" />
+            <uap:ShowOn Tile="square310x310Logo" />
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- Tapes: Kassette mit allen Titeln -->
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="aftapedeck.tape" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>AF.TAPEDECK tape</uap:DisplayName>
+            <uap:Logo>Assets\TapeFile.png</uap:Logo>
+            <uap:InfoTip>Cassette with all tracks for AF.TAPEDECK</uap:InfoTip>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.tape</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+
+        <!-- Mixtapes: Titelliste -->
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="aftapedeck.mixtape" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>AF.TAPEDECK mixtape</uap:DisplayName>
+            <uap:Logo>Assets\MixtapeFile.png</uap:Logo>
+            <uap:InfoTip>Mixtape track list for AF.TAPEDECK</uap:InfoTip>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.mixtape</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+
+        <!-- Audiodateien: nur im Menü "Öffnen mit" (kein Standardprogramm-Wechsel) -->
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="aftapedeck.audio" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>Audio file</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.mp3</uap:FileType>
+              <uap:FileType>.flac</uap:FileType>
+              <uap:FileType>.aac</uap:FileType>
+              <uap:FileType>.m4a</uap:FileType>
+              <uap:FileType>.ogg</uap:FileType>
+              <uap:FileType>.m3u</uap:FileType>
+              <uap:FileType>.m3u8</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Klassische Desktop-App (WPF, volle Vertrauensstufe) -->
+    <rescap:Capability Name="runFullTrust" />
+    <!-- Erforderlich für die Ordnerausnahmen der Schreibvirtualisierung -->
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+</Package>

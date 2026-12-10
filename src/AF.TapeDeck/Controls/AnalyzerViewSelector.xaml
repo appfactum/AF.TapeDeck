@@ -1,0 +1,48 @@
+<!--
+    Zwei LED-Tasten zur Wahl der Pegelanzeige: "SPEC" (Spektrum) und "VU"
+    (VU-Meter). Die aktive Taste leuchtet in der LED-Farbe.
+-->
+<UserControl x:Class="AF.TapeDeck.Controls.AnalyzerViewSelector"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AF.TapeDeck.Controls">
+
+    <UserControl.Resources>
+        <!-- LED-Taste: dunkel, aktiv (Tag = "Active") leuchtend mit Glimmen -->
+        <Style x:Key="ViewKey" TargetType="Button">
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource LedOffBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Frame" Padding="4,0" CornerRadius="2" Background="Transparent"
+                                BorderBrush="#FF2E2E33" BorderThickness="1">
+                            <ContentPresenter x:Name="Label" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="#FF5A5A62"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Active">
+                                <Setter Property="Foreground" Value="{DynamicResource LedOnBrush}"/>
+                                <Setter TargetName="Label" Property="Effect" Value="{DynamicResource LedGlow}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="spectrumKey" Style="{StaticResource ViewKey}" Content="SPEC" ToolTip="{controls:SuperTip 'Spectrum analyzer', Text='Shows the frequency spectrum of the current track.', Hint='The selected view is remembered for the next start.'}"
+                Click="onSpectrumClicked"/>
+        <Button x:Name="vuMeterKey" Style="{StaticResource ViewKey}" Content="VU" ToolTip="{controls:SuperTip 'VU meter', Text='Shows the level of the left and right channel.', Hint='The selected view is remembered for the next start.'}"
+                Click="onVuMeterClicked"/>
+    </StackPanel>
+</UserControl>

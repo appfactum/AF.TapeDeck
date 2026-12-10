@@ -1,0 +1,73 @@
+<!--
+    Cover neu suchen: Kassettenhülle wie bei den Meldungen, Erklärung auf der
+    Einlegekarte, Auswahl "nur fehlende Cover", LED-Display mit Fortschritt
+    (Zähler, aktueller Titel, Fortschrittsbalken) und die Tasten START /
+    CANCEL bzw. CLOSE. Rahmenlos, per Ziehen verschiebbar.
+-->
+<Window x:Class="AF.TapeDeck.CoverSearchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AF.TapeDeck.Controls"
+        Title="Find covers" Width="480" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="onWindowMouseLeftButtonDown">
+
+    <Border Margin="12" Padding="18,12,18,18" CornerRadius="8" BorderBrush="#FF55555C" BorderThickness="1.5">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F2222226" Offset="0"/>
+                <GradientStop Color="#F20E0E10" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.7"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BrandText}" Text="AF.TAPEDECK"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="{DynamicResource LedOnBrush}"/>
+                    <TextBlock Style="{StaticResource DeviceTitle}" Text="FIND COVERS"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Erklärung auf der Einlegekarte -->
+            <Border Padding="16,12,14,14" CornerRadius="3" Background="#FFEFE8D5" BorderBrush="#FFBDB39E" BorderThickness="1">
+                <TextBlock x:Name="introText" FontFamily="Segoe Print" FontSize="13" TextWrapping="Wrap"
+                           Foreground="{StaticResource InkBrush}"/>
+            </Border>
+
+            <!-- Nur fehlende Cover -->
+            <ToggleButton x:Name="onlyMissingKey" Style="{StaticResource FunctionToggleKey}" Width="190" Height="32"
+                          Margin="0,14,0,0" HorizontalAlignment="Left" FontSize="10" Content="ONLY MISSING COVERS"
+                          ToolTip="{controls:SuperTip 'Only missing covers', Text='Off: every song gets a freshly found cover (an existing cover is replaced). On: only songs without a cover are searched.'}"/>
+
+            <!-- Fortschritt im LED-Display -->
+            <Border Margin="0,14,0,0" Style="{StaticResource LedWindow}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock x:Name="countText" DockPanel.Dock="Right" Style="{StaticResource LedText}" FontSize="16" Text="0 / 0"/>
+                        <TextBlock x:Name="stateText" Style="{StaticResource LedText}" FontSize="11" VerticalAlignment="Center" Text="READY"/>
+                    </DockPanel>
+                    <TextBlock x:Name="currentText" Margin="0,4,0,0" Style="{StaticResource LedText}" FontSize="11"
+                               TextTrimming="CharacterEllipsis" Text=" "/>
+                    <!-- Fortschrittsbalken: Rahmen in gedimmter, Füllung in leuchtender LED-Farbe -->
+                    <Border x:Name="progressTrack" Margin="0,8,0,0" Height="6" CornerRadius="1" BorderThickness="1"
+                            BorderBrush="{DynamicResource LedOffBrush}">
+                        <Border x:Name="progressFill" HorizontalAlignment="Left" Width="0" Background="{DynamicResource LedOnBrush}"
+                                Effect="{DynamicResource LedGlow}"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Margin="0,16,2,0" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="cancelKey" Style="{StaticResource DialogKey}" Width="110" Margin="0,0,8,0" Content="CANCEL"
+                        IsCancel="True" Click="onCancelClicked"/>
+                <Button x:Name="startKey" Style="{StaticResource DialogKey}" Width="110" Content="START"
+                        IsDefault="True" Click="onStartClicked"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

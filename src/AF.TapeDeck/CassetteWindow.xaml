@@ -1,0 +1,225 @@
+<!--
+    Playlist-Fenster als geöffnete Kassettenhülle: links die Einlegekarte
+    (J-Card) mit handschriftlicher Titelliste – wie bei echten Mixtapes –,
+    rechts exakt dieselbe Kassette wie im Deck (CassetteView) mit laufenden
+    Spulen. Oben eine Titelleiste mit Fenstertitel und Schließen-Knopf.
+    Rahmenlos, per Ziehen verschiebbar.
+    Mixtapes (*.mixtape) und M3U-Playlisten (*.m3u, *.m3u8) lassen sich laden und speichern oder auf das Fenster ziehen.
+-->
+<Window x:Class="AF.TapeDeck.CassetteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AF.TapeDeck.Controls"
+        Title="Mixtape – Playlist" Width="980" Height="540"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        AllowDrop="True" DragOver="onDragOver" Drop="onDrop"
+        MouseLeftButtonDown="onWindowMouseLeftButtonDown">
+
+    <Window.Resources>
+        <!-- Schließen-Knopf der Titelleiste: silbernes ✕ auf der Hülle, bei Berührung heller -->
+        <Style x:Key="TitleCloseButton" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Foreground" Value="{StaticResource SilverTextBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" CornerRadius="3" Background="Transparent">
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe UI Symbol"
+                                       FontSize="13" Foreground="{TemplateBinding Foreground}" Text="✕"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="#33FFFFFF"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Geöffnete Kassettenhülle aus dunklem, leicht transparentem Kunststoff -->
+    <Border Margin="12" CornerRadius="8" BorderBrush="#FF55555C" BorderThickness="1.5">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F2222226" Offset="0"/>
+                <GradientStop Color="#F20E0E10" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.7"/>
+        </Border.Effect>
+
+        <Grid Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ===== Titelleiste: Titel links, Schließen rechts (Ziehen verschiebt das Fenster) ===== -->
+            <DockPanel Margin="2,0,0,12">
+                <Button DockPanel.Dock="Right" Style="{StaticResource TitleCloseButton}"
+                        ToolTip="{controls:SuperTip 'Close', Text='Closes the cassette window. The cassette stays in the player and keeps playing.', Hint='Reopen it with EJECT or by clicking the cassette in the player.'}" Click="onCloseClicked"/>
+                <TextBlock Style="{StaticResource DeviceTitle}" VerticalAlignment="Center" Text="MIXTAPE  ·  PLAYLIST"/>
+            </DockPanel>
+
+            <!-- ===== Einlegekarte und Kassette ===== -->
+            <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== Einlegekarte (J-Card) ===== -->
+            <Border CornerRadius="3" Background="#FFEFE8D5" BorderBrush="#FFBDB39E" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Kopf: Seite A, Typaufdruck, Mixtape-Name, Anzahl -->
+                    <DockPanel Margin="12,10,8,0">
+                        <Grid DockPanel.Dock="Left" Width="34" Height="34" Margin="0,0,12,0" VerticalAlignment="Top">
+                            <Ellipse Stroke="{StaticResource InkBrush}" StrokeThickness="2"/>
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe UI"
+                                       FontSize="17" FontWeight="Black" Foreground="{StaticResource InkBrush}" Text="A"/>
+                        </Grid>
+                        <StackPanel>
+                            <TextBlock FontFamily="Segoe UI" FontSize="10" FontWeight="Black" FontStyle="Italic"
+                                       Foreground="#FF222226" Text="MIXTAPE  ·  AF  C-90  HIGH BIAS"/>
+                            <TextBlock FontFamily="Segoe Print" FontSize="19" Foreground="{StaticResource InkBrush}"
+                                       TextTrimming="CharacterEllipsis" Text="{Binding Playlist.MixtapeName}"/>
+                            <TextBlock FontFamily="Segoe Print" FontSize="11" Foreground="{StaticResource InkBrush}"
+                                       Text="{Binding Playlist.CountText}"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Bedienung, als Notizen auf der Karte -->
+                    <WrapPanel Grid.Row="1" Margin="10,8,10,6">
+                        <Button Style="{StaticResource LabelButton}" Margin="2" Content="+ Files" ToolTip="{controls:SuperTip 'Add files', Text='Adds music files to the end of the cassette.', Hint='You can also drag files from Explorer directly onto the track list.'}" Click="onAddFilesClicked"/>
+                        <Button Style="{StaticResource LabelButton}" Margin="2" Content="+ Folder" ToolTip="{controls:SuperTip 'Add folder', Text='Adds all music files of a folder, including its subfolders.', Hint='Supported formats: MP3, FLAC, AAC/M4A and OGG.'}" Click="onAddFolderClicked"/>
+                        <Button Style="{StaticResource LabelButton}" Margin="2" Content="Load mixtape …" ToolTip="{controls:SuperTip 'Load mixtape', Text='Replaces the cassette with a saved mixtape list (*.mixtape), tape (*.tape) or M3U playlist (*.m3u, *.m3u8).', Hint='Loaded mixtapes appear on the shelf automatically.'}" Click="onLoadMixtapeClicked"/>
+                        <Button Style="{StaticResource LabelButton}" Margin="2" Content="Save mixtape …" ToolTip="{controls:SuperTip 'Save mixtape', Text='Saves the cassette as a mixtape list (*.mixtape), as an M3U playlist for other players (*.m3u8, *.m3u) or records it as a tape with all tracks (*.tape).', Hint='Choose the format under Save as type. Tracks from a tape can only be saved as a tape.'}"
+                                IsEnabled="{Binding Playlist.HasTracks}" Click="onSaveMixtapeClicked"/>
+                        <Button Style="{StaticResource LabelButton}" Margin="2" Content="Find covers …" Click="onFindCoversClicked"
+                                ToolTip="{controls:SuperTip 'Find covers', Text='Looks up the cover of every music file on this cassette again and writes it into the files.', Hint='Tracks from a tape or an audio CD are left out; the album in the tags has priority.'}"/>
+                        <Button Style="{StaticResource LabelButton}" Margin="2" Content="● Recorder …" Click="onRecorderClicked"
+                                ToolTip="{controls:SuperTip 'Recorder', Text='Switches on the cassette recorder below the player: it records the sound of any application that is playing – like taping songs from the radio.', Hint='Recorded tracks are added to this cassette automatically.'}"/>
+                        <Button Style="{StaticResource LabelButton}" Margin="2" Content="Clear" ToolTip="{controls:SuperTip 'Clear cassette', Text='Removes all tracks from the cassette.', Hint='The music files themselves are kept.'}" Command="{Binding Playlist.ClearCommand}"/>
+                        <!-- Nur bei einer Audio-CD: Namen ansehen, korrigieren oder erneut suchen -->
+                        <Button Style="{StaticResource LabelButton}" Margin="2" Content="CD info …" Click="onCdInfoClicked"
+                                Visibility="{Binding Playlist.IsAudioCdCassette, Converter={StaticResource BoolToVisibility}}"
+                                ToolTip="{controls:SuperTip 'CD info', Text='Shows artist, album and track names of the audio CD and lets you correct them or search again.', Hint='Sources: CD-Text, MusicBrainz and GnuDB.'}"/>
+                    </WrapPanel>
+
+                    <!-- Farbstreifen passend zur Kassette -->
+                    <StackPanel Grid.Row="2" Margin="0,0,0,4">
+                        <Rectangle Height="2" Fill="#FF101014"/>
+                        <Rectangle Height="6">
+                            <Rectangle.Fill>
+                                <SolidColorBrush Color="{Binding Deck.CassetteColor}"/>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle Height="2" Fill="#FF101014"/>
+                    </StackPanel>
+
+                    <!-- Handschriftliche Titelliste -->
+                    <!-- Titelliste: Doppelklick spielt, Ziehen ändert die Reihenfolge, Ziehen auf den Papierkorb entfernt -->
+                    <ListBox x:Name="trackList" Grid.Row="3" Margin="14,0,80,8" Background="Transparent" BorderThickness="0"
+                             ItemsSource="{Binding Playlist.Tracks}" MouseDoubleClick="onTrackDoubleClicked"
+                             AllowDrop="True" PreviewMouseLeftButtonDown="onTrackListPreviewMouseLeftButtonDown"
+                             PreviewMouseMove="onTrackListPreviewMouseMove" DragOver="onTrackListDragOver"
+                             DragLeave="onTrackListDragLeave" Drop="onTrackListDrop"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Line" Background="Transparent" BorderBrush="#FFC2B8A5"
+                                                    BorderThickness="0,0,0,1" Padding="2,0">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Line" Property="Background" Value="#181B2A6B"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <!-- Laufender Titel: roter Wiedergabepfeil vor der Nummer, Zeile mit
+                                     Leuchtmarker hinterlegt und fett geschrieben -->
+                                <Border x:Name="Row" CornerRadius="3" Padding="2,1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24"/>
+                                            <ColumnDefinition Width="36"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Path x:Name="NowPlaying" Width="14" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                              Data="M 1,1 L 13,8 L 1,15 Z" Fill="#FFC0392B" Stroke="#FF8E2418" StrokeThickness="1"
+                                              StrokeLineJoin="Round" Stretch="Fill" Visibility="Hidden"/>
+                                        <TextBlock x:Name="Number" Grid.Column="1" FontFamily="Segoe Print" FontSize="12"
+                                                   Foreground="{StaticResource InkBrush}" Text="{Binding NumberText}"/>
+                                        <TextBlock x:Name="Title" Grid.Column="2" FontFamily="Segoe Print" FontSize="12"
+                                                   Foreground="{StaticResource InkBrush}" TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding DisplayName}"/>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter TargetName="NowPlaying" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="Row" Property="Background" Value="#55F4D03F"/>
+                                        <Setter TargetName="Number" Property="FontWeight" Value="Bold"/>
+                                        <Setter TargetName="Title" Property="FontWeight" Value="Bold"/>
+                                        <Setter TargetName="Number" Property="Foreground" Value="#FF8E2418"/>
+                                        <Setter TargetName="Title" Property="Foreground" Value="#FF8E2418"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Papierkorb: Titel hierher ziehen, um sie von der Kassette zu entfernen (die Datei bleibt).
+                         In Tintenfarbe direkt auf der Karte; beim Darüberziehen klappt nur der Deckel auf. -->
+                    <ContentControl x:Name="trackTrashBin" Grid.Row="3" Width="62" Margin="0,0,10,10"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                    Template="{StaticResource TrashBinTemplate}" Foreground="{StaticResource InkBrush}"
+                                    Content="REMOVE" AllowDrop="True" Focusable="False"
+                                    ToolTip="{controls:SuperTip 'Remove track', Text='Drag a track here to remove it from the cassette.', Hint='The music file itself is kept.'}"
+                                    DragOver="onTrackTrashDragOver" DragLeave="onTrackTrashDragLeave" Drop="onTrackTrashDrop"/>
+
+                    <!-- Hinweis auf leerer Karte -->
+                    <TextBlock Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                               FontFamily="Segoe Print" FontSize="15" Foreground="#801B2A6B" TextAlignment="Center"
+                               Text="Drop files, folders, a mixtape&#x0a;or a tape here …"
+                               Visibility="{Binding Playlist.IsEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                </Grid>
+            </Border>
+
+            <!-- ===== Kassette: exakt dieselbe Darstellung wie im Deck ===== -->
+            <controls:CassetteView Grid.Column="1" Width="430" Height="275" Margin="22,0,4,0" VerticalAlignment="Center"
+                                   LabelText="{Binding Deck.CassetteLabel}" IsSpinning="{Binding Deck.IsPlaying}"
+                                   CassetteColor="{Binding Deck.CassetteColor}" LengthText="{Binding Playlist.CassetteLengthText}"
+                                   TapeLeft="{Binding Deck.TapeLeft}" TapeRight="{Binding Deck.TapeRight}"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

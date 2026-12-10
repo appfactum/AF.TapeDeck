@@ -1,0 +1,160 @@
+<!--
+    Aufnahmedialog im Kassetten-Layout: oben die Kassette, deren Etikett live
+    den eingegebenen Namen trägt; darunter die Einlegekarte mit Namensfeld
+    (Handschrift) sowie Zielordner und "Change …"-Knopf. Bei Titeln einer
+    Audio-CD lassen sich unter "Advanced options" Ziel (Tape oder Dateien plus
+    Mixtape-Liste) und Format wählen; Standard ist ein Tape mit AAC. Rahmenlos, per Ziehen
+    verschiebbar; Enter nimmt auf, Esc bricht ab.
+-->
+<Window x:Class="AF.TapeDeck.TapeNameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AF.TapeDeck.Controls"
+        Title="Record tape" Width="500" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="onWindowMouseLeftButtonDown">
+
+    <Window.Resources>
+        <!-- Kartenstile (CardTextBox, CardCaption, DialogKey) liegen im gemeinsamen Theme -->
+
+        <!-- Aufklapp-Schalter auf der Karte: "▸ Advanced options" bzw. "▾ Advanced options" -->
+        <Style x:Key="CardExpander" TargetType="ToggleButton">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <TextBlock x:Name="Arrow" Width="24" Margin="0,-4,0,0" VerticalAlignment="Center" FontSize="22" FontStyle="Normal" Text="▸"/>
+                            <TextBlock x:Name="Caption" VerticalAlignment="Center" Text="{TemplateBinding Content}" TextDecorations="Underline"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Arrow" Property="Text" Value="▾"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Kassettenhülle aus dunklem Kunststoff -->
+    <Border Margin="12" Padding="18,12,18,18" CornerRadius="8" BorderBrush="#FF55555C" BorderThickness="1.5">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F2222226" Offset="0"/>
+                <GradientStop Color="#F20E0E10" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.7"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BrandText}" Text="AF  C-90"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="#FFD02020"/>
+                    <TextBlock Style="{StaticResource DeviceTitle}" Text="RECORD TAPE"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Kassette: Etikett zeigt den Namen bereits während der Eingabe -->
+            <controls:CassetteView Width="380" Height="243" HorizontalAlignment="Center"
+                                   LabelText="{Binding TapeName}" CassetteColor="{Binding CassetteColor}" LengthText="{Binding LengthText}" TapeLeft="1" TapeRight="0"/>
+
+            <!-- Einlegekarte mit den Eingaben -->
+            <Border Margin="0,16,0,0" Padding="16,10,14,12" CornerRadius="3" Background="#FFEFE8D5"
+                    BorderBrush="#FFBDB39E" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardCaption}" Text="TAPE NAME"/>
+                    <TextBox x:Name="nameBox" Style="{StaticResource CardTextBox}" Margin="0,2,0,0"
+                             Text="{Binding TapeName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Hinweis bzw. Fehler in roter Tinte -->
+                    <TextBlock Margin="0,4,0,0" FontFamily="Segoe Print" FontSize="11" Foreground="#FFC0392B" TextWrapping="Wrap"
+                               Text="{Binding Message}" Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}"/>
+
+                    <!-- Farbstreifen passend zur Kassette -->
+                    <StackPanel Margin="-16,10,-14,8">
+                        <Rectangle Height="2" Fill="#FF101014"/>
+                        <Rectangle Height="4">
+                            <Rectangle.Fill>
+                                <SolidColorBrush Color="{Binding CassetteColor}"/>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle Height="2" Fill="#FF101014"/>
+                    </StackPanel>
+
+                    <!-- Zielordner mit Auswahlknopf -->
+                    <TextBlock Style="{StaticResource CardCaption}" Text="FOLDER"/>
+                    <DockPanel Margin="0,2,0,0">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource LabelButton}" Margin="8,0,0,0"
+                                Content="Change …" ToolTip="{controls:SuperTip 'Change folder', Text='Chooses the folder where the tape is saved.', Hint='Default folder: %AppData%\\Music'}" Click="onChooseFolderClicked"/>
+                        <TextBlock VerticalAlignment="Center" FontFamily="Segoe Print" FontSize="11"
+                                   Foreground="{StaticResource InkBrush}" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding FolderPath}">
+                            <TextBlock.ToolTip>
+                                <controls:SuperToolTip Title="Target file" Text="{Binding FilePath}"
+                                                       Hint="An existing tape with the same name will be replaced."/>
+                            </TextBlock.ToolTip>
+                        </TextBlock>
+                    </DockPanel>
+
+                    <!-- Nur bei Titeln einer Audio-CD: Ziel und Format, standardmäßig zugeklappt (Tape mit AAC) -->
+                    <ToggleButton Margin="0,12,0,0" Style="{StaticResource CardExpander}" Content="Advanced options"
+                                  IsChecked="{Binding ShowAdvancedOptions}"
+                                  Visibility="{Binding HasCdTracks, Converter={StaticResource BoolToVisibility}}"
+                                  ToolTip="{controls:SuperTip 'Advanced options', Text='Save the CD as files plus a mixtape list instead of a tape, and choose the format of the CD tracks (AAC, MP3, FLAC, Ogg Vorbis).', Hint='Default: one tape file with AAC.'}"/>
+                    <StackPanel Margin="0,6,0,0" Visibility="{Binding ShowAdvancedOptions, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource CardCaption}" Text="SAVE AS"/>
+                        <WrapPanel Margin="0,3,0,0">
+                            <RadioButton Style="{StaticResource CardRadio}" GroupName="target" Content="Tape (one file)"
+                                         IsChecked="{Binding SaveAsTape}"/>
+                            <RadioButton Style="{StaticResource CardRadio}" GroupName="target" Content="Files + mixtape list"
+                                         IsChecked="{Binding SaveAsFiles}"/>
+                        </WrapPanel>
+
+                        <TextBlock Style="{StaticResource CardCaption}" Margin="0,8,0,0" Text="FORMAT OF THE CD TRACKS"/>
+                        <WrapPanel Margin="0,3,0,0">
+                            <RadioButton Style="{StaticResource CardRadio}" GroupName="format" Content="AAC" IsChecked="{Binding IsAac}"/>
+                            <RadioButton Style="{StaticResource CardRadio}" GroupName="format" Content="MP3" IsChecked="{Binding IsMp3}"/>
+                            <RadioButton Style="{StaticResource CardRadio}" GroupName="format" Content="FLAC" IsChecked="{Binding IsFlac}"/>
+                            <RadioButton Style="{StaticResource CardRadio}" GroupName="format" Content="Ogg Vorbis" IsChecked="{Binding IsOggVorbis}"/>
+                        </WrapPanel>
+                        <TextBlock Margin="0,2,0,0" FontFamily="Segoe Print" FontSize="10" Foreground="{StaticResource InkBrush}"
+                                   Opacity="0.75" TextWrapping="Wrap" Text="{Binding FormatDescription}"/>
+                    </StackPanel>
+
+                    <!-- Ziel als Text (Tape-Datei bzw. Unterordner für die Dateien) -->
+                    <TextBlock Margin="0,8,0,0" FontFamily="Segoe Print" FontSize="10" Foreground="{StaticResource InkBrush}"
+                               Opacity="0.75" TextWrapping="Wrap" Text="{Binding TargetText}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Tasten -->
+            <StackPanel Margin="0,16,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource DialogKey}" Content="CANCEL" IsCancel="True"/>
+                <Button Style="{StaticResource DialogKey}" Margin="8,0,2,0" IsDefault="True"
+                        IsEnabled="{Binding CanRecord}" Click="onRecordClicked">
+                    <!-- Roter Aufnahmepunkt wie auf der REC-Taste des Players -->
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="9" Height="9" Margin="0,0,5,0" VerticalAlignment="Center" Fill="#FFD02020"/>
+                        <TextBlock VerticalAlignment="Center" Text="RECORD"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

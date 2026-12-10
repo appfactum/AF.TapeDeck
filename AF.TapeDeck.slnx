@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/docs/">
+    <File Path="docs/AF.TapeDeck-Benutzerhandbuch.pdf" />
+    <File Path="docs/Handbuch.de.md" />
+    <File Path="docs/Manual.en.md" />
+  </Folder>
+  <Folder Name="/packaging/">
+    <File Path="packaging/Build-Msix.ps1" />
+    <File Path="packaging/New-DevCertificate.ps1" />
+    <File Path="packaging/innosetup/AF.TapeDeck.iss" />
+    <File Path="packaging/msix/AppxManifest.xml" />
+  </Folder>
+  <Project Path="src/AF.TapeDeck/AF.TapeDeck.csproj" />
+</Solution>

@@ -1,0 +1,94 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- AF.TAPEDECK: Musikplayer im Stil eines Kassettendecks der späten 80er.
+       Ein Projekt mit klarer Trennung über Ordner und Namespaces:
+       Core/ (AF.TapeDeck.Core.*) enthält die Player-Logik ohne WPF-Bezug,
+       der Rest die WPF-Oberfläche (Controls, ViewModels, Infrastructure, Themes). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Windows-SDK-Projektion (WinRT) für die Medienschnittstelle von Windows:
+         Der Recorder liest darüber Interpret und Titel der mitgeschnittenen Anwendung.
+         19041 = Windows 10 2004, wie die Mindestversion von Setup und MSIX-Paket. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <LangVersion>14.0</LangVersion>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AF.TapeDeck</RootNamespace>
+    <AssemblyName>AF.TapeDeck</AssemblyName>
+    <Product>AF.TAPEDECK</Product>
+    <AssemblyTitle>AF.TAPEDECK</AssemblyTitle>
+    <!-- Version: Grundlage für Setup (Inno Setup) und MSIX-Paket -->
+    <Version>1.0.0</Version>
+    <Company>AppFactum</Company>
+    <Copyright>© AppFactum</Copyright>
+    <Description>Music player in the style of a late-80s cassette deck.</Description>
+    <!-- Programmsymbol der EXE (Explorer, Fenster und Taskleiste ohne MSIX) -->
+    <ApplicationIcon>AF.TapeDeck.ico</ApplicationIcon>
+    <!-- Zielplattformen für das optionale MSIX-Paket (packaging\Build-Msix.ps1, self-contained) -->
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <!-- XML-Dokumentation erzeugen: sichert die Dokumentationsregel (Summary je Klasse/Methode) ab -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="C:\Users\hmuel\.nuget\packages\naudio.vorbis\1.5.0\contentFiles\any\netstandard2.0\README.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- WPF-Projekte nehmen System.IO wegen des Namenskonflikts mit
+         System.Windows.Shapes.Path nicht in die impliziten Usings auf.
+         Hier wird es bewusst global ergänzt (Path, File, Directory …). -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
+    <!-- Ogg-Vorbis-Encoder (MIT, verwaltet) für das Umwandeln von CD-Titeln -->
+    <PackageReference Include="OggVorbisEncoder" Version="1.2.2" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+  <!-- ffmpeg.exe (third-party\ffmpeg) liegt neben AF.TapeDeck.exe – in der Build-Ausgabe
+       wie im installierten Programm. Fehlt die Datei, baut Debug trotzdem; Release bricht beim Setup ab. -->
+  <PropertyGroup>
+    <FfmpegDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\third-party\ffmpeg'))</FfmpegDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(FfmpegDirectory)\ffmpeg.exe" Link="ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" Visible="false" Condition="Exists('$(FfmpegDirectory)\ffmpeg.exe')" />
+  </ItemGroup>
+
+  <!-- Postbuild bei "Release": Setup mit Inno Setup 7 erstellen (packaging\innosetup\AF.TapeDeck.iss).
+       - ISCC.exe kommt immer aus der Umgebungsvariablen INNOSETUP_ISCC (Pfad zu ISCC.exe oder
+         zum Installationsordner von Inno Setup 7). Es wird nicht gesucht.
+       - Quelle: diese Build-Ausgabe (framework-abhängig); das Setup lädt bei Bedarf die
+         .NET 10 Desktop Runtime nach. ffmpeg.exe kommt aus third-party\ffmpeg.
+       - Version: aus <Version>; Ergebnis: artifacts\setup\AF.TapeDeck-Setup-<Version>.exe
+       - Nur ohne RuntimeIdentifier (also nicht beim "dotnet publish -r …" des MSIX-Skripts).
+       - Abschalten: dotnet build -c Release -p:SkipSetup=true -->
+  <Target Name="CreateSetupAfterReleaseBuild" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(SkipSetup)' != 'true' and '$(RuntimeIdentifier)' == '' and '$(DesignTimeBuild)' != 'true' and '$(OS)' == 'Windows_NT'">
+    <PropertyGroup>
+      <SetupScriptPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\packaging\innosetup\AF.TapeDeck.iss'))</SetupScriptPath>
+      <SetupOutputDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\artifacts\setup'))</SetupOutputDir>
+      <!-- Ohne abschließenden Backslash, sonst maskiert er das schließende Anführungszeichen -->
+      <SetupSourceDir>$(TargetDir.TrimEnd('\'))</SetupSourceDir>
+
+      <!-- ISCC.exe ausschließlich aus der Umgebungsvariablen (nicht aus einer gleichnamigen MSBuild-Eigenschaft) -->
+      <InnoSetupCompiler>$([System.Environment]::GetEnvironmentVariable('INNOSETUP_ISCC'))</InnoSetupCompiler>
+      <!-- Bereinigen: Anführungszeichen entfernen; ein Ordner (z. B. "C:\Program Files\Inno Setup 7\") wird um ISCC.exe ergänzt -->
+      <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' != ''">$(InnoSetupCompiler.Replace('"', '').Trim())</InnoSetupCompiler>
+      <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' != '' and '$(InnoSetupCompiler.ToLowerInvariant().EndsWith(`.exe`))' != 'true'">$(InnoSetupCompiler.TrimEnd('\'))\ISCC.exe</InnoSetupCompiler>
+    </PropertyGroup>
+
+    <Error Condition="'$(InnoSetupCompiler)' == ''" Code="AFSETUP001" Text="Die Umgebungsvariable INNOSETUP_ISCC ist nicht gesetzt. Bitte auf ISCC.exe von Inno Setup 7 setzen, z. B.: setx INNOSETUP_ISCC &quot;C:\Program Files\Inno Setup 7\ISCC.exe&quot; – danach Visual Studio neu starten. Ohne Setup bauen: -p:SkipSetup=true." />
+    <Error Condition="!Exists('$(InnoSetupCompiler)')" Code="AFSETUP002" Text="INNOSETUP_ISCC zeigt auf keine vorhandene Datei: $(InnoSetupCompiler). Bitte den Pfad zu ISCC.exe von Inno Setup 7 eintragen und Visual Studio neu starten." />
+    <Error Condition="!Exists('$(FfmpegDirectory)\ffmpeg.exe')" Code="AFSETUP003" Text="ffmpeg.exe fehlt: $(FfmpegDirectory)\ffmpeg.exe. Sie wird in das Setup aufgenommen – bitte dort ablegen (siehe third-party\ffmpeg\README.md)." />
+
+    <Message Importance="high" Text="AF.TAPEDECK: Setup wird erstellt (Version $(Version)) mit $(InnoSetupCompiler) …" />
+    <!-- /Q: nur Fehler ausgeben; Zeilen "Error on line …" erscheinen in der Fehlerliste -->
+    <Exec Command="&quot;$(InnoSetupCompiler)&quot; /Q &quot;/DAppVersion=$(Version)&quot; &quot;/DSourceDir=$(SetupSourceDir)&quot; &quot;/DFfmpegDir=$(FfmpegDirectory)&quot; &quot;/O$(SetupOutputDir)&quot; &quot;$(SetupScriptPath)&quot;" WorkingDirectory="$([System.IO.Path]::GetDirectoryName('$(SetupScriptPath)'))" CustomErrorRegularExpression="^Error" />
+    <Message Importance="high" Text="AF.TAPEDECK: Setup erstellt: $(SetupOutputDir)\AF.TapeDeck-Setup-$(Version).exe" />
+  </Target>
+
+</Project>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- AF.TAPEDECK – Symbol der Setup-Datei: das Programmsymbol (Kassette) mit
+       blauer Plakette und Pfeil nach unten (= Installation). -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A3A40"/><stop offset="1" stop-color="#1A1A1D"/>
+    </linearGradient>
+    <linearGradient id="stripe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2757BE"/><stop offset="1" stop-color="#183A8A"/>
+    </linearGradient>
+    <radialGradient id="screw" cx="0.35" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#D8D8DA"/><stop offset="0.7" stop-color="#707076"/><stop offset="1" stop-color="#2A2A2E"/>
+    </radialGradient>
+    <clipPath id="window"><rect x="36" y="41" width="128" height="44" rx="22"/></clipPath>
+  
+    <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5AA2FF"/><stop offset="1" stop-color="#1E5FD0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4,34) scale(1.14)">
+    <!-- Gehäuse -->
+    <rect x="0.5" y="0.5" width="199" height="127" rx="9" fill="url(#body)" stroke="#5C5C64" stroke-width="1.5"/>
+    <!-- Etikett mit Farbband -->
+    <rect x="10" y="8" width="180" height="84" rx="4" fill="#EFE8D5"/>
+    <rect x="10" y="36" width="180" height="56" fill="url(#stripe)"/>
+    <rect x="10" y="34" width="180" height="3" fill="#101014"/>
+    <rect x="10" y="88" width="180" height="4" rx="2" fill="url(#stripe)"/>
+    <path d="M24,24 H176" stroke="#B9AE98" stroke-width="2"/>
+    <!-- Sichtfenster mit Bandwickeln und Spulen -->
+    <rect x="36" y="41" width="128" height="44" rx="22" fill="#09090B"/>
+    <g clip-path="url(#window)">
+      <circle cx="57.5" cy="63" r="27" fill="#3B2A20"/>
+      <circle cx="142.5" cy="63" r="15" fill="#3B2A20"/>
+    </g>
+    <circle cx="57.5" cy="63" r="10" fill="#E6E6E8"/><circle cx="57.5" cy="63" r="4" fill="#09090B"/>
+    <circle cx="142.5" cy="63" r="10" fill="#E6E6E8"/><circle cx="142.5" cy="63" r="4" fill="#09090B"/>
+    <rect x="36" y="41" width="128" height="44" rx="22" fill="none" stroke="#3C3C42" stroke-width="1.5"/>
+    <!-- Unterer Gehäuseteil -->
+    <path d="M30,127 L44,98 L156,98 L170,127 Z" fill="#151517" stroke="#3C3C42" stroke-width="1.2"/>
+    <rect x="46" y="121" width="108" height="2.5" fill="#6A4A32"/>
+    <!-- Schrauben -->
+    <circle cx="6" cy="6" r="3.5" fill="url(#screw)"/><circle cx="194" cy="6" r="3.5" fill="url(#screw)"/>
+    <circle cx="6" cy="122" r="3.5" fill="url(#screw)"/><circle cx="194" cy="122" r="3.5" fill="url(#screw)"/>
+  </g>
+  <circle cx="190" cy="190" r="58" fill="#0B0B0D"/>
+  <circle cx="190" cy="190" r="50" fill="url(#badge)"/>
+  <path d="M190,158 V206 M168,186 L190,210 L212,186" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
