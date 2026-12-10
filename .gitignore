@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# ffmpeg wird lokal abgelegt und nicht eingecheckt (siehe third-party/ffmpeg/README.md)
+third-party/ffmpeg/ffmpeg.exe
