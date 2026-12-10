@@ -1,216 +1,154 @@
-# Installationspakete für AF.TAPEDECK
+<p align="center">
+  <img src="assets/hero.png" alt="AF.TAPEDECK – the cassette player and the stereo cassette recorder stacked like a hi-fi rack" width="100%">
+</p>
 
-Es gibt zwei Wege, AF.TAPEDECK zu verteilen:
+# AF.TAPEDECK
 
-| | Setup (Inno Setup) | MSIX-Paket |
-|---|---|---|
-| Erstellung | **automatisch bei jedem Release-Build** | manuell mit `Build-Msix.ps1` |
-| Ergebnis | `artifacts\setup\AF.TapeDeck-Setup-<Version>.exe` | `artifacts\AF.TapeDeck_<Version>_<Arch>.msix` |
-| Zertifikat nötig | nein (Signieren optional) | ja, sonst nicht installierbar |
-| .NET-Laufzeit | wird bei Bedarf vom Setup nachgeladen | im Paket enthalten |
+**AF.TAPEDECK** is a music player for Windows that brings back the feel of a late-80s hi-fi cassette deck. Instead of a sober list window you get a black front panel with a glowing LED display, a spectrum analyzer, real knobs and a cassette whose reels turn while the music plays.
 
-```
-packaging/
-├─ innosetup/
-│  ├─ AF.TapeDeck.iss       Setup-Skript für Inno Setup
-│  └─ Assets/               Setup-Symbol, Assistentenbilder (PNG je DPI-Stufe), Dateisymbole (.tape, .mixtape)
-│     └─ Source/            SVG-Vorlagen von Setup-Symbol und Assistentenbildern
-├─ Build-Msix.ps1            Baut das MSIX-Paket (publish → Layout → resources.pri → MSIX → Signatur)
-├─ New-DevCertificate.ps1    Erzeugt ein selbstsigniertes Entwicklerzertifikat
-├─ certificates/             (wird erzeugt) PFX zum Signieren, CER für Test-PCs
-└─ msix/
-   ├─ AppxManifest.xml       Paketmanifest (Vorlage mit Platzhaltern)
-   └─ Assets/                Logos und Dateisymbole (PNG, je Skalierung/Größe)
-      └─ Source/             SVG-Vorlagen der Logos (zum Nachbearbeiten)
-```
+Your playlist *is* the cassette: drag files or whole folders onto the deck, sort the tracks on a handwritten J-card and put finished playlists on the mixtape shelf. Record a mixtape as a single **tape** file – playlist and music in one – and hand it to a friend who plays it in their own AF.TAPEDECK. Audio CDs play and rip like in a real tape deck, and the built-in **stereo cassette recorder** tapes any application that is playing, just like taping songs off the radio.
 
-# Setup mit Inno Setup
+Built with C# 14 / .NET 10 and WPF, with a custom device look throughout.
 
-## Voraussetzungen
+## Features
 
-- [Inno Setup 7](https://jrsoftware.org/isinfo.php) auf dem Build-PC (das Skript prüft die Version und bricht mit älteren Versionen ab):
+### Player
+- **Cassette-deck interface** – compact, borderless device with LED display in red, green or blue, 20-band spectrum analyzer or stereo VU meter, CD-style music calendar (track numbers 1–25 and beyond) and animated reels whose tape moves from one reel to the other.
+- **Formats:** MP3, FLAC, AAC (`.aac`, `.m4a`) and Ogg Vorbis.
+- **Volume and equalizer knobs** with ten sound profiles (Rock, Pop, Funk, Classical, Speech, Schlager, Jazz, Dance, Bass Boost, Neutral).
+- **AUTO LEVEL** evens out the loudness of different tracks in real time.
+- **RANDOM**, **REPEAT** and **AUTO REVERSE** – combinable; random plays every track once before repeating.
+- **Resume** – on the next start the cassette is back at the exact track and position, with all sound settings.
+- **Single instance** – files opened in Explorer go to the running player.
+- Tooltips with a short explanation and tip on every control.
 
-  ```powershell
-  winget install JRSoftware.InnoSetup
-  ```
+### Cassettes, mixtapes and tapes
+- **Cassette window (playlist):** add files and folders (including subfolders) by drag and drop, reorder by dragging, remove via the bin.
+- **Mixtapes** (`.mixtape`) store the playlist with paths relative to the file – move the mixtape together with the music, e.g. to a USB stick.
+- **Mixtape shelf** below the deck: every mixtape gets its own colour and a length label like a real tape (C-45, C-60, …); one click inserts it and starts playback.
+- **Tapes** (`.tape`) contain the playlist **and all music** in one file – lossless copies including tags and covers, recorded in seconds, played straight from memory. Ideal for sharing.
+- **M3U / M3U8** playlists load and save, compatible with VLC, Winamp, foobar2000 and others.
+- **Find covers** – looks up and embeds the front cover for every music file on the cassette (MusicBrainz and Cover Art Archive), optionally only where a cover is missing.
 
-- Umgebungsvariable **`INNOSETUP_ISCC`** mit dem Pfad zu `ISCC.exe` – der Build liest ISCC.exe **ausschließlich** daraus und sucht nicht selbst:
+### Audio CDs
+- Inserted audio CDs appear on the shelf and play like any cassette.
+- **Track names** from CD-Text, MusicBrainz or – with a contact e-mail – GnuDB; correct them by hand at any time.
+- **Rip** a CD as a tape or as single files plus a mixtape list, in **AAC**, **MP3**, **FLAC** or **Ogg Vorbis**, with complete tags.
 
-  ```powershell
-  setx INNOSETUP_ISCC "C:\Program Files\Inno Setup 7\ISCC.exe"
-  ```
+### Recorder
+- A **stereo cassette recorder** that sits below the player like a second device in a hi-fi rack – switched on with the **RECORDER** key.
+- **Records the sound of any application** – a streaming app, web radio or a video in the browser. On Windows 11 only the chosen application is recorded; on Windows 10 the system sound.
+- **Splits into songs** automatically at pauses or when the source shows a new title; the pause key ends a song by hand.
+- **Track titles** from the Windows media controls (Spotify, browsers, Apple Music, TIDAL …) or the window title; fallback names like `Titel001_03_45`.
+- **AUTO TAGS:** album, album artist, year, track number, genre and cover – from the source application first, missing details from MusicBrainz and the Cover Art Archive.
+- **MP3**, **FLAC**, **AAC** or **Ogg Vorbis**; analog VU meters, live waveform, peak LED.
+- Recorded tracks are added to the current cassette automatically; unfinished takes are recovered after a crash.
 
-  Der Installationsordner allein (`C:\Program Files\Inno Setup 7\`) geht auch; Anführungszeichen werden entfernt. **Danach Visual Studio neu starten** – es übernimmt Umgebungsvariablen nur beim Start.
+## Screenshots
 
-- **`third-party\ffmpeg\ffmpeg.exe`** – wird in das Setup aufgenommen (siehe `third-party\ffmpeg\README.md`, auch zur Lizenz).
-
-## Automatisch beim Release-Build
-
-Das Postbuild-Ziel `CreateSetupAfterReleaseBuild` in `AF.TapeDeck.csproj` übersetzt nach jedem Build in der Konfiguration **Release** das Skript `innosetup\AF.TapeDeck.iss` – in Visual Studio wie mit `dotnet build -c Release`.
-
-- **Quelle** ist die Build-Ausgabe `bin\Release\net10.0-windows10.0.19041.0` (ohne `.pdb` und XML-Dokumentation). Es gibt also kein zweites, verschachteltes Publish.
-- **ffmpeg.exe** kommt direkt aus `third-party\ffmpeg` und wird neben `AF.TapeDeck.exe` installiert; vorhandene `LICENSE*`-Dateien landen in `licenses\ffmpeg`. Bei jedem Build (auch Debug) wird `ffmpeg.exe` außerdem in die Build-Ausgabe kopiert.
-- **Version** kommt aus `<Version>` im Projekt.
-- **Fehlermeldungen** in der Fehlerliste:
-
-  | Code | Ursache |
-  |---|---|
-  | `AFSETUP001` | `INNOSETUP_ISCC` ist nicht gesetzt (oder Visual Studio wurde danach nicht neu gestartet) |
-  | `AFSETUP002` | `INNOSETUP_ISCC` zeigt auf keine vorhandene `ISCC.exe` |
-  | `AFSETUP003` | `third-party\ffmpeg\ffmpeg.exe` fehlt |
-  | `Error on line …` | Fehler im Skript, z. B. „benötigt Inno Setup 7“ bei einer älteren `ISCC.exe` |
-
-- **Abschalten** für einen einzelnen Build: `dotnet build -c Release -p:SkipSetup=true`.
-- Builds mit RuntimeIdentifier (z. B. `dotnet publish -r win-x64`, auch das MSIX-Skript) lösen das Setup nicht aus.
-
-Manuell übersetzen (nach einem Release-Build):
-
-```powershell
-& $env:INNOSETUP_ISCC packaging\innosetup\AF.TapeDeck.iss
-```
-
-## Grafiken des Setups
-
-| Datei | Verwendung |
+| Player with VU meter | Cassette window |
 |---|---|
-| `Assets\SetupIcon.ico` | Symbol der Setup-Datei: die Kassette mit blauem Download-Pfeil (16–256 px) |
-| `Assets\WizardImage-*.png` | großes Bild links im Assistenten: Frontplatte mit LED-Display, Kassette und Tasten, je DPI-Stufe 100–250 % (202×386 bis 534×1022) |
-| `Assets\WizardSmallImage-*.png` | kleines Bild oben rechts: Kassette auf der Frontplatte, 58–159 px |
+| ![Player with green LED display and VU meter](docs/screenshot0.png) | ![Cassette window with handwritten track list](docs/screenshot1.png) |
+| **Mixtape shelf** | **Player and recorder in the rack** |
+| ![Player with the mixtape shelf below it](docs/screenshot2.png) | ![Player and stereo cassette recorder stacked](docs/screenshot3.png) |
 
-Die Vorlagen liegen als SVG in `Assets\Source`. Nach einer Änderung die PNGs in genau diesen Größen neu exportieren (z. B. mit Inkscape oder `rsvg-convert -w <Breite> -h <Höhe>`).
+## Requirements
 
-## Was das Setup macht
+- Windows 10 version 2004 (build 19041) or later, Windows 11 recommended. Recording a single application needs Windows 11.
+- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) – the setup downloads and installs it if it is missing.
 
-- **Installation ohne Administratorrechte** für den aktuellen Benutzer (`%LocalAppData%\Programs\AF.TapeDeck`); auf Wunsch im Dialog für alle Benutzer (`Programme`, dann mit UAC).
-- **Sprachen:** Englisch und Deutsch (Auswahl nach Systemsprache).
-- **.NET 10 Desktop Runtime:** Fehlt sie, zeigt die Zusammenfassung einen Hinweis; das Setup lädt die aktuelle x64-Runtime von Microsoft (`aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe`) herunter und installiert sie mit Fortschrittsanzeige (eigener UAC-Dialog). Scheitert das, kann der Benutzer abbrechen oder trotzdem fortfahren.
-- **ffmpeg.exe** neben `AF.TapeDeck.exe` (mit Lizenztexten in `licenses\ffmpeg`, falls abgelegt).
-- **Startmenü**, optional **Desktopsymbol**, Start nach der Installation.
-- **Dateizuordnungen** (Aufgaben, standardmäßig an):
-  - `.tape` und `.mixtape` öffnen per Doppelklick im Player, mit eigenen Symbolen.
-  - `.mp3`, `.flac`, `.aac`, `.m4a`, `.ogg` – nur unter **Öffnen mit**; das Standardprogramm bleibt unverändert.
-- **Läuft AF.TAPEDECK** beim Update, bietet das Setup an, es zu schließen.
-- **Deinstallation** über *Einstellungen → Apps*; Regal, Einstellungen und Tapes (`%AppData%\AF.TapeDeck`, Musikordner) bleiben erhalten.
-- Die **AppId** in `AF.TapeDeck.iss` nie ändern – sonst gilt ein neues Setup nicht mehr als Update.
+## Installation
 
-**Signieren (optional):** In Inno Setup unter *Tools → Configure Sign Tools* ein Signaturwerkzeug `signtool` anlegen und im Skript unter `[Setup]` `SignTool=signtool` ergänzen. Ein unsigniertes Setup funktioniert, SmartScreen zeigt aber beim ersten Start eine Warnung.
+Run `AF.TapeDeck-Setup-<version>.exe` and follow the wizard.
 
-# MSIX-Paket (optional, manuell)
+- No administrator rights needed – AF.TAPEDECK installs for the current user; all users can be chosen in the first dialog.
+- English and German.
+- `.tape` and `.mixtape` files open with a double click; audio files and M3U playlists appear under **Open with**.
+- Uninstall via *Settings → Apps*. Your tapes, mixtapes and settings are kept.
 
-Das MSIX-Paket landet in `artifacts\AF.TapeDeck_<Version>_<Architektur>.msix`.
+## Documentation
 
-## Voraussetzungen (MSIX)
+- **User manual:** [English](docs/Manual.en.md) · [Deutsch](docs/Handbuch.de.md) · [PDF (Deutsch)](docs/AF.TapeDeck-Benutzerhandbuch.pdf)
+- **Project documentation** (architecture, components, decisions; German): [PDF](docs/AF.TapeDeck-Projektdokumentation.pdf)
+- **Packaging** (setup and MSIX in detail; German): [packaging/README.md](packaging/README.md)
 
-- Windows 10 2004 (19041) oder neuer, empfohlen Windows 11
-- .NET 10 SDK
-- Windows SDK (enthält `makeappx.exe`, `makepri.exe`, `signtool.exe`), z. B. über den Visual Studio Installer oder:
+## Building from source
 
-  ```powershell
-  winget install Microsoft.WindowsSDK.10.0.26100
-  ```
-
-Das Skript sucht die Werkzeuge automatisch in der neuesten installierten SDK-Version.
-
-## Schnellstart (Test und interne Verteilung)
+Prerequisites: Visual Studio 2026 or the .NET 10 SDK on Windows.
 
 ```powershell
-cd packaging
-
-# 1. Einmalig: Entwicklerzertifikat erzeugen und auf diesem PC als vertrauenswürdig eintragen
-#    (PowerShell als Administrator)
-.\New-DevCertificate.ps1 -Trust
-
-# 2. Paket bauen und signieren
-.\Build-Msix.ps1 -Version 1.0.0.0
-
-# 3. Installieren (oder Doppelklick auf die .msix-Datei)
-Add-AppxPackage ..\artifacts\AF.TapeDeck_1.0.0.0_x64.msix
+git clone https://github.com/appfactum/AF.TapeDeck.git
+cd AF.TapeDeck
+dotnet build -c Debug
 ```
 
-Für ARM-Geräte: `.\Build-Msix.ps1 -Version 1.0.0.0 -Architecture arm64`.
+Open `AF.TapeDeck.slnx` in Visual Studio to work on the code. Debug builds need nothing else.
 
-**Weitere Test-PCs:** Dort einmalig `packaging\certificates\AF.TapeDeck.Dev.cer` als Administrator importieren, dann die `.msix` per Doppelklick installieren:
+### Setup (Inno Setup 7)
 
-```powershell
-Import-Certificate -FilePath AF.TapeDeck.Dev.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
-```
+Every **Release** build – in Visual Studio or with `dotnet build -c Release` – also creates the setup `artifacts\setup\AF.TapeDeck-Setup-<version>.exe`. It needs:
 
-> Die **PFX-Datei enthält den privaten Schlüssel** – nicht weitergeben und nicht einchecken (`.gitignore` schließt sie aus). Weitergegeben wird nur die `.cer`.
-
-## Ohne Rückfragen (Skripte, CI)
-
-`-NonInteractive` fragt nichts ab: Das Zertifikatskennwort kommt aus der Umgebungsvariablen `AFTAPEDECK_CERT_PASSWORD`; fehlen Zertifikat oder Kennwort, entsteht ein **unsigniertes** Paket. Ohne erreichbaren Zeitstempeldienst wird ohne Zeitstempel signiert.
-
-### Fehlersuche
-
-Mit `-NonInteractive` steht die Ursache als `error MSIX0001: …` in der Ausgabe (Hinweise als `warning MSIX0002: …`). Häufige Ursachen:
-
-| Meldung | Abhilfe |
-|---|---|
-| `makeappx.exe wurde nicht gefunden` | Windows SDK installieren (VS Installer → *Einzelne Komponenten* → *Windows 11 SDK*) |
-| `dotnet publish ist fehlgeschlagen` | Darüberstehende Compilerfehler prüfen |
-| `SignTool ist fehlgeschlagen` | Kennwort in `AFTAPEDECK_CERT_PASSWORD` prüfen |
-| `Zertifikat-Antragsteller … passt nicht` | `-Publisher` bzw. Zertifikat angleichen |
-
-## Parameter von Build-Msix.ps1
-
-| Parameter | Standard | Bedeutung |
-|---|---|---|
-| `-Version` | `1.0.0.0` | Paketversion (vierteilig). Für Updates immer erhöhen; für den Store muss die letzte Stelle `0` sein. |
-| `-Architecture` | `x64` | `x64` oder `arm64` |
-| `-Publisher` | `CN=AppFactum` | Herausgeber – muss **exakt** dem Antragsteller des Zertifikats entsprechen (das Skript prüft das). |
-| `-PublisherName` | `AppFactum` | Angezeigter Herausgeber |
-| `-PackageName` | `AppFactum.AFTapeDeck` | Paketname (Identity Name) |
-| `-CertificatePath` | `certificates\AF.TapeDeck.Dev.pfx` | Signaturzertifikat (PFX) |
-| `-CertificatePassword` | (Abfrage) | Kennwort der PFX als SecureString |
-| `-TimestampUrl` | DigiCert | Zeitstempeldienst; leer = ohne Zeitstempel (offline) |
-| `-NoSign` | – | Nicht signieren (Store-Einreichung) |
-| `-NonInteractive` | – | Keine Rückfragen; Kennwort aus `AFTAPEDECK_CERT_PASSWORD`, sonst unsigniert |
-
-Beispiel mit eigenem Zertifikat einer Zertifizierungsstelle:
-
-```powershell
-$password = Read-Host -AsSecureString
-.\Build-Msix.ps1 -Version 1.2.0.0 -Publisher 'CN=AppFactum GmbH, O=AppFactum GmbH, C=DE' `
-                 -CertificatePath C:\Keys\AppFactum-CodeSigning.pfx -CertificatePassword $password
-```
-
-## Was das Paket enthält
-
-- **Self-contained:** Die .NET-10-Laufzeit ist im Paket enthalten; auf dem Ziel-PC muss nichts vorinstalliert sein. ReadyToRun beschleunigt den Start.
-- **Startmenü und Kacheln** mit den Kassettenlogos; Taskleistensymbole in 16–256 px, auch ohne Kachelhintergrund (*unplated*).
-- **Dateizuordnungen:**
-  - `.tape` (rote Kassette) und `.mixtape` (gelbe Kassette mit Listensymbol) – Doppelklick legt die Kassette im Player ein.
-  - `.mp3`, `.flac`, `.aac`, `.m4a`, `.ogg` – nur unter **Öffnen mit**; das Standardprogramm wird nicht geändert.
-- **Daten außerhalb des Pakets (Windows 11):** Normalerweise leitet Windows Schreibzugriffe auf `%AppData%` in einen privaten Paketordner um. Für `%AppData%\AF.TapeDeck` (Regal, Einstellungen, „Fortsetzen“) und `%AppData%\Music` (Standardordner der Tapes) ist das abgeschaltet (*flexible virtualization*). So bleiben Tapes im Explorer sichtbar, und die Einstellungen gelten für die MSIX- wie für eine direkt gestartete Version gleichermaßen. Beim Deinstallieren bleiben diese Daten erhalten.
-  Unter **Windows 10** greift die Ausnahme nicht: Dort landen neu geschriebene Dateien in diesen Ordnern im privaten Paketordner und werden beim Deinstallieren entfernt.
-
-## Microsoft Store
-
-1. In Partner Center die App reservieren und unter *Produktidentität* `Package/Identity/Name`, `Publisher` und den Anzeigenamen des Herausgebers ablesen.
-2. Bauen ohne Signatur – der Store signiert selbst:
+1. **[Inno Setup 7](https://jrsoftware.org/isinfo.php)** and the environment variable **`INNOSETUP_ISCC`** with the path to `ISCC.exe`. The build takes ISCC.exe *only* from this variable and does not search for it:
 
    ```powershell
-   .\Build-Msix.ps1 -Version 1.0.0.0 -NoSign -PackageName '<Identity Name>' -Publisher '<Publisher>' -PublisherName '<Anzeigename>'
+   winget install JRSoftware.InnoSetup
+   setx INNOSETUP_ISCC "C:\Program Files\Inno Setup 7\ISCC.exe"
    ```
 
-3. Für mehrere Architekturen beide Pakete einreichen (oder mit `makeappx bundle` zu einem `.msixbundle` zusammenfassen).
+   Restart Visual Studio afterwards – it only reads environment variables at startup.
 
-Hinweis: `runFullTrust` und `unvirtualizedResources` sind *eingeschränkte Funktionen*. Bei der Einreichung fragt Partner Center nach einer Begründung (Desktop-App bzw. „Tapes und Einstellungen müssen für den Benutzer im Dateisystem sichtbar bleiben“).
+2. **`third-party\ffmpeg\ffmpeg.exe`** – it is shipped with the setup but not part of the repository. Put a Windows x64 build there, together with its licence text (see [third-party/ffmpeg/README.md](third-party/ffmpeg/README.md)).
 
-## Logos ändern
+Missing prerequisites stop the build with a clear message (`AFSETUP001` variable not set, `AFSETUP002` ISCC.exe not found, `AFSETUP003` ffmpeg.exe missing). Build without a setup: `dotnet build -c Release -p:SkipSetup=true`.
 
-Die PNG-Dateien in `msix/Assets` sind aus den SVG-Vorlagen in `msix/Assets/Source` gerendert (Kassette in Originalproportionen; blau = App, rot = Tape, gelb mit Liste = Mixtape). Nach einer Änderung alle Varianten neu erzeugen – die Dateinamen müssen erhalten bleiben:
+The setup's icon and wizard images are in `packaging/innosetup/Assets` (SVG sources in `Source/`).
 
-| Datei | Größen |
+### MSIX package (optional)
+
+A self-contained MSIX package for sideloading or the Microsoft Store is built manually with `packaging\Build-Msix.ps1` (Windows SDK required). See [packaging/README.md](packaging/README.md).
+
+## Repository layout
+
+```
+AF.TapeDeck.slnx
+src/AF.TapeDeck/          WPF application
+  Core/                   player logic without WPF (playback, cassette files, audio CD, encoders, recorder, tagging)
+  Controls/               custom controls (cassette, knobs, VU meters, spectrum, waveform …)
+  ViewModels/             view models
+  Infrastructure/         settings, single instance, file handling
+  Themes/                 device look (faceplate, keys, LED display)
+  *.xaml                  main window (deck), recorder, cassette window and dialogs
+docs/                     user manuals, project documentation, screenshots
+packaging/                Inno Setup script and assets, MSIX script, manifest and logos
+third-party/ffmpeg/       place for ffmpeg.exe (not included)
+assets/                   README graphics (hero.png; sources in assets/source)
+```
+
+## Privacy
+
+AF.TAPEDECK works offline. Online services are used only for these features:
+
+| Service | Used for | Data sent |
+|---|---|---|
+| [MusicBrainz](https://musicbrainz.org) | audio CD names, recorder tags, cover search | CD table of contents (disc ID), or artist and title |
+| [Cover Art Archive](https://coverartarchive.org) | covers | release ID |
+| [GnuDB](https://gnudb.org) | audio CD names – only if you enter a contact e-mail | disc ID and that e-mail |
+| Microsoft | .NET Desktop Runtime download in the setup, if missing | – |
+
+Switch off **AUTO TAGS** in the recorder if artist and title should not be sent to MusicBrainz.
+
+## Licence
+
+AF.TAPEDECK is free software under the **GNU General Public License v3.0** – see [LICENSE.txt](LICENSE.txt).
+
+It uses these libraries:
+
+| Library | Licence |
 |---|---|
-| `Square44x44Logo` | `scale-100/200` (44/88 px), `targetsize-16/24/32/48/256` und `…_altform-unplated` |
-| `Square71x71Logo`, `Square150x150Logo`, `Square310x310Logo`, `Wide310x150Logo`, `StoreLogo` | `scale-100/200` |
-| `TapeFile`, `MixtapeFile` | `scale-100/200`, `targetsize-16/24/32/48/256` |
+| [NAudio](https://github.com/naudio/NAudio) | MIT |
+| [NAudio.Vorbis](https://github.com/naudio/Vorbis) / [NVorbis](https://github.com/NVorbis/NVorbis) | MIT |
+| [OggVorbisEncoder](https://github.com/SteveLillis/.NET-Ogg-Vorbis-Encoder) | MIT |
+| [TagLib#](https://github.com/mono/taglib-sharp) | LGPL-2.1 |
+| [FFmpeg](https://ffmpeg.org) (shipped with the setup) | LGPL-2.1 or GPL, depending on the build |
 
-Das Programmsymbol der EXE (`src/AF.TapeDeck/AF.TapeDeck.ico`) stammt aus derselben Vorlage.
-
-## Hinweise
-
-- Einzelinstanz: Werden im Explorer mehrere Dateien gleichzeitig geöffnet, startet Windows je Datei kurz einen eigenen Prozess; diese übergeben ihre Datei an den bereits laufenden Player (Named Pipe) und beenden sich sofort.
-- Updates: Ein neues Paket mit höherer Version einfach installieren; Einstellungen und Regal bleiben erhalten.
+Please respect copyright: share tapes and recordings only with music you are allowed to share.
