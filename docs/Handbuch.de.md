@@ -26,14 +26,14 @@ AF.TAPEDECK ist ein einzelnes, rahmenloses Gerät, das wenig Platz auf dem Deskt
 
 **Unterstützte Audioformate:** MP3, FLAC, AAC (`.aac`, `.m4a`) und Ogg Vorbis (`.ogg`).
 
-**Voraussetzungen:** Windows 10 (ab Version 2004) oder Windows 11 – weitere Software ist nicht nötig, die .NET-Laufzeit ist enthalten. Den Mitschnitt einer einzelnen Anwendung mit dem Recorder gibt es ab Windows 11.
+**Voraussetzungen:** Windows 10 (ab Version 2004) oder Windows 11 – weitere Software ist nicht nötig, die .NET-Laufzeit ist enthalten. Für den Radio-Tuner ist eine Internetverbindung nötig. Den Mitschnitt einer einzelnen Anwendung mit dem Recorder gibt es ab Windows 11.
 
 Die Frontplatte von links nach rechts:
 
 | Bereich | Inhalt |
 |---|---|
 | Oben links | Netztaste (⏻) – beendet den Player |
-| Links | Kassettenfach, Tasten **⏏ EJECT**, **MIXTAPES** und **RECORDER** |
+| Links | Kassettenfach, Tasten **⏏** (EJECT), **MIXTAPES**, **TUNER** und **RECORDER** |
 | Mitte | LED-Display, darunter die Laufwerkstasten und **REC** |
 | Rechts | Drehregler **VOLUME** und **EQUALIZER** mit ihren Anzeigen; darunter vier Funktionstasten mit Symbolen in zwei Reihen: ▮▯ AUTO LEVEL (ungleiche Pegelbalken werden gleich hoch) und 🔀 RANDOM, 🔂 REPEAT und 🔁 AUTO REVERSE |
 
@@ -89,7 +89,7 @@ AF.TAPEDECK läuft nur einmal. Starten Sie es erneut – oder öffnen Sie Dateie
 | Großes Zählwerk | Abgelaufene Spielzeit des aktuellen Titels. |
 | `TOTAL 05:31` | Länge des aktuellen Titels. |
 | Textzeile | `INTERPRET – TITEL` aus den Tags der Datei, sonst der Dateiname. Bei leerer Kassette erscheint `INSERT CASSETTE`. |
-| Pegelanzeige | Spektrum-Analyzer oder VU-Meter (siehe Abschnitt 9). |
+| Pegelanzeige | Spektrum-Analyzer oder VU-Meter (siehe Abschnitt 10). |
 | Musikkalender (rechts) | 5 × 5 Titelnummern wie bei CD-Playern: **leuchtend** = Titel auf der Kassette, **gedimmt** = freie Position, **blinkend** = aktueller Titel. Ein Klick auf eine Nummer spielt den Titel. |
 | `OVER` · `26-50` | Unter dem Musikkalender: leuchtet, wenn die Kassette mehr als 25 Titel hat; der Kalender zeigt dann den Block mit dem aktuellen Titel (Bereich rechts). Mit dem Mausrad über dem Kalender blättern Sie weiter. |
 | `▶ PLAY` · `❚❚ PAUSE` · `■ STOP` | Aktueller Zustand – die aktive Lampe leuchtet. |
@@ -102,8 +102,9 @@ AF.TAPEDECK läuft nur einmal. Starten Sie es erneut – oder öffnen Sie Dateie
 
 Das Fach zeigt die eingelegte Kassette. Ihr Etikett trägt den Namen des Mixtapes oder – ohne Mixtape – den Albumnamen. Während Musik läuft, drehen sich die Spulen, und das Band wandert sichtbar von der linken auf die rechte Spule; am Ende eines Titels ist die linke Spule fast leer.
 
-* **⏏ EJECT** oder ein Klick auf das Fach öffnet das **Kassettenfenster** (Abschnitt 5).
+* **⏏** (EJECT) oder ein Klick auf das Fach öffnet das **Kassettenfenster** (Abschnitt 5).
 * **MIXTAPES** blendet das **Mixtape-Regal** unterhalb des Players ein oder aus (Abschnitt 6). Die LED in der Taste leuchtet, solange das Regal sichtbar ist.
+* **TUNER** schaltet den **Radio-Tuner** ein oder aus; er steht dann als weiteres Gerät im Rack unter dem Player (Kapitel 9). Die LED in der Taste leuchtet, solange der Tuner eingeschaltet ist.
 * **RECORDER** schaltet den **Kassettenrecorder** ein oder aus; er steht dann wie ein zweites Gerät in einem HiFi-Rack unter dem Player (Kapitel 8). Die LED in der Taste leuchtet, solange der Recorder eingeschaltet ist.
 
 ### 4.4 Laufwerkstasten
@@ -165,7 +166,7 @@ AUTO LEVEL gleicht die Lautstärke unterschiedlicher Titel in Echtzeit an: Leise
 
 ## 5. Das Kassettenfenster (Playlist)
 
-Öffnen Sie das Kassettenfenster mit **⏏ EJECT** oder einem Klick auf das Kassettenfach. Es sieht aus wie eine aufgeklappte Kassettenhülle:
+Öffnen Sie das Kassettenfenster mit **⏏** (EJECT) oder einem Klick auf das Kassettenfach. Es sieht aus wie eine aufgeklappte Kassettenhülle:
 
 * **Oben:** die Titelleiste mit **✕**, das das Fenster schließt.
 * **Links:** die Einlegekarte mit der handgeschriebenen Titelliste und den Bedienelementen.
@@ -368,7 +369,49 @@ Die Suche braucht einen erkannten **Interpreten und Titel**; nummerierte Titel (
 
 ---
 
-## 9. Anzeige-Einstellungen
+## 9. Der Radio-Tuner (Internetradio)
+
+Mit **TUNER** am Player schalten Sie den Radio-Tuner ein. Er steht als weiteres Gerät im Rack unter dem Player – über dem Recorder, falls dieser eingeschaltet ist – und empfängt Tausende Internetradio-Sender aus aller Welt.
+
+Der Ton läuft durch den Player wie bei einem Verstärker mit Eingangswahlschalter: **VOLUME**, **EQUALIZER** und **AUTO LEVEL** gelten auch für das Radio, und Spektrum bzw. VU-Meter zeigen den Radioton. Das Display des Players zeigt dabei **TUNER**, den laufenden Titel und statt der Spielzeit **LIVE**; die Kassette steht. **▶** am Player schaltet zurück zur Kassette – sie läuft an der Stelle weiter, an der Sie zum Radio gewechselt haben. **■** am Player schaltet das Radio ab.
+
+| Bereich | Inhalt |
+| --- | --- |
+| Oben links | Netztaste (⏻) – schaltet den Tuner aus |
+| Links | Die Instrumente **SIGNAL** (Füllstand des Empfangspuffers) und **TUNING** (pendelt beim Verbinden, steht in der Mitte, sobald der Sender empfangen wird); darunter **SEARCH …** und **MEMORY** |
+| Mitte | LED-Display mit den Lampen **● LIVE**, **STEREO**, **BUFFER** und **MEMORY**, dem Speicherplatz (z. B. **P3**), Sendername, laufendem Titel, Spektrum sowie Genre, Format und Land; darunter die **Senderskala** |
+| Rechts | Drehknopf **TUNING** mit Kanalanzeige (z. B. `CH 03/08`) |
+| Unten | Die Senderspeicher **1–8** mit den Namen der gespeicherten Sender |
+
+### 9.1 Sender suchen und hören
+
+1. **SEARCH …** öffnet die Sendersuche. Geben Sie einen Sendernamen, eine Stadt oder ein Genre ein (z. B. `jazz`, `Hamburg`, `80s`) und drücken Sie **SEARCH** (oder Enter).
+2. Die Treffer erscheinen in einem LED-Display, die beliebtesten zuerst, jeweils mit Genre, Land und Format.
+3. Ein Doppelklick (oder **TUNE IN**) schaltet den Sender ein. Nach ein bis zwei Sekunden Vorpuffern (Lampe **BUFFER**) leuchtet **● LIVE**, und der Ton beginnt.
+
+Die Suche bleibt geöffnet, solange Sie möchten – so können Sie in Ruhe durch die Sender hören.
+
+### 9.2 Senderspeicher
+
+- **Speichern:** Sender hören, **MEMORY** drücken (die Lampe blinkt), dann eine Speichertaste **1–8**. Der Name erscheint unter der Taste. Ein Sender steht immer nur in einem Speicher; ein belegter Speicher wird überschrieben. **MEMORY** erneut drücken bricht ab.
+- **Hören:** eine Speichertaste drücken – ihre LED leuchtet, solange der Sender läuft.
+- **Drehknopf TUNING:** blättert durch die Speicher 1–8; der Tuner schaltet um, sobald der Knopf kurz stillsteht.
+- Die Speicher und der zuletzt gehörte Sender bleiben erhalten. Beim Einschalten zeigt der Tuner den letzten Sender in Bereitschaft (**STANDBY**); eine Speichertaste startet den Empfang.
+
+### 9.3 Die Senderskala
+
+Statt Frequenzen trägt die Skala Genre-Bereiche: **POP**, **ROCK**, **NEWS · TALK**, **JAZZ · SOUL**, **CLASSICAL**, **ELECTRONIC** und **ALTERNATIVE**. Die Punkte sind Ihre gespeicherten Sender; der rote Zeiger fährt beim Umschalten zum gehörten Sender. Die Einordnung ergibt sich aus den Schlagwörtern des Senders; Sender ohne passendes Schlagwort stehen bei ALTERNATIVE.
+
+**Gut zu wissen:**
+
+- Der Tuner braucht eine Internetverbindung. Die Senderliste stammt aus der freien Datenbank [radio-browser.info](https://www.radio-browser.info); dorthin geht nur Ihr Suchbegriff. Beim Hören verbindet sich AF.TAPEDECK direkt mit dem Server des Senders.
+- Den laufenden Titel liefern die Sender selbst; nicht jeder Sender sendet ihn. Er wird alle 15 Sekunden abgefragt.
+- Bricht die Verbindung kurz ab, verbindet sich der Tuner selbst neu; der Puffer überbrückt kleine Aussetzer. Ist ein Sender nicht erreichbar, erscheint **NO SIGNAL** mit einer Meldung, und der Player kehrt zur Kassette zurück.
+- Wählen Sie am Player einen Titel (Doppelklick, Musikkalender, ⏮/⏭), übernimmt die Kassette; der Tuner geht in Bereitschaft.
+- Den Ton dekodiert ffmpeg, das mit AF.TAPEDECK installiert wird – MP3, AAC, Ogg Vorbis, Opus und HLS-Ströme.
+- Ausgeschaltet wird der Tuner mit seiner Netztaste ⏻ oder erneut mit **TUNER**. Läuft gerade das Radio, kehrt der Player zur Kassette zurück.
+
+## 10. Anzeige-Einstellungen
 
 * **LED-Farbe:** Die drei Punkte im Display wählen Rot, Grün oder Blau. Die Farbe gilt gleichzeitig für das Display, die Drehregler, die Pegelanzeige und die LEDs in den Tasten.
 * **Pegelanzeige:** `SPEC` zeigt den Spektrum-Analyzer mit 20 Frequenzbändern; `VU` zeigt das VU-Meter mit getrennten Balken für den linken (`L`) und rechten (`R`) Kanal. Die obersten Segmente des VU-Meters entsprechen dem roten Bereich eines klassischen VU-Meters; eine helle Markierung zeigt den letzten Spitzenwert.
@@ -377,11 +420,13 @@ Beide Einstellungen werden gespeichert und beim nächsten Start wiederhergestell
 
 ---
 
-## 10. Dateien und Speicherorte
+## 11. Dateien und Speicherorte
 
 | Datei | Speicherort | Inhalt |
 |---|---|---|
 | Mixtape-Regal | `%AppData%\AF.TapeDeck\mixtapes.json` | Pfade aller Mixtapes und Tapes im Regal |
+| Radio-Tuner | `%AppData%\AF.TapeDeck\radio.json` | Senderspeicher 1–8 und zuletzt gehörter Sender |
+| Fehlerprotokoll | `%LocalAppData%\AF.TapeDeck\error.log` | Unerwartete Fehler (für die Fehlersuche) |
 | Anzeige-Einstellungen | `%AppData%\AF.TapeDeck\display.json` | LED-Farbe, Pegelanzeige und Recorder-Einstellungen (Quelle, Format, Ordner, Trennung) |
 | Fortsetzen | `%AppData%\AF.TapeDeck\session.json` | Letzte Kassette, Titel, Bandposition und Klangeinstellungen |
 | CD-Informationen | `%AppData%\AF.TapeDeck\cdinfo.json` | Interpret, Album und Titelnamen von Audio-CDs (gefunden oder von Hand eingegeben) |
@@ -394,7 +439,7 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 
 ---
 
-## 11. Fehlerbehebung
+## 12. Fehlerbehebung
 
 | Problem | Lösung |
 |---|---|
@@ -406,6 +451,10 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Der Recorder zeigt keinen Pegel | Starten Sie die Wiedergabe in der Quellanwendung und prüfen Sie das gewählte Fenster (**⟳** liest die Liste neu ein). Manche Anwendungen geben nur Ton aus, solange sie im Vordergrund oder nicht stummgeschaltet sind. |
 | Aufgenommene Titel heißen `Titel001_…` | Die Quelle liefert keinen Titel – siehe Abschnitt 8.3. |
 | Die Aufnahme enthält fremde Töne | Unter Windows 10 wird der gesamte Systemton aufgenommen – schalten Sie andere Anwendungen stumm (Kapitel 8). |
+| Der Tuner zeigt **NO SIGNAL** | Der Sender ist gerade nicht erreichbar oder hat seine Adresse geändert. Probieren Sie es später erneut oder suchen Sie den Sender mit **SEARCH …** neu und speichern Sie ihn noch einmal. |
+| Die Sendersuche meldet, die Datenbank sei nicht erreichbar | Prüfen Sie die Internetverbindung. radio-browser.info ist gelegentlich kurz überlastet – einfach später erneut suchen. |
+| Kein Titel im Display des Tuners | Der Sender liefert keine Titelinformationen. |
+| „ffmpeg was not found“ | AF.TAPEDECK neu installieren – ffmpeg gehört zum Setup. |
 | Der Player ist nicht mehr zu sehen | Klicken Sie auf sein Symbol in der Taskleiste. Wurde er aus dem Bildschirm geschoben, beenden Sie ihn mit Alt+F4 (nach einem Klick auf das Taskleistensymbol) und starten Sie ihn neu – er öffnet sich immer in der Bildschirmmitte. |
 
 ---
@@ -417,7 +466,7 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Player verschieben | Freie Stelle der Frontplatte ziehen |
 | Beenden | Netztaste ⏻ oder Alt+F4 |
 | Drehregler bedienen | Gedrückt halten und nach oben/unten ziehen oder Mausrad |
-| Kassettenfenster öffnen | **⏏ EJECT** oder Klick auf das Kassettenfach |
+| Kassettenfenster öffnen | **⏏** (EJECT) oder Klick auf das Kassettenfach |
 | Regal ein-/ausblenden | **MIXTAPES** |
 | Titel abspielen | Doppelklick im Kassettenfenster |
 | Titel entfernen | Titel auf den Papierkorb der Einlegekarte ziehen |
@@ -428,3 +477,6 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Aufnahme abbrechen | **REC** erneut drücken |
 | Andere Anwendung mitschneiden | **RECORDER** → Quelle wählen → **REC** am Recorder |
 | Song beenden / neuen beginnen | Pausentaste **❚❚** im Recorder |
+| Radio hören | **TUNER** → **SEARCH …** → Doppelklick auf einen Sender |
+| Sender speichern | **MEMORY** → Speichertaste **1–8** |
+| Zurück zur Kassette | **▶** am Player |

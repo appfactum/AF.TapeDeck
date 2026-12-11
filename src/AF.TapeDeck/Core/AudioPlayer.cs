@@ -29,6 +29,12 @@ public sealed class AudioPlayer : IDisposable
     /// <summary>Aktuell geöffnetes Tape-Paket (dessen Titel in der Playlist stehen) oder <c>null</c>.</summary>
     private MixtapePackage? currentPackage;
 
+    /// <summary>Titel der Kassette, der vor dem Live-Eingang geladen war (für die Rückkehr mit ▶).</summary>
+    private Song? resumeSong;
+
+    /// <summary>Bandposition von <see cref="resumeSong"/> beim Umschalten auf den Live-Eingang.</summary>
+    private TimeSpan resumePosition;
+
     /// <summary>
     /// Erstellt den Player mit allen Komponenten.
     /// </summary>
@@ -51,6 +57,7 @@ public sealed class AudioPlayer : IDisposable
         Order = new PlaybackOrder(Playlist);
 
         Engine.SongEnded += onSongEnded;
+        Engine.LiveInputChanged += onEngineLiveInputChanged;
     }
 
     /// <summary>
@@ -129,6 +136,85 @@ public sealed class AudioPlayer : IDisposable
 
     /// <summary>Der letzte Titel der Playlist ist zu Ende gespielt.</summary>
     public event EventHandler? PlaylistFinished;
+
+    /// <summary>
+    /// Der Live-Eingang (Radio) wurde gestartet oder beendet, oder sein Titel hat
+    /// sich geändert (<see cref="IsLiveInput"/>, <see cref="LiveInputName"/>, <see cref="LiveInputTitle"/>).
+    /// </summary>
+    public event EventHandler? LiveInputChanged;
+
+    /// <summary>True, solange statt der Kassette ein Live-Eingang (Radio) über die Signalkette läuft.</summary>
+    public bool IsLiveInput => Engine.IsLive;
+
+    /// <summary>Name des Live-Eingangs, z. B. des Radiosenders (leer ohne Live-Eingang).</summary>
+    public string LiveInputName { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Aktueller Titel des Live-Eingangs, z. B. "a-ha - Take On Me" (leer, wenn
+    /// unbekannt). Wird vom Besitzer des Eingangs gesetzt.
+    /// </summary>
+    public string LiveInputTitle
+    {
+        get;
+        set
+        {
+            string text = value ?? string.Empty;
+            if (field == text)
+            {
+                return;
+            }
+
+            field = text;
+            LiveInputChanged?.Invoke(this, EventArgs.Empty);
+        }
+    } = string.Empty;
+
+    /// <summary>
+    /// Schaltet auf einen Live-Eingang um (z. B. den Radio-Tuner) – wie der
+    /// Eingangswahlschalter eines Verstärkers. Der Ton läuft durch dieselbe Kette
+    /// wie die Kassette (Lautstärke, Equalizer, AUTO LEVEL, Spektrum). Titel und
+    /// Bandposition der Kassette werden gemerkt; ▶ am Deck kehrt dorthin zurück.
+    /// </summary>
+    /// <param name="source">Tonquelle; bleibt im Besitz des Aufrufers (er gibt sie frei, wenn <see cref="LiveInputChanged"/> ihr Ende meldet).</param>
+    /// <param name="name">Name zur Anzeige im Deck, z. B. der Sender.</param>
+    /// <returns>True, wenn die Wiedergabe gestartet wurde.</returns>
+    public bool PlayLive(NAudio.Wave.IWaveProvider source, string name)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
+        // Kassettenstand nur beim Wechsel von der Kassette merken (nicht beim Senderwechsel)
+        if (!Engine.IsLive && Engine.CurrentSong is { } song)
+        {
+            resumeSong = song;
+            resumePosition = Engine.Position;
+        }
+
+        // Erst umschalten (meldet dabei ggf. das Ende des vorigen Senders), dann den Namen setzen
+        if (!Engine.LoadLive(source))
+        {
+            return false;
+        }
+
+        LiveInputName = name;
+        LiveInputTitle = string.Empty;
+        LiveInputChanged?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>
+    /// Beendet den Live-Eingang und legt die Kassette wieder an der gemerkten
+    /// Stelle ein, ohne sie zu starten.
+    /// </summary>
+    public void StopLive()
+    {
+        if (!Engine.IsLive)
+        {
+            return;
+        }
+
+        Engine.Unload();
+        restoreCassette(autoPlay: false);
+    }
 
     /// <summary>
     /// Fügt Dateien/Ordner zur Playlist hinzu. Der erste neue Titel startet,
@@ -226,6 +312,13 @@ public sealed class AudioPlayer : IDisposable
     /// <returns>True, wenn die Wiedergabe gestartet wurde.</returns>
     public bool Play()
     {
+        // Läuft der Live-Eingang: zurück zur Kassette (wie der Wahlschalter am Verstärker)
+        if (Engine.IsLive)
+        {
+            Engine.Unload();
+            return restoreCassette(autoPlay: true);
+        }
+
         if (isPlaybackBlocked(Engine.CurrentSong))
         {
             return false;
@@ -472,6 +565,7 @@ public sealed class AudioPlayer : IDisposable
     public void Clear()
     {
         CurrentMixtapePath = null;
+        resumeSong = null;
         Engine.Unload();
         Playlist.Clear();
         releasePackage();
@@ -500,7 +594,9 @@ public sealed class AudioPlayer : IDisposable
             Tracks = tracks,
             TrackIndex = Playlist.CurrentIndex,
             TrackPath = Playlist.CurrentSong?.FilePath,
-            PositionSeconds = Engine.IsLoaded ? Engine.Position.TotalSeconds : 0.0,
+            // Läuft das Radio, gilt die gemerkte Stelle der Kassette
+            PositionSeconds = Engine.IsLive && ReferenceEquals(resumeSong, Playlist.CurrentSong) ? resumePosition.TotalSeconds
+                            : Engine.IsLoaded ? Engine.Position.TotalSeconds : 0.0,
             Volume = Engine.Volume,
             AutoLevel = Normalizer.Enabled,
             EqualizerPreset = Equalizer.PresetName,
@@ -604,6 +700,7 @@ public sealed class AudioPlayer : IDisposable
     public void Dispose()
     {
         Engine.SongEnded -= onSongEnded;
+        Engine.LiveInputChanged -= onEngineLiveInputChanged;
         Spectrum.Dispose();
         Engine.Dispose();
         releasePackage();
@@ -691,6 +788,50 @@ public sealed class AudioPlayer : IDisposable
     /// REVERSE berücksichtigt <see cref="PlaybackOrder"/>); endet die
     /// Kassette, wird <see cref="PlaylistFinished"/> gemeldet.
     /// </summary>
+    /// <summary>
+    /// Legt nach dem Live-Eingang wieder die Kassette ein: den gemerkten Titel an
+    /// der gemerkten Stelle, sonst den aktuellen Titel der Playlist.
+    /// </summary>
+    /// <param name="autoPlay">True: Wiedergabe gleich starten.</param>
+    /// <returns>True, wenn ein Titel geladen wurde.</returns>
+    private bool restoreCassette(bool autoPlay)
+    {
+        Song? song = resumeSong is not null && Playlist.Songs.Contains(resumeSong) ? resumeSong : Playlist.CurrentSong;
+        TimeSpan position = ReferenceEquals(song, resumeSong) ? resumePosition : TimeSpan.Zero;
+        resumeSong = null;
+
+        if (song is null || isPlaybackBlocked(song) || !Engine.Load(song, autoPlay: false))
+        {
+            return false;
+        }
+
+        if (position > TimeSpan.Zero)
+        {
+            Engine.Seek(position);
+        }
+
+        if (autoPlay)
+        {
+            Engine.Play();
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Live-Eingang gestartet oder beendet: Anzeigenamen zurücksetzen und weitermelden.
+    /// </summary>
+    private void onEngineLiveInputChanged(object? sender, EventArgs e)
+    {
+        if (!Engine.IsLive)
+        {
+            LiveInputName = string.Empty;
+            LiveInputTitle = string.Empty;
+        }
+
+        LiveInputChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     private void onSongEnded(object? sender, SongEventArgs e)
     {
         int nextIndex = Order.GetFollowingIndex();

@@ -17,6 +17,7 @@ public sealed class MainViewModel : ICassetteHost
     /// <param name="player">Player-API.</param>
     public MainViewModel(AudioPlayer player)
     {
+        Player = player;
         Deck = new DeckViewModel(player);
         Playlist = new PlaylistViewModel(player);
         Spectrum = player.Spectrum;
@@ -32,6 +33,9 @@ public sealed class MainViewModel : ICassetteHost
 
     /// <summary>Kassettendeck (Anzeige, Tasten, Lautstärke).</summary>
     public DeckViewModel Deck { get; }
+
+    /// <summary>Player-API (z. B. für den Radio-Tuner, der den Live-Eingang nutzt).</summary>
+    public AudioPlayer Player { get; }
 
     /// <summary>Kassette (Playlist).</summary>
     public PlaylistViewModel Playlist { get; }

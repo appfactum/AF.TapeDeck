@@ -28,9 +28,10 @@ public sealed class DeckViewModel : ObservableObject
         this.player = player;
         PlaybackEngine engine = player.Engine;
 
-        PlayCommand = new RelayCommand(() => player.Play(), () => engine.IsLoaded);
-        PauseCommand = new RelayCommand(engine.Pause, () => engine.State == PlayerState.Playing);
-        StopCommand = new RelayCommand(engine.Stop, () => engine.IsLoaded);
+        // Läuft das Radio (Live-Eingang): ▶ kehrt zur Kassette zurück, ■ schaltet das Radio ab
+        PlayCommand = new RelayCommand(() => player.Play(), () => engine.IsLoaded || engine.IsLive);
+        PauseCommand = new RelayCommand(engine.Pause, () => engine.State == PlayerState.Playing && !engine.IsLive);
+        StopCommand = new RelayCommand(stop, () => engine.IsLoaded || engine.IsLive);
         RewindCommand = new RelayCommand(() => engine.SeekBy(-SeekStep), () => engine.IsLoaded);
         FastForwardCommand = new RelayCommand(() => engine.SeekBy(SeekStep), () => engine.IsLoaded);
         PreviousCommand = new RelayCommand(() => player.Previous(), () => player.Playlist.Count > 0);
@@ -55,6 +56,12 @@ public sealed class DeckViewModel : ObservableObject
         player.Playlist.CurrentIndexChanged += (_, _) => refreshSong();
         player.Playlist.NameChanged += (_, _) => refreshSong();
         player.AudioCdMetadataApplied += (_, _) => refreshSong();
+        player.LiveInputChanged += (_, _) =>
+        {
+            refreshSong();
+            refreshState();
+            refreshPosition();
+        };
         player.Playlist.Changed += (_, _) =>
         {
             refreshSong();
@@ -226,6 +233,21 @@ public sealed class DeckViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Taste ■: stoppt die Kassette bzw. schaltet das Radio ab (die Kassette liegt danach wieder an ihrer Stelle).
+    /// </summary>
+    private void stop()
+    {
+        if (player.IsLiveInput)
+        {
+            player.StopLive();
+        }
+        else
+        {
+            player.Engine.Stop();
+        }
+    }
+
+    /// <summary>
     /// Aktualisiert Titel-, Album- und Tracknummernanzeige.
     /// </summary>
     private void refreshSong()
@@ -233,6 +255,16 @@ public sealed class DeckViewModel : ObservableObject
         Song? song = player.Engine.CurrentSong;
         int index = player.Playlist.CurrentIndex;
         int count = player.Playlist.Count;
+
+        // Radio läuft: das Deck zeigt den Sender und seinen aktuellen Titel
+        if (player.IsLiveInput)
+        {
+            TrackText = "TUNER";
+            TitleText = (player.LiveInputTitle.Length > 0 ? player.LiveInputTitle : player.LiveInputName).ToUpperInvariant();
+            AlbumText = player.LiveInputName.ToUpperInvariant();
+            IsLoaded = false;
+            return;
+        }
 
         TrackText = count == 0 ? "NO TAPE" : index < 0 ? $"TRACK --/{count:00}" : $"TRACK {index + 1:00}/{count:00}";
         refreshTrackHints();
@@ -261,10 +293,12 @@ public sealed class DeckViewModel : ObservableObject
     /// </summary>
     private void refreshState()
     {
+        // Beim Radio steht die Kassette (STOP leuchtet, die Spulen drehen sich nicht)
         PlayerState state = player.Engine.State;
-        IsPlaying = state == PlayerState.Playing;
-        IsPaused = state == PlayerState.Paused;
-        IsStopped = state == PlayerState.Stopped && player.Engine.IsLoaded;
+        bool isLive = player.Engine.IsLive;
+        IsPlaying = state == PlayerState.Playing && !isLive;
+        IsPaused = state == PlayerState.Paused && !isLive;
+        IsStopped = isLive || (state == PlayerState.Stopped && player.Engine.IsLoaded);
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -273,6 +307,13 @@ public sealed class DeckViewModel : ObservableObject
     /// </summary>
     private void refreshPosition()
     {
+        if (player.Engine.IsLive)
+        {
+            TimeText = "LIVE";
+            TotalText = string.Empty;
+            return;
+        }
+
         TimeSpan position = player.Engine.Position;
         TimeSpan duration = player.Engine.Duration;
 

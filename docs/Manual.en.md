@@ -24,14 +24,14 @@ AF.TAPEDECK is a single, frameless device that takes up little space on the desk
 
 **Supported audio formats:** MP3, FLAC, AAC (`.aac`, `.m4a`) and Ogg Vorbis (`.ogg`).
 
-**Requirements:** Windows 10 (version 2004 or later) or Windows 11 – nothing else is needed, the .NET runtime is included. Recording a single application with the recorder needs Windows 11.
+**Requirements:** Windows 10 (version 2004 or later) or Windows 11 – nothing else is needed, the .NET runtime is included. The radio tuner needs an internet connection. Recording a single application with the recorder needs Windows 11.
 
 The front panel, from left to right:
 
 | Area | Contents |
 |---|---|
 | Top left | Power key (⏻) – quits the player |
-| Left | Cassette compartment, **⏏ EJECT**, **MIXTAPES** and **RECORDER** keys |
+| Left | Cassette compartment, **⏏** (EJECT), **MIXTAPES**, **TUNER** and **RECORDER** keys |
 | Centre | LED display, below it the transport keys and **REC** |
 | Right | **VOLUME** and **EQUALIZER** knobs with their displays; below them four function keys with symbols in two rows: ▮▯ AUTO LEVEL (uneven level bars becoming even) and 🔀 RANDOM, 🔂 REPEAT and 🔁 AUTO REVERSE |
 
@@ -87,7 +87,7 @@ AF.TAPEDECK runs only once. If you start it again – or open files from Explore
 | Large counter | Elapsed playing time of the current track. |
 | `TOTAL 05:31` | Length of the current track. |
 | Text line | `ARTIST – TITLE` from the tags of the file, otherwise the file name. `INSERT CASSETTE` appears when the cassette is empty. |
-| Level display | Spectrum analyzer or VU meter (see section 9). |
+| Level display | Spectrum analyzer or VU meter (see section 10). |
 | Music calendar (right) | 5 × 5 track numbers as on CD players: **lit** = track on the cassette, **dimmed** = free position, **flashing** = current track. Click a number to play that track. |
 | `OVER` · `26-50` | Below the music calendar: lit when the cassette has more than 25 tracks; the calendar then shows the block with the current track (range on the right). Turn the mouse wheel over the calendar to page through. |
 | `▶ PLAY` · `❚❚ PAUSE` · `■ STOP` | Current state – the active lamp is lit. |
@@ -100,8 +100,9 @@ AF.TAPEDECK runs only once. If you start it again – or open files from Explore
 
 The compartment shows the inserted cassette. Its label shows the name of the mixtape or – without a mixtape – the album name. While music is playing, the reels turn and the tape visibly moves from the left reel to the right one; at the end of a track the left reel is almost empty.
 
-* **⏏ EJECT** or a click on the compartment opens the **cassette window** (section 5).
+* **⏏** (EJECT) or a click on the compartment opens the **cassette window** (section 5).
 * **MIXTAPES** shows or hides the **mixtape shelf** below the player (section 6). The LED in the key is lit while the shelf is visible.
+* **TUNER** switches the **radio tuner** on or off; it then stands as another device in the rack below the player (chapter 9). The LED in the key is lit while the tuner is on.
 * **RECORDER** switches the **cassette recorder** on or off; it then stands below the player like a second device in a hi-fi rack (chapter 8). The LED in the key is lit while the recorder is on.
 
 ### 4.4 Transport keys
@@ -163,7 +164,7 @@ AUTO LEVEL evens out the volume of different songs in real time: quiet songs are
 
 ## 5. The cassette window (playlist)
 
-Open the cassette window with **⏏ EJECT** or a click on the cassette compartment. It looks like an opened cassette case:
+Open the cassette window with **⏏** (EJECT) or a click on the cassette compartment. It looks like an opened cassette case:
 
 * **Top:** the title bar with **✕**, which closes the window.
 * **Left:** the inlay card with the handwritten track list and the controls.
@@ -366,7 +367,49 @@ The search needs a recognised **artist and title**; numbered tracks (`Titel001_�
 
 ---
 
-## 9. Display settings
+## 9. The radio tuner (internet radio)
+
+Press **TUNER** on the player to switch on the radio tuner. It stands as another device in the rack below the player – above the recorder, if that is switched on – and receives thousands of internet radio stations from all over the world.
+
+The sound runs through the player like an amplifier with an input selector: **VOLUME**, **EQUALIZER** and **AUTO LEVEL** apply to the radio too, and the spectrum or VU meter shows the radio sound. Meanwhile the player's display shows **TUNER**, the current song and **LIVE** instead of the playing time; the cassette stands still. **▶** on the player switches back to the cassette – it continues where you switched to the radio. **■** on the player switches the radio off.
+
+| Area | Content |
+| --- | --- |
+| Top left | Power key (⏻) – switches the tuner off |
+| Left | The meters **SIGNAL** (fill level of the receive buffer) and **TUNING** (swings while connecting, stands in the middle as soon as the station is received); below them **SEARCH …** and **MEMORY** |
+| Middle | LED display with the lamps **● LIVE**, **STEREO**, **BUFFER** and **MEMORY**, the preset (e.g. **P3**), station name, current song, spectrum as well as genre, format and country; below it the **station dial** |
+| Right | **TUNING** knob with channel display (e.g. `CH 03/08`) |
+| Bottom | The presets **1–8** with the names of the stored stations |
+
+### 9.1 Finding and listening to stations
+
+1. **SEARCH …** opens the station search. Enter a station name, a city or a genre (e.g. `jazz`, `Hamburg`, `80s`) and press **SEARCH** (or Enter).
+2. The results appear in an LED display, the most popular first, each with genre, country and format.
+3. A double-click (or **TUNE IN**) tunes in the station. After one or two seconds of buffering (lamp **BUFFER**), **● LIVE** lights up and the sound starts.
+
+The search stays open as long as you like – so you can browse through the stations at leisure.
+
+### 9.2 Presets
+
+- **Store:** listen to a station, press **MEMORY** (the lamp flashes), then a preset key **1–8**. The name appears below the key. A station is only ever stored on one key; an occupied preset is overwritten. Press **MEMORY** again to cancel.
+- **Listen:** press a preset key – its LED is lit while the station is playing.
+- **TUNING knob:** steps through presets 1–8; the tuner switches as soon as the knob stands still.
+- The presets and the last station are kept. When switched on, the tuner shows the last station on standby (**STANDBY**); a preset key starts reception.
+
+### 9.3 The station dial
+
+Instead of frequencies, the dial carries genre ranges: **POP**, **ROCK**, **NEWS · TALK**, **JAZZ · SOUL**, **CLASSICAL**, **ELECTRONIC** and **ALTERNATIVE**. The dots are your stored stations; the red pointer moves to the station you are listening to. The placement follows the station's tags; stations without a matching tag stand at ALTERNATIVE.
+
+**Good to know:**
+
+- The tuner needs an internet connection. The station list comes from the free database [radio-browser.info](https://www.radio-browser.info); only your search term is sent there. While you listen, AF.TAPEDECK connects directly to the station's server.
+- The current song is supplied by the stations themselves; not every station sends it. It is queried every 15 seconds.
+- If the connection drops briefly, the tuner reconnects by itself; the buffer bridges short gaps. If a station cannot be reached, **NO SIGNAL** appears with a message, and the player returns to the cassette.
+- If you choose a track on the player (double-click, music calendar, ⏮/⏭), the cassette takes over; the tuner goes on standby.
+- The sound is decoded by ffmpeg, which is installed with AF.TAPEDECK – MP3, AAC, Ogg Vorbis, Opus and HLS streams.
+- Switch the tuner off with its power key ⏻ or **TUNER** again. If the radio is playing, the player returns to the cassette.
+
+## 10. Display settings
 
 * **LED colour:** the three dots in the display select red, green or blue. The colour applies to the display, the knobs, the level display and the LEDs in the keys at once.
 * **Level display:** `SPEC` shows the spectrum analyzer with 20 frequency bands; `VU` shows the VU meter with separate bars for the left (`L`) and right (`R`) channel. The uppermost segments of the VU meter correspond to the red zone of a classic VU meter; a bright mark shows the most recent peak.
@@ -375,11 +418,13 @@ Both settings are saved and restored the next time the player starts.
 
 ---
 
-## 10. Files and storage locations
+## 11. Files and storage locations
 
 | File | Location | Content |
 |---|---|---|
 | Mixtape shelf | `%AppData%\AF.TapeDeck\mixtapes.json` | Paths of all mixtapes and tapes on the shelf |
+| Radio tuner | `%AppData%\AF.TapeDeck\radio.json` | Presets 1–8 and the last station |
+| Error log | `%LocalAppData%\AF.TapeDeck\error.log` | Unexpected errors (for troubleshooting) |
 | Display settings | `%AppData%\AF.TapeDeck\display.json` | LED colour, level display and recorder settings (source, format, folder, splitting) |
 | Resume | `%AppData%\AF.TapeDeck\session.json` | Last cassette, track, tape position and sound settings |
 | CD information | `%AppData%\AF.TapeDeck\cdinfo.json` | Artist, album and track titles of audio CDs (found or entered by hand) |
@@ -392,7 +437,7 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 
 ---
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Problem | Solution |
 |---|---|
@@ -404,6 +449,10 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | The recorder shows no level | Start playback in the source application and check the selected window (**⟳** reads the list again). Some applications only produce sound while they are in the foreground or not muted. |
 | Recorded tracks are named `Titel001_…` | The source provides no title – see section 8.3. |
 | The recording contains other sounds | On Windows 10 the whole system sound is recorded – mute other applications (section 8). |
+| The tuner shows **NO SIGNAL** | The station cannot be reached right now or has changed its address. Try again later, or find the station again with **SEARCH …** and store it once more. |
+| The station search reports that the database cannot be reached | Check the internet connection. radio-browser.info is occasionally overloaded for a short time – simply search again later. |
+| No song title in the tuner display | The station does not send song information. |
+| “ffmpeg was not found” | Reinstall AF.TAPEDECK – ffmpeg is part of the setup. |
 | The player is no longer visible | Click its icon in the taskbar. If it has been moved off the screen, quit it with Alt+F4 (after clicking the taskbar icon) and start it again – it always opens in the centre of the screen. |
 
 ---
@@ -415,7 +464,7 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | Move the player | Drag a free area of the front panel |
 | Quit | Power key ⏻ or Alt+F4 |
 | Turn a knob | Hold and drag up/down, or mouse wheel |
-| Open the cassette window | **⏏ EJECT** or click the cassette compartment |
+| Open the cassette window | **⏏** (EJECT) or click the cassette compartment |
 | Show/hide the shelf | **MIXTAPES** |
 | Play a track | Double-click it in the cassette window |
 | Remove a track | Drag it onto the bin on the inlay card |
@@ -426,3 +475,6 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | Cancel a recording | **REC** again |
 | Record another application | **RECORDER** → choose source → **REC** on the recorder |
 | End a song / start a new one | Pause key **❚❚** in the recorder |
+| Listen to the radio | **TUNER** → **SEARCH …** → double-click a station |
+| Store a station | **MEMORY** → preset key **1–8** |
+| Back to the cassette | **▶** on the player |

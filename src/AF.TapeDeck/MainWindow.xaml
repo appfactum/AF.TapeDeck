@@ -48,11 +48,12 @@
         <!-- Titel wiederholen: Kreislauf mit einer "1" in der Mitte -->
         <Geometry x:Key="RepeatOneGeometry">M4,12 V9 A3,3 0 0 1 7,6 H20 M17,3 L20,6 L17,9 M20,12 V15 A3,3 0 0 1 17,18 H4 M7,15 L4,18 L7,21 M10.8,10.4 L12.4,9.2 V14.8</Geometry>
 
-        <!-- Taste in der Reihe unter dem Kassettenfach: EJECT, MIXTAPES und RECORDER
-             teilen sich die Breite des Fachs (3 × 76 + 2 × 11 = 250) -->
+        <!-- Taste in der Reihe unter dem Kassettenfach: EJECT (Symbol), MIXTAPES, TUNER und
+             RECORDER teilen sich die Breite des Fachs (46 + 3 × (4 + 64) = 250) -->
         <Style x:Key="DoorRowKey" TargetType="ToggleButton" BasedOn="{StaticResource FunctionToggleKey}">
-            <Setter Property="Width" Value="76"/>
-            <Setter Property="Margin" Value="11,0,0,0"/>
+            <Setter Property="Width" Value="64"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="FontSize" Value="10"/>
         </Style>
     </Window.Resources>
 
@@ -107,13 +108,16 @@
                         </Grid>
                     </Border>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                        <Button Style="{StaticResource TransportKey}" Width="76" Margin="0" HorizontalAlignment="Left"
-                                FontFamily="Segoe UI" FontSize="11" FontWeight="SemiBold"
-                                Content="⏏ EJECT" ToolTip="{controls:SuperTip 'Eject', Text='Opens the cassette window with the playlist.', Hint='There you can add, sort and remove tracks and save the cassette.'}" Click="onEjectClicked"/>
+                        <Button Style="{StaticResource TransportKey}" Width="46" Margin="0" HorizontalAlignment="Left"
+                                Content="⏏" ToolTip="{controls:SuperTip 'Eject', Text='Opens the cassette window with the playlist.', Hint='There you can add, sort and remove tracks and save the cassette.'}" Click="onEjectClicked"/>
                         <!-- Schaltet das Mixtape-Regal unterhalb des Players ein/aus -->
                         <ToggleButton x:Name="shelfToggle" Style="{StaticResource DoorRowKey}"
                                       Content="MIXTAPES" ToolTip="{controls:SuperTip 'Mixtape shelf', Text='Shows or hides the shelf with your mixtapes and tapes.', Hint='Drag *.mixtape or *.tape files onto the shelf to add them.'}"
                                       Checked="onShelfToggleChecked"/>
+                        <!-- Schaltet den Radio-Tuner im Rack unterhalb des Players ein/aus -->
+                        <ToggleButton x:Name="tunerToggle" Style="{StaticResource DoorRowKey}"
+                                      Content="TUNER" Click="onTunerToggleClicked"
+                                      ToolTip="{controls:SuperTip 'Tuner', Text='Switches the internet radio tuner below the player on or off. The radio plays through the player: volume, equalizer and AUTO LEVEL apply to it too.', Hint='Press ▶ on the player to go back to the cassette.'}"/>
                         <!-- Schaltet den Recorder im Rack unterhalb des Players ein/aus; die LED
                              folgt dem Recorder (auch beim Ausschalten über seine Netztaste) -->
                         <ToggleButton x:Name="recorderToggle" Style="{StaticResource DoorRowKey}"
@@ -262,7 +266,11 @@
         </DockPanel>
     </Border>
 
-    <!-- Zweites Gerät im Rack: der Kassettenrecorder (ausgeschaltet = nicht im Rack) -->
+    <!-- Weiteres Gerät im Rack: der Radio-Tuner (ausgeschaltet = nicht im Rack) -->
+    <local:TunerDeck x:Name="tunerUnit" Margin="0,6,0,0" Visibility="Collapsed"
+                     PowerChanged="onTunerPowerChanged"/>
+
+    <!-- Weiteres Gerät im Rack: der Kassettenrecorder (ausgeschaltet = nicht im Rack) -->
     <local:RecorderDeck x:Name="recorderUnit" Margin="0,6,0,0" Visibility="Collapsed"
                         PowerChanged="onRecorderPowerChanged"/>
     </StackPanel>

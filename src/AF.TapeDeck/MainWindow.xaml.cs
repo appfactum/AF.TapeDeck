@@ -94,6 +94,9 @@ public partial class MainWindow : Window
     /// <param name="e">Ereignisdaten.</param>
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
+        // Tuner aus: Radio stoppen, damit die Kassette an ihrer Stelle gespeichert wird
+        tunerUnit.SwitchOff();
+
         // Läuft der Recorder noch: zuerst Aufnahme beenden und die letzten Titel speichern lassen
         if (recorderUnit.IsOn)
         {
@@ -169,6 +172,28 @@ public partial class MainWindow : Window
             await recorderUnit.SwitchOnAsync(viewModel);
         }
     }
+
+    /// <summary>
+    /// Taste TUNER: schaltet den Radio-Tuner im Rack ein bzw. aus. Die LED folgt dem Tuner.
+    /// </summary>
+    private void onTunerToggleClicked(object sender, RoutedEventArgs e)
+    {
+        tunerToggle.IsChecked = tunerUnit.IsOn;
+        if (tunerUnit.IsOn)
+        {
+            tunerUnit.SwitchOff();
+        }
+        else
+        {
+            tunerUnit.SwitchOn(viewModel.Player);
+        }
+    }
+
+    /// <summary>
+    /// Tuner ein- oder ausgeschaltet (auch über seine eigene Netztaste): LED der Taste TUNER nachführen.
+    /// </summary>
+    private void onTunerPowerChanged(object? sender, EventArgs e) =>
+        tunerToggle.IsChecked = tunerUnit.IsOn;
 
     /// <summary>
     /// Recorder ein- oder ausgeschaltet (auch über seine eigene Netztaste): LED der Taste RECORDER nachführen.

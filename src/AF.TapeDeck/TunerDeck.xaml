@@ -1,0 +1,168 @@
+<!--
+    Radio-Tuner als Gerät im HiFi-Rack (zwischen Player und Recorder). Gleiche
+    Frontplatte, gleiche Tasten, gleiches LED-Display und dieselbe Spalten-
+    aufteilung wie der Player:
+      links   zwei dezente Instrumente SIGNAL und TUNING, darunter SEARCH … und MEMORY
+      Mitte   LED-Display (Lampen, Speicher, Sender, Titel, Spektrum, Genre/Format/Land),
+              darunter die Senderskala mit Genre-Bereichen und rotem Zeiger
+      rechts  TUNING-Drehknopf (blättert durch die Speicher) mit Kanalanzeige
+    Unten die acht Senderspeicher. Die Netztaste schaltet den Tuner aus.
+-->
+<UserControl x:Class="AF.TapeDeck.TunerDeck"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AF.TapeDeck.Controls">
+
+    <UserControl.Resources>
+        <!-- Statuslampe im Display: leuchtet, wenn aktiv -->
+        <Style x:Key="StatusLamp" TargetType="TextBlock" BasedOn="{StaticResource LedIndicator}">
+            <Setter Property="Margin" Value="0,0,16,0"/>
+        </Style>
+
+        <!-- Speichertaste: Zahl auf der Taste, LED leuchtet beim laufenden Sender -->
+        <Style x:Key="PresetKey" TargetType="ToggleButton" BasedOn="{StaticResource FunctionToggleKey}">
+            <Setter Property="Width" Value="110"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- Taste in der Reihe unter den Instrumenten (2 × 120 + 10 = 250) -->
+        <Style x:Key="ColumnKey" TargetType="ToggleButton" BasedOn="{StaticResource FunctionToggleKey}">
+            <Setter Property="Width" Value="120"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Frontplatte des Tuners: dieselbe Platte wie Player und Recorder -->
+    <Border Style="{StaticResource RackUnit}">
+        <DockPanel>
+            <!-- Kopfzeile: Netztaste, Gerätebezeichnung, Marke -->
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <Button DockPanel.Dock="Left" Margin="0,0,22,0" Style="{StaticResource PowerButton}" Click="onPowerClicked"
+                        ToolTip="{controls:SuperTip 'Power', Text='Switches the tuner off. If the radio is playing, the player returns to the cassette.', Hint='Switch it on again with the TUNER key on the player.'}"/>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BrandText}" Text="AF.TAPEDECK"/>
+                <TextBlock Style="{StaticResource DeviceTitle}" VerticalAlignment="Center" Text="STEREO TUNER · INTERNET RADIO"/>
+            </DockPanel>
+
+            <!-- ===== Senderspeicher 1–8 ===== -->
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <Border DockPanel.Dock="Top" Height="2" Margin="0,0,0,12" BorderThickness="0,1,0,1"
+                        BorderBrush="#FF050506" Background="#FF2A2A2F" SnapsToDevicePixels="True"/>
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource DeviceLabel}" VerticalAlignment="Top" Margin="0,11,18,0" Text="PRESET"/>
+                <ItemsControl ItemsSource="{Binding Presets}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel HorizontalAlignment="Center">
+                                <ToggleButton Style="{StaticResource PresetKey}" Content="{Binding Number}"
+                                              IsChecked="{Binding IsActive, Mode=TwoWay}" Command="{Binding SelectCommand}"
+                                              ToolTip="{controls:SuperTip 'Preset', Text='Switches to the station stored on this key.', Hint='To store the current station: press MEMORY, then this key.'}"/>
+                                <TextBlock Margin="0,4,0,0" Width="110" Style="{StaticResource DeviceLabel}" FontSize="9" Opacity="0.75"
+                                           TextAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Name}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+
+            <!-- ===== Hauptteil: gleiche Spalten wie der Player ===== -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="520"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Instrumente SIGNAL und TUNING (bewusst dezent), darunter SEARCH und MEMORY -->
+                <StackPanel Margin="0,0,18,0">
+                    <Border Width="250" Height="166" CornerRadius="4" BorderThickness="2" BorderBrush="#FF3C3C40" Background="#FF050506">
+                        <UniformGrid Columns="2" Margin="12,0">
+                            <StackPanel VerticalAlignment="Center">
+                                <controls:TunerMeter Width="100" Height="58" Value="{Binding SignalLevel}" ScaleBrush="{DynamicResource LedOnBrush}"
+                                                     ToolTip="{controls:SuperTip 'Signal', Text='Shows how much of the station is buffered. A full buffer bridges short gaps in the connection.'}"/>
+                                <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" Style="{StaticResource DeviceLabel}" FontSize="9" Opacity="0.7" Text="SIGNAL"/>
+                                <TextBlock HorizontalAlignment="Center" Style="{StaticResource LedText}" FontSize="10" Opacity="0.8" Text="{Binding SignalText}"/>
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <controls:TunerMeter Width="100" Height="58" Value="{Binding TuningLevel}" ScaleBrush="{DynamicResource LedOnBrush}"
+                                                     ToolTip="{controls:SuperTip 'Tuning', Text='Swings while the tuner connects to the station and stands in the middle as soon as the station is tuned in.'}"/>
+                                <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" Style="{StaticResource DeviceLabel}" FontSize="9" Opacity="0.7" Text="TUNING"/>
+                                <TextBlock HorizontalAlignment="Center" Style="{StaticResource LedText}" FontSize="10" Opacity="0.8" Text="{Binding TuningText}"/>
+                            </StackPanel>
+                        </UniformGrid>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Style="{StaticResource TransportKey}" Width="120" Margin="0" FontFamily="Segoe UI" FontSize="11" FontWeight="SemiBold"
+                                Content="SEARCH …" Click="onSearchClicked"
+                                ToolTip="{controls:SuperTip 'Search stations', Text='Finds internet radio stations by name, city or genre in the free radio-browser.info database.', Hint='Double-click a station to tune in.'}"/>
+                        <ToggleButton Style="{StaticResource ColumnKey}" Margin="10,0,0,0" Content="MEMORY"
+                                      IsChecked="{Binding IsMemoryLampOn, Mode=TwoWay}" Command="{Binding MemoryCommand}"
+                                      ToolTip="{controls:SuperTip 'Memory', Text='Stores the current station: press MEMORY, then one of the preset keys 1–8.', Hint='The LED flashes while the tuner waits for the preset key. Press MEMORY again to cancel.'}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- LED-Display und Senderskala -->
+                <StackPanel Grid.Column="1">
+                    <Border Style="{StaticResource LedWindow}" Height="166" Padding="14,8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Lampen links, Speicherplatz rechts -->
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource LedText}" FontSize="22" Text="{Binding PresetText}"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource StatusLamp}" Text="● LIVE" IsEnabled="{Binding IsOnAir}"/>
+                                    <TextBlock Style="{StaticResource StatusLamp}" Text="STEREO" IsEnabled="{Binding IsOnAir}"/>
+                                    <TextBlock Style="{StaticResource StatusLamp}" Text="{Binding BufferText}" IsEnabled="{Binding IsBuffering}"/>
+                                    <TextBlock Style="{StaticResource StatusLamp}" Margin="0" Text="MEMORY" IsEnabled="{Binding IsMemoryLampOn}"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- Sendername -->
+                            <TextBlock Grid.Row="1" Style="{StaticResource LedText}" FontSize="26" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis" Text="{Binding StationText}"/>
+
+                            <!-- Aktueller Titel bzw. Zustand -->
+                            <TextBlock Grid.Row="2" Style="{StaticResource LedText}" FontSize="13" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis" Text="{Binding StatusText}"/>
+
+                            <!-- Spektrum des Players (das Radio läuft durch dieselbe Signalkette) -->
+                            <controls:AnalyzerLedDisplay Grid.Row="3" Margin="0,6,0,6" SegmentCount="8"
+                                                         Analyzer="{Binding Spectrum}" Effect="{DynamicResource LedGlow}"/>
+
+                            <DockPanel Grid.Row="4">
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource LedIndicator}" Margin="16,0,0,0" Text="{Binding CountryText}"/>
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource LedIndicator}" Margin="16,0,0,0" Text="{Binding FormatText}"/>
+                                <TextBlock Style="{StaticResource LedIndicator}" TextTrimming="CharacterEllipsis" Text="{Binding GenreText}"/>
+                            </DockPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Senderskala nach Genre -->
+                    <controls:TunerDial Height="40" Margin="0,12,0,0" Position="{Binding DialPosition}" Marks="{Binding DialMarks}"
+                                        ScaleBrush="{DynamicResource LedOnBrush}"
+                                        ToolTip="{controls:SuperTip 'Station dial', Text='Arranges the stations by genre instead of frequency. The dots are your stored stations; the red pointer shows the station you are listening to.'}"/>
+                </StackPanel>
+
+                <!-- TUNING-Knopf mit Kanalanzeige -->
+                <StackPanel Grid.Column="2" Width="232" Margin="18,0,0,0">
+                    <TextBlock Style="{StaticResource DeviceLabel}" HorizontalAlignment="Center" Text="TUNING"/>
+                    <controls:RotaryKnob Width="80" Height="80" Margin="0,6" Minimum="0" Maximum="7" SnapInterval="1"
+                                         Value="{Binding KnobValue, Mode=TwoWay}"
+                                         ToolTip="{controls:SuperTip 'Tuning', Text='Steps through the stored stations 1–8. Drag up/down or turn with the mouse wheel.', Hint='The tuner switches as soon as the knob stands still.'}"/>
+                    <Border Style="{StaticResource LedWindow}" Padding="8,2" Width="92" HorizontalAlignment="Center">
+                        <TextBlock Style="{StaticResource LedText}" FontSize="13" HorizontalAlignment="Center" Text="{Binding ChannelText}"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

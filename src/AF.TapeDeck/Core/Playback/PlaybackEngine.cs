@@ -9,7 +9,9 @@ namespace AF.TapeDeck.Core.Playback;
 /// <summary>
 /// Wiedergabe-Engine: lädt Titel, baut je Titel die Signalkette auf
 /// (Decoder → Effekte → Lautstärke → Spektrum-Abgriff → Ausgabe) und steuert
-/// Wiedergabe, Spulen und Lautstärke. Alle Zustandsänderungen werden über
+/// Wiedergabe, Spulen und Lautstärke. Statt eines Titels kann auch ein
+/// Live-Eingang laufen (<see cref="LoadLive"/>, z. B. der Radio-Tuner) – mit
+/// derselben Kette, also mit Equalizer, AUTO LEVEL, Lautstärke und Spektrum. Alle Zustandsänderungen werden über
 /// Ereignisse gemeldet – in GUI-Anwendungen automatisch im UI-Thread
 /// (siehe <see cref="PlayerComponent"/>).
 /// </summary>
@@ -26,6 +28,9 @@ public sealed class PlaybackEngine : PlayerComponent, IDisposable
 
     private WaveOutEvent? outputDevice;
     private WaveStream? reader;
+
+    /// <summary>Laufender Live-Eingang oder <c>null</c> (die Engine gibt ihn nicht frei – das macht sein Besitzer).</summary>
+    private IWaveProvider? liveInput;
     private VolumeSampleProvider? volumeStage;
 
     /// <summary>True, wenn das nächste PlaybackStopped durch Stop() ausgelöst wurde (nicht Titelende).</summary>
@@ -69,14 +74,26 @@ public sealed class PlaybackEngine : PlayerComponent, IDisposable
     /// <summary>Ein Titel konnte nicht geladen oder abgespielt werden.</summary>
     public event EventHandler<PlaybackFailedEventArgs>? PlaybackFailed;
 
+    /// <summary>Ein Live-Eingang wurde gestartet oder beendet (siehe <see cref="LiveInput"/>).</summary>
+    public event EventHandler? LiveInputChanged;
+
+    /// <summary>Die Ausgabe des Live-Eingangs ist ausgefallen (z. B. Audiogerät entfernt).</summary>
+    public event EventHandler<Exception>? LiveInputFailed;
+
     /// <summary>Anzahl der Frequenzbänder des Spektrum-Abgriffs.</summary>
     public int SpectrumBandCount { get; }
 
     /// <summary>Aktuell geladener Titel oder <c>null</c>.</summary>
     public Song? CurrentSong { get; private set; }
 
-    /// <summary>True, wenn ein Titel geladen ist.</summary>
+    /// <summary>True, wenn ein Titel geladen ist (nicht bei einem Live-Eingang).</summary>
     public bool IsLoaded => reader is not null;
+
+    /// <summary>Laufender Live-Eingang (z. B. Radio) oder <c>null</c>.</summary>
+    public IWaveProvider? LiveInput => liveInput;
+
+    /// <summary>True, solange ein Live-Eingang statt eines Titels läuft.</summary>
+    public bool IsLive => liveInput is not null;
 
     /// <summary>Aktuelle Wiedergabeposition.</summary>
     public TimeSpan Position => reader?.CurrentTime ?? TimeSpan.Zero;
@@ -184,6 +201,53 @@ public sealed class PlaybackEngine : PlayerComponent, IDisposable
     }
 
     /// <summary>
+    /// Spielt einen Live-Eingang (z. B. einen Radiostrom) über die Signalkette
+    /// ab; ein geladener Titel wird dabei entladen. Ein Live-Eingang hat keine
+    /// Länge und keine Position: Spulen ist nicht möglich, <see cref="Stop"/>
+    /// beendet ihn. Er endet außerdem, sobald ein Titel geladen wird
+    /// (<see cref="LiveInputChanged"/>).
+    /// </summary>
+    /// <param name="source">Tonquelle; bleibt im Besitz des Aufrufers.</param>
+    /// <returns>True bei Erfolg; sonst wird <see cref="LiveInputFailed"/> ausgelöst.</returns>
+    public bool LoadLive(IWaveProvider source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ObjectDisposedException.ThrowIf(disposed, this);
+
+        releaseOutput();
+        setCurrentSong(null);
+
+        try
+        {
+            ISampleProvider chain = source.ToSampleProvider();
+            foreach (AudioEffect effect in effects)
+            {
+                chain = effect.Attach(chain);
+            }
+
+            volumeStage = new VolumeSampleProvider(chain);
+            applyVolume();
+            SpectrumTap = new SpectrumTapSampleProvider(volumeStage, SpectrumBandCount);
+
+            outputDevice = new WaveOutEvent();
+            outputDevice.PlaybackStopped += onDevicePlaybackStopped;
+            outputDevice.Init(SpectrumTap);
+            liveInput = source;
+        }
+        catch (Exception ex)
+        {
+            releaseOutput();
+            RaiseEvent(() => LiveInputFailed?.Invoke(this, ex));
+            return false;
+        }
+
+        RaiseEvent(() => LiveInputChanged?.Invoke(this, EventArgs.Empty));
+        raisePositionChanged();
+        Play();
+        return true;
+    }
+
+    /// <summary>
     /// Entlädt den aktuellen Titel und gibt alle Audio-Ressourcen frei.
     /// </summary>
     public void Unload()
@@ -199,12 +263,12 @@ public sealed class PlaybackEngine : PlayerComponent, IDisposable
     /// </summary>
     public void Play()
     {
-        if (outputDevice is null || reader is null)
+        if (outputDevice is null || (reader is null && liveInput is null))
         {
             return;
         }
 
-        if (reader.Position >= reader.Length)
+        if (reader is not null && reader.Position >= reader.Length)
         {
             reader.Position = 0;
             resetEffects();
@@ -248,6 +312,13 @@ public sealed class PlaybackEngine : PlayerComponent, IDisposable
     /// </summary>
     public void Stop()
     {
+        // Ein Live-Eingang lässt sich nicht zurückspulen: Stop beendet ihn
+        if (liveInput is not null)
+        {
+            Unload();
+            return;
+        }
+
         if (outputDevice is null || reader is null)
         {
             return;
@@ -368,6 +439,12 @@ public sealed class PlaybackEngine : PlayerComponent, IDisposable
         SpectrumTap = null;
         stopRequested = false;
         State = PlayerState.Stopped;
+
+        if (liveInput is not null)
+        {
+            liveInput = null;
+            RaiseEvent(() => LiveInputChanged?.Invoke(this, EventArgs.Empty));
+        }
     }
 
     /// <summary>
@@ -407,6 +484,18 @@ public sealed class PlaybackEngine : PlayerComponent, IDisposable
 
         State = PlayerState.Stopped;
         raisePositionChanged();
+
+        // Live-Eingang: Ausgabe ausgefallen → melden und beenden
+        if (liveInput is not null)
+        {
+            if (e.Exception is not null)
+            {
+                LiveInputFailed?.Invoke(this, e.Exception);
+            }
+
+            Unload();
+            return;
+        }
 
         Song? song = CurrentSong;
         if (song is null)

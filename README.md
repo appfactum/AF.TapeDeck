@@ -6,7 +6,7 @@
 
 **AF.TAPEDECK** is a music player for Windows that brings back the feel of a late-80s hi-fi cassette deck. Instead of a sober list window you get a black front panel with a glowing LED display, a spectrum analyzer, real knobs and a cassette whose reels turn while the music plays.
 
-Your playlist *is* the cassette: drag files or whole folders onto the deck, sort the tracks on a handwritten J-card and put finished playlists on the mixtape shelf. Record a mixtape as a single **tape** file – playlist and music in one – and hand it to a friend who plays it in their own AF.TAPEDECK. Audio CDs play and rip like in a real tape deck, and the built-in **stereo cassette recorder** tapes any application that is playing, just like taping songs off the radio.
+Your playlist *is* the cassette: drag files or whole folders onto the deck, sort the tracks on a handwritten J-card and put finished playlists on the mixtape shelf. Record a mixtape as a single **tape** file – playlist and music in one – and hand it to a friend who plays it in their own AF.TAPEDECK. Audio CDs play and rip like in a real tape deck, a **stereo tuner** brings thousands of internet radio stations into the rack, and the built-in **stereo cassette recorder** tapes any application that is playing, just like taping songs off the radio.
 
 Built with C# 14 / .NET 10 and WPF, with a custom device look throughout.
 
@@ -34,6 +34,15 @@ Built with C# 14 / .NET 10 and WPF, with a custom device look throughout.
 - Inserted audio CDs appear on the shelf and play like any cassette.
 - **Track names** from CD-Text, MusicBrainz or – with a contact e-mail – GnuDB; correct them by hand at any time.
 - **Rip** a CD as a tape or as single files plus a mixtape list, in **AAC**, **MP3**, **FLAC** or **Ogg Vorbis**, with complete tags.
+
+### Radio tuner
+- An **internet radio tuner** as another device in the hi-fi rack – switched on with the **TUNER** key.
+- **Station search** in the free [radio-browser.info](https://www.radio-browser.info) database by name, city or genre; the most popular stations first.
+- **Eight presets** like a real tuner: **MEMORY**, then a preset key, stores the station; the **TUNING** knob steps through them.
+- **Station dial by genre** instead of frequency (Pop, Rock, News · Talk, Jazz · Soul, Classical, Electronic, Alternative) with a red pointer that glides to the station.
+- LED display with station, **current song** (ICY metadata), genre, format and spectrum; discreet **SIGNAL** and **TUNING** meters.
+- Plays through the deck like an amplifier's input selector: volume, equalizer and AUTO LEVEL apply; **▶** on the deck returns to the cassette where it left off.
+- Decoded by FFmpeg (MP3, AAC, Ogg Vorbis, Opus, HLS) with automatic reconnect and a buffer that bridges short dropouts.
 
 ### Recorder
 - A **stereo cassette recorder** that sits below the player like a second device in a hi-fi rack – switched on with the **RECORDER** key.
@@ -112,7 +121,7 @@ A self-contained MSIX package for sideloading or the Microsoft Store is built ma
 ```
 AF.TapeDeck.slnx
 src/AF.TapeDeck/          WPF application
-  Core/                   player logic without WPF (playback, cassette files, audio CD, encoders, recorder, tagging)
+  Core/                   player logic without WPF (playback, cassette files, audio CD, encoders, radio, recorder, tagging)
   Controls/               custom controls (cassette, knobs, VU meters, spectrum, waveform …)
   ViewModels/             view models
   Infrastructure/         settings, single instance, file handling
@@ -133,6 +142,8 @@ AF.TAPEDECK works offline. Online services are used only for these features:
 | [MusicBrainz](https://musicbrainz.org) | audio CD names, recorder tags, cover search | CD table of contents (disc ID), or artist and title |
 | [Cover Art Archive](https://coverartarchive.org) | covers | release ID |
 | [GnuDB](https://gnudb.org) | audio CD names – only if you enter a contact e-mail | disc ID and that e-mail |
+| [radio-browser.info](https://www.radio-browser.info) | station search of the radio tuner | your search term |
+| Radio stations | listening to a station (stream and current song) | a normal connection to the station's server |
 
 Switch off **AUTO TAGS** in the recorder if artist and title should not be sent to MusicBrainz.
 
@@ -148,6 +159,6 @@ It uses these libraries:
 | [NAudio.Vorbis](https://github.com/naudio/Vorbis) / [NVorbis](https://github.com/NVorbis/NVorbis) | MIT |
 | [OggVorbisEncoder](https://github.com/SteveLillis/.NET-Ogg-Vorbis-Encoder) | MIT |
 | [TagLib#](https://github.com/mono/taglib-sharp) | LGPL-2.1 |
-| [FFmpeg](https://ffmpeg.org) (shipped with the setup) | LGPL-2.1 or GPL, depending on the build |
+| [FFmpeg](https://ffmpeg.org) (shipped with the setup, decodes the radio streams) | LGPL-2.1 or GPL, depending on the build |
 
 Please respect copyright: share tapes and recordings only with music you are allowed to share.

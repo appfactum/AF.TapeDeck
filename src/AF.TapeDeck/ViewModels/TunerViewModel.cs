@@ -1,0 +1,652 @@
+using System.ComponentModel;
+using System.Net.Http;
+using System.Windows.Input;
+using System.Windows.Threading;
+using AF.TapeDeck.Core;
+using AF.TapeDeck.Core.Analysis;
+using AF.TapeDeck.Core.Radio;
+using AF.TapeDeck.Infrastructure;
+
+namespace AF.TapeDeck.ViewModels;
+
+/// <summary>
+/// Ein Senderspeicher (Taste 1–8) des Tuners.
+/// </summary>
+public sealed class TunerPresetViewModel : ObservableObject
+{
+    /// <summary>
+    /// Erstellt den Speicherplatz.
+    /// </summary>
+    /// <param name="index">Platz 0–7.</param>
+    /// <param name="select">Wird beim Drücken der Taste mit dem Platz aufgerufen.</param>
+    public TunerPresetViewModel(int index, Action<int> select)
+    {
+        Index = index;
+        SelectCommand = new RelayCommand(() => select(index));
+    }
+
+    /// <summary>Platz 0–7.</summary>
+    public int Index { get; }
+
+    /// <summary>Tastenbeschriftung "1"–"8".</summary>
+    public string Number => (Index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Gespeicherter Sender oder <c>null</c>.</summary>
+    public RadioStation? Station
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(Name));
+            }
+        }
+    }
+
+    /// <summary>Name unter der Taste ("—" für einen leeren Speicher).</summary>
+    public string Name => Station?.Name ?? "—";
+
+    /// <summary>Zustand der LED (gesetzt nur über <see cref="SetActive"/>).</summary>
+    private bool isLit;
+
+    /// <summary>
+    /// True, wenn dieser Speicher gerade läuft (LED der Taste). Der Setter
+    /// verwirft Werte der Taste selbst: Die LED folgt nur dem Tuner.
+    /// </summary>
+    public bool IsActive
+    {
+        get => isLit;
+        set => OnPropertyChanged();
+    }
+
+    /// <summary>Setzt die LED der Taste (nur der Tuner).</summary>
+    /// <param name="isActive">True: leuchtet.</param>
+    internal void SetActive(bool isActive)
+    {
+        if (isLit != isActive)
+        {
+            isLit = isActive;
+            OnPropertyChanged(nameof(IsActive));
+        }
+    }
+
+    /// <summary>Taste gedrückt.</summary>
+    public ICommand SelectCommand { get; }
+}
+
+/// <summary>
+/// Radio-Tuner: Sender suchen, abspielen, in acht Speichern ablegen. Der Ton
+/// läuft über den Live-Eingang des Players (<see cref="AudioPlayer.PlayLive"/>),
+/// also durch Lautstärke, Equalizer, AUTO LEVEL und Spektrum des Decks.
+/// Der aktuelle Titel kommt aus den ICY-Metadaten des Senders.
+/// <para>
+/// Bedienung wie bei einem HiFi-Tuner: Speichertaste = Sender einschalten;
+/// MEMORY und danach eine Speichertaste = aktuellen Sender dort ablegen;
+/// der Drehknopf blättert durch die Speicher.
+/// </para>
+/// </summary>
+public sealed class TunerViewModel : ObservableObject, IDisposable
+{
+    /// <summary>Abstand der Titelabfragen beim Sender.</summary>
+    private static readonly TimeSpan MetadataInterval = TimeSpan.FromSeconds(15);
+
+    /// <summary>Takt für Instrumente und Lampen.</summary>
+    private static readonly TimeSpan DisplayInterval = TimeSpan.FromMilliseconds(100);
+
+    /// <summary>Player mit Live-Eingang.</summary>
+    private readonly AudioPlayer player;
+
+    /// <summary>Gespeicherte Einstellungen (Speicher, letzter Sender).</summary>
+    private readonly RadioSettings settings;
+
+    /// <summary>Takt für Instrumente und Lampen.</summary>
+    private readonly DispatcherTimer displayTimer;
+
+    /// <summary>HTTP-Client für die Titelabfragen.</summary>
+    private readonly HttpClient metadataClient;
+
+    /// <summary>Sendersuche (bei Bedarf angelegt).</summary>
+    private RadioBrowserClient? searchClient;
+
+    /// <summary>Laufender Empfang oder <c>null</c>.</summary>
+    private RadioStream? stream;
+
+    /// <summary>Beendet die Titelabfragen des aktuellen Senders.</summary>
+    private CancellationTokenSource? metadataStop;
+
+    /// <summary>True, während auf einen neuen Sender umgeschaltet wird (Meldungen des Players dabei übergehen).</summary>
+    private bool isTuning;
+
+    /// <summary>Zähler für das Blinken und den Suchlauf des TUNING-Zeigers.</summary>
+    private int animationTick;
+
+    /// <summary>Schaltet nach dem Drehen des Knopfs um, sobald er kurz stillsteht (nicht bei jeder Raste).</summary>
+    private readonly DispatcherTimer knobSettleTimer;
+
+    /// <summary>Speicher, auf dem der Knopf gerade steht (-1 = keiner).</summary>
+    private int knobPresetIndex = -1;
+
+    /// <summary>
+    /// Erstellt den Tuner (ausgeschaltet bleibt er stumm, bis ein Sender gewählt wird).
+    /// </summary>
+    /// <param name="player">Player.</param>
+    public TunerViewModel(AudioPlayer player)
+    {
+        this.player = player;
+        settings = RadioSettingsStore.Load();
+        Spectrum = player.Spectrum;
+
+        metadataClient = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        metadataClient.DefaultRequestHeaders.UserAgent.ParseAdd(RadioUserAgent.Value);
+
+        var presets = new TunerPresetViewModel[RadioSettings.PresetCount];
+        for (int index = 0; index < presets.Length; index++)
+        {
+            presets[index] = new TunerPresetViewModel(index, onPresetPressed) { Station = settings.Presets[index] };
+        }
+
+        Presets = presets;
+        MemoryCommand = new RelayCommand(() => IsMemoryArmed = !IsMemoryArmed, () => CurrentStation is not null);
+
+        CurrentStation = settings.LastStation;
+        CurrentPresetIndex = settings.LastPresetIndex;
+        refreshStationTexts();
+        StatusText = CurrentStation is null ? "PRESS SEARCH TO FIND STATIONS" : "STANDBY – PRESS A PRESET KEY";
+
+        player.LiveInputChanged += onPlayerLiveInputChanged;
+        knobSettleTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
+        knobSettleTimer.Tick += onKnobSettled;
+        displayTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = DisplayInterval };
+        displayTimer.Tick += onDisplayTick;
+        displayTimer.Start();
+    }
+
+    /// <summary>Meldung an die Ansicht (Titel, Text, Art).</summary>
+    public event Action<string, string, DeckMessageKind>? MessageRequested;
+
+    /// <summary>Spektrum des Players (für das Display).</summary>
+    public SpectrumAnalyzer Spectrum { get; }
+
+    /// <summary>Die acht Senderspeicher.</summary>
+    public IReadOnlyList<TunerPresetViewModel> Presets { get; }
+
+    /// <summary>Taste MEMORY: Speichermodus ein/aus.</summary>
+    public ICommand MemoryCommand { get; }
+
+    /// <summary>Gewählter Sender (läuft oder in Bereitschaft) oder <c>null</c>.</summary>
+    public RadioStation? CurrentStation { get; private set => SetProperty(ref field, value); }
+
+    /// <summary>Speicherplatz des gewählten Senders (0–7) oder -1.</summary>
+    public int CurrentPresetIndex
+    {
+        get;
+        private set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(KnobValue));
+                OnPropertyChanged(nameof(PresetText));
+                OnPropertyChanged(nameof(ChannelText));
+                for (int index = 0; index < Presets.Count; index++)
+                {
+                    Presets[index].SetActive(index == value && IsOnAir);
+                }
+            }
+        }
+    } = -1;
+
+    /// <summary>
+    /// Stellung des TUNING-Knopfs (0–7 = Speicher). Drehen zeigt den Speicher
+    /// sofort an und schaltet auf seinen Sender, sobald der Knopf kurz stillsteht.
+    /// </summary>
+    public double KnobValue
+    {
+        get => knobPresetIndex >= 0 ? knobPresetIndex : Math.Max(CurrentPresetIndex, 0);
+        set
+        {
+            int index = (int)Math.Round(Math.Clamp(value, 0, RadioSettings.PresetCount - 1));
+            if (index == (int)KnobValue)
+            {
+                return;
+            }
+
+            knobPresetIndex = index;
+            OnPropertyChanged();
+            StatusText = $"P{index + 1}  {settings.Presets[index]?.Name.ToUpperInvariant() ?? "EMPTY"}";
+            knobSettleTimer.Stop();
+            knobSettleTimer.Start();
+        }
+    }
+
+    /// <summary>Speicheranzeige im Display, z. B. "P3" (leer ohne Speicherplatz).</summary>
+    public string PresetText => CurrentPresetIndex >= 0 ? $"P{CurrentPresetIndex + 1}" : string.Empty;
+
+    /// <summary>Anzeige unter dem Knopf, z. B. "CH 03/08".</summary>
+    public string ChannelText => CurrentPresetIndex >= 0 ? $"CH {CurrentPresetIndex + 1:00}/08" : "CH --/08";
+
+    /// <summary>Sendername in Großbuchstaben.</summary>
+    public string StationText { get; private set => SetProperty(ref field, value); } = "NO STATION";
+
+    /// <summary>Aktueller Titel ("♪ …") bzw. Zustand (z. B. "CONNECTING …").</summary>
+    public string StatusText { get; private set => SetProperty(ref field, value); } = string.Empty;
+
+    /// <summary>Schlagwörter, z. B. "POP · CHARTS".</summary>
+    public string GenreText { get; private set => SetProperty(ref field, value); } = string.Empty;
+
+    /// <summary>Format, z. B. "MP3 128 KBIT/S".</summary>
+    public string FormatText { get; private set => SetProperty(ref field, value); } = string.Empty;
+
+    /// <summary>Ländercode, z. B. "DE".</summary>
+    public string CountryText { get; private set => SetProperty(ref field, value); } = string.Empty;
+
+    /// <summary>Lampe LIVE: der Sender läuft und Ton kommt an.</summary>
+    public bool IsOnAir { get; private set => SetProperty(ref field, value); }
+
+    /// <summary>Lampe BUFFER: es wird vorgepuffert (Verbindungsaufbau oder Aussetzer).</summary>
+    public bool IsBuffering { get; private set => SetProperty(ref field, value); }
+
+    /// <summary>Anzeige "BUFFER 75%".</summary>
+    public string BufferText { get; private set => SetProperty(ref field, value); } = "BUFFER";
+
+    /// <summary>Speichermodus: die nächste Speichertaste legt den aktuellen Sender ab.</summary>
+    public bool IsMemoryArmed { get; private set => SetProperty(ref field, value); }
+
+    /// <summary>Zustand der Lampe MEMORY (gesetzt nur vom Takt).</summary>
+    private bool memoryLampLit;
+
+    /// <summary>
+    /// Lampe MEMORY (blinkt im Speichermodus). Der Setter verwirft Werte der
+    /// Taste selbst – die Lampe folgt nur dem Tuner.
+    /// </summary>
+    public bool IsMemoryLampOn
+    {
+        get => memoryLampLit;
+        set => OnPropertyChanged();
+    }
+
+    /// <summary>Instrument SIGNAL: Füllstand des Empfangspuffers (0..1).</summary>
+    public double SignalLevel { get; private set => SetProperty(ref field, value); }
+
+    /// <summary>Instrument TUNING: 0.5 = abgestimmt; pendelt beim Verbindungsaufbau.</summary>
+    public double TuningLevel { get; private set => SetProperty(ref field, value); } = 0.5;
+
+    /// <summary>Text unter SIGNAL, z. B. "100%".</summary>
+    public string SignalText { get; private set => SetProperty(ref field, value); } = "--";
+
+    /// <summary>Text unter TUNING: "LOCK", "SEEK" oder "--".</summary>
+    public string TuningText { get; private set => SetProperty(ref field, value); } = "--";
+
+    /// <summary>Stellung des Zeigers auf der Senderskala (0..1).</summary>
+    public double DialPosition { get; private set => SetProperty(ref field, value); } = 0.5;
+
+    /// <summary>Stellen der gespeicherten Sender auf der Skala (Marken).</summary>
+    public IReadOnlyList<double> DialMarks { get; private set => SetProperty(ref field, value); } = [];
+
+    /// <summary>
+    /// Sucht Sender in der Datenbank radio-browser.info.
+    /// </summary>
+    /// <param name="searchText">Suchbegriff.</param>
+    /// <param name="cancellationToken">Abbruch.</param>
+    /// <returns>Gefundene Sender.</returns>
+    /// <exception cref="HttpRequestException">Datenbank nicht erreichbar.</exception>
+    public Task<IReadOnlyList<RadioStation>> SearchAsync(string searchText, CancellationToken cancellationToken)
+    {
+        searchClient ??= new RadioBrowserClient();
+        return searchClient.SearchAsync(searchText, cancellationToken);
+    }
+
+    /// <summary>
+    /// Schaltet einen Sender ein (aus der Suche oder einem Speicher).
+    /// </summary>
+    /// <param name="station">Sender.</param>
+    /// <param name="presetIndex">Speicherplatz oder -1.</param>
+    public void TuneTo(RadioStation station, int presetIndex = -1)
+    {
+        ArgumentNullException.ThrowIfNull(station);
+        IsMemoryArmed = false;
+
+        if (presetIndex < 0)
+        {
+            presetIndex = Array.FindIndex(settings.Presets, stored => stored?.StreamUrl == station.StreamUrl);
+        }
+
+        CurrentStation = station;
+        CurrentPresetIndex = presetIndex;
+        refreshStationTexts();
+        rememberLastStation();
+
+        RadioStream newStream;
+        try
+        {
+            newStream = RadioStream.Start(RadioStream.DefaultFfmpegPath, new Uri(station.StreamUrl));
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or ArgumentException or UriFormatException
+                                   or InvalidOperationException or Win32Exception)
+        {
+            StatusText = "NO SIGNAL";
+            MessageRequested?.Invoke("Station not available", ex.Message, DeckMessageKind.Warning);
+            return;
+        }
+
+        // Umschalten: der Player meldet dabei das Ende des alten Senders – das gilt nicht als "Deck übernimmt"
+        RadioStream? oldStream = stream;
+        isTuning = true;
+        bool started;
+        try
+        {
+            started = player.PlayLive(newStream, station.Name);
+        }
+        finally
+        {
+            isTuning = false;
+        }
+
+        stopMetadata();
+        oldStream?.Dispose();
+        if (!started)
+        {
+            newStream.Dispose();
+            stream = null;
+            StatusText = "NO SIGNAL";
+            return;
+        }
+
+        stream = newStream;
+        newStream.Failed += onStreamFailed;
+        StatusText = "CONNECTING …";
+        startMetadata(station);
+    }
+
+    /// <summary>
+    /// Schaltet das Radio ab (z. B. beim Ausschalten des Tuners): Läuft er über
+    /// den Player, kehrt dieser zur Kassette zurück.
+    /// </summary>
+    public void TurnOff()
+    {
+        IsMemoryArmed = false;
+        if (stream is not null && ReferenceEquals(player.Engine.LiveInput, stream))
+        {
+            player.StopLive();
+        }
+
+        releaseStream("STANDBY – PRESS A PRESET KEY");
+    }
+
+    /// <summary>
+    /// Schaltet ab und gibt alle Ressourcen frei.
+    /// </summary>
+    public void Dispose()
+    {
+        displayTimer.Stop();
+        displayTimer.Tick -= onDisplayTick;
+        knobSettleTimer.Stop();
+        knobSettleTimer.Tick -= onKnobSettled;
+        player.LiveInputChanged -= onPlayerLiveInputChanged;
+        TurnOff();
+        metadataClient.Dispose();
+        searchClient?.Dispose();
+    }
+
+    /// <summary>
+    /// Der Knopf steht still: auf den Speicher schalten, auf dem er steht.
+    /// </summary>
+    private void onKnobSettled(object? sender, EventArgs e)
+    {
+        knobSettleTimer.Stop();
+        int index = knobPresetIndex;
+        knobPresetIndex = -1;
+        if (index >= 0 && index != CurrentPresetIndex)
+        {
+            onPresetPressed(index);
+        }
+
+        OnPropertyChanged(nameof(KnobValue));
+    }
+
+    /// <summary>
+    /// Speichertaste: im Speichermodus den aktuellen Sender ablegen, sonst den gespeicherten Sender einschalten.
+    /// </summary>
+    /// <param name="index">Speicherplatz 0–7.</param>
+    private void onPresetPressed(int index)
+    {
+        if (IsMemoryArmed && CurrentStation is { } current)
+        {
+            storePreset(index, current);
+            return;
+        }
+
+        if (settings.Presets[index] is { } station)
+        {
+            TuneTo(station, index);
+        }
+        else
+        {
+            StatusText = $"P{index + 1} EMPTY – MEMORY, THEN THIS KEY STORES A STATION";
+        }
+    }
+
+    /// <summary>
+    /// Legt einen Sender in einem Speicher ab und speichert die Einstellungen.
+    /// </summary>
+    /// <param name="index">Speicherplatz.</param>
+    /// <param name="station">Sender.</param>
+    private void storePreset(int index, RadioStation station)
+    {
+        // Ein Sender steht nur in einem Speicher: alten Platz freigeben
+        for (int other = 0; other < settings.Presets.Length; other++)
+        {
+            if (other != index && settings.Presets[other]?.StreamUrl == station.StreamUrl)
+            {
+                settings.Presets[other] = null;
+                Presets[other].Station = null;
+            }
+        }
+
+        settings.Presets[index] = station;
+        Presets[index].Station = station;
+        IsMemoryArmed = false;
+        CurrentPresetIndex = index;
+        rememberLastStation();
+        refreshDialMarks();
+        StatusText = $"STORED ON P{index + 1}";
+    }
+
+    /// <summary>
+    /// Merkt sich den gewählten Sender für den nächsten Start und speichert.
+    /// </summary>
+    private void rememberLastStation()
+    {
+        settings.LastStation = CurrentStation;
+        settings.LastPresetIndex = CurrentPresetIndex;
+        RadioSettingsStore.Save(settings);
+    }
+
+    /// <summary>
+    /// Aktualisiert Sendername, Genre, Format, Land und Zeigerstellung.
+    /// </summary>
+    private void refreshStationTexts()
+    {
+        RadioStation? station = CurrentStation;
+        StationText = station?.Name.ToUpperInvariant() ?? "NO STATION";
+        GenreText = station?.GenreText ?? string.Empty;
+        FormatText = station?.FormatText ?? string.Empty;
+        CountryText = station?.CountryCode ?? string.Empty;
+        if (station is not null)
+        {
+            DialPosition = RadioDial.PositionOf(station);
+        }
+
+        refreshDialMarks();
+    }
+
+    /// <summary>
+    /// Berechnet die Marken der gespeicherten Sender auf der Skala.
+    /// </summary>
+    private void refreshDialMarks() =>
+        DialMarks = settings.Presets.Where(station => station is not null).Select(station => RadioDial.PositionOf(station!)).ToArray();
+
+    /// <summary>
+    /// Fragt den aktuellen Titel regelmäßig beim Sender ab (bis der Sender
+    /// wechselt oder keine Titel meldet).
+    /// </summary>
+    /// <param name="station">Sender.</param>
+    private async void startMetadata(RadioStation station)
+    {
+        var stop = new CancellationTokenSource();
+        metadataStop = stop;
+        try
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                IcyMetadata? metadata = await IcyMetadataReader.ReadAsync(metadataClient, new Uri(station.StreamUrl), stop.Token);
+                if (stop.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                string title = metadata?.StreamTitle ?? string.Empty;
+                player.LiveInputTitle = title;
+                if (title.Length > 0)
+                {
+                    StatusText = "♪ " + title.ToUpperInvariant();
+                }
+
+                if (metadata is { HasMetadata: false })
+                {
+                    return;
+                }
+
+                await Task.Delay(MetadataInterval, stop.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Sender gewechselt oder Tuner aus
+        }
+        catch (UriFormatException)
+        {
+            // Ungültige Adresse (z. B. beschädigte Einstellungsdatei): ohne Titelanzeige weiter
+        }
+    }
+
+    /// <summary>
+    /// Beendet die Titelabfragen.
+    /// </summary>
+    private void stopMetadata()
+    {
+        metadataStop?.Cancel();
+        metadataStop?.Dispose();
+        metadataStop = null;
+    }
+
+    /// <summary>
+    /// Gibt den Empfang frei und zeigt einen Zustand an.
+    /// </summary>
+    /// <param name="status">Anzeige danach.</param>
+    private void releaseStream(string status)
+    {
+        stopMetadata();
+        if (stream is not null)
+        {
+            stream.Failed -= onStreamFailed;
+            stream.Dispose();
+            stream = null;
+            StatusText = status;
+        }
+
+        IsOnAir = false;
+        IsBuffering = false;
+        updatePresetLamps();
+    }
+
+    /// <summary>
+    /// Der Player hat den Live-Eingang gewechselt: Hat das Deck übernommen (▶,
+    /// Titelwahl), ist dieser Sender nicht mehr auf Sendung.
+    /// </summary>
+    private void onPlayerLiveInputChanged(object? sender, EventArgs e)
+    {
+        if (!isTuning && stream is not null && !ReferenceEquals(player.Engine.LiveInput, stream))
+        {
+            releaseStream("STANDBY – PRESS A PRESET KEY");
+        }
+    }
+
+    /// <summary>
+    /// Der Empfang ist ausgefallen (aus dem Lesethread): im UI-Thread abschalten und melden.
+    /// </summary>
+    private void onStreamFailed(object? sender, string reason) =>
+        displayTimer.Dispatcher.InvokeAsync(() =>
+        {
+            if (!ReferenceEquals(sender, stream))
+            {
+                return;
+            }
+
+            if (ReferenceEquals(player.Engine.LiveInput, stream))
+            {
+                player.StopLive();
+            }
+
+            releaseStream("NO SIGNAL");
+            MessageRequested?.Invoke("No signal", $"{CurrentStation?.Name ?? "The station"} is not available right now.\n{reason}", DeckMessageKind.Warning);
+        });
+
+    /// <summary>
+    /// Takt: Lampen, Puffer, Instrumente und das Blinken von MEMORY.
+    /// </summary>
+    private void onDisplayTick(object? sender, EventArgs e)
+    {
+        animationTick++;
+        bool memoryLit = IsMemoryArmed && animationTick / 4 % 2 == 0;
+        if (memoryLit != memoryLampLit)
+        {
+            memoryLampLit = memoryLit;
+            OnPropertyChanged(nameof(IsMemoryLampOn));
+        }
+
+        RadioStream? current = stream;
+        if (current is null)
+        {
+            SignalLevel = 0;
+            TuningLevel = 0.5;
+            SignalText = "--";
+            TuningText = "--";
+            BufferText = "BUFFER";
+            return;
+        }
+
+        bool buffering = current.IsBuffering;
+        IsBuffering = buffering;
+        bool onAir = !buffering && current.HasReceivedAudio;
+        if (onAir != IsOnAir)
+        {
+            IsOnAir = onAir;
+            updatePresetLamps();
+            if (onAir && StatusText.StartsWith("CONNECTING", StringComparison.Ordinal))
+            {
+                StatusText = "ON AIR";
+            }
+        }
+
+        double fill = Math.Clamp(current.BufferedDuration / TimeSpan.FromSeconds(6), 0, 1);
+        SignalLevel = fill;
+        SignalText = $"{fill * 100:0}%";
+        BufferText = $"BUFFER {current.BufferLevel * 100:0}%";
+
+        // TUNING: beim Verbindungsaufbau sucht der Zeiger, danach steht er in der Mitte
+        TuningLevel = onAir ? 0.5 : 0.5 + Math.Sin(animationTick * 0.35) * 0.35;
+        TuningText = onAir ? "LOCK" : "SEEK";
+    }
+
+    /// <summary>
+    /// LED der Speichertasten: nur der laufende Speicher leuchtet.
+    /// </summary>
+    private void updatePresetLamps()
+    {
+        for (int index = 0; index < Presets.Count; index++)
+        {
+            Presets[index].SetActive(index == CurrentPresetIndex && IsOnAir);
+        }
+    }
+}
