@@ -31,9 +31,9 @@ The front panel, from left to right:
 | Area | Contents |
 |---|---|
 | Top left | Power key (⏻) – quits the player |
-| Top right | **WALKMAN** – a small mini player instead of the rack (section 4.8) |
+| Top right | **STRIP MODE** – a slim strip instead of the rack (section 4.8) |
 | Left | Cassette compartment, **⏏** (EJECT), **MIXTAPES**, **TUNER** and **RECORDER** keys |
-| Centre | LED display, below it the transport keys and **REC** |
+| Centre | LED display, below it the transport keys |
 | Right | **VOLUME** and **EQUALIZER** knobs with their displays; below them four function keys with symbols in two rows: ▮▯ AUTO LEVEL (uneven level bars becoming even) and 🔀 RANDOM, 🔂 REPEAT and 🔁 AUTO REVERSE |
 
 ---
@@ -93,7 +93,7 @@ AF.TAPEDECK runs only once. If you start it again – or open files from Explore
 | `OVER` · `26-50` | Below the music calendar: lit when the cassette has more than 25 tracks; the calendar then shows the block with the current track (range on the right). Turn the mouse wheel over the calendar to page through. |
 | `▶ PLAY` · `❚❚ PAUSE` · `■ STOP` | Current state – the active lamp is lit. |
 | `AUTO LEVEL` | Lit when automatic volume normalisation is switched on. |
-| `● REC 45 %` | Lit while a tape is being recorded, with progress. |
+| `● REC 45 %` | Lit while a tape is being recorded (chapter 7), with progress. |
 | `SPEC` · `VU` | Selects the level display. |
 | Three coloured dots | Selects the LED colour: red, green or blue. |
 
@@ -117,7 +117,6 @@ The compartment shows the inserted cassette. Its label shows the name of the mix
 | ⏹ | Stop and return to the beginning of the track |
 | ⏩ | Fast forward 10 seconds |
 | ⏭ | Next track (from the last track: jump to the first one). The tooltip shows which track will play. |
-| **REC** | Record the cassette as a tape (section 7). Press again to stop. The LED in the key is lit while recording. |
 
 At the end of a track the next one starts automatically. After the last track, playback stops – unless AUTO REVERSE is switched on.
 
@@ -161,16 +160,13 @@ The selected position is shown below the knob.
 
 AUTO LEVEL evens out the volume of different songs in real time: quiet songs are raised, loud ones lowered. The key with the level-bar symbol (uneven bars → even bars) sits directly below the volume display (top left in the key block) and switches the function on and off; the LED bar in the key is lit while it is active. It may take one or two seconds at the start of a song until the level has settled.
 
-### 4.8 Walkman mode
+### 4.8 Strip mode
 
-If you need the space on your screen, **WALKMAN** (top right next to the brand name, or Ctrl+M) turns the rack into a small portable cassette player. The rack disappears; playback, the radio and a running recording carry on without interruption.
+If you need the space on your screen, **STRIP MODE** (top right next to the brand name, or Ctrl+M) turns the rack into a slim strip that always stays on top – made for the edge of the screen or the space above the taskbar. The rack disappears; playback, the radio and a running recording carry on without interruption.
 
-- **Device:** cassette window with turning reels, the keys **⏮**, **▶/⏸**, **⏭**, **⏹** and **⏏** along the top edge, the volume wheel on the side (**VOL**, level 0–10) and below an LED bar with track number, title, time and the lamps **▶ PLAY**, **AUTO REV**, **RANDOM** and **AUTO LEVEL**. The play key stays latched down while playing.
-- **Strip:** **STRIP** folds the walkman into a slim strip – mini cassette, title, track number, time and volume plus **⏮**, **▶/⏸** and **⏭**. **▣** unfolds it again. Double-clicking a free spot also switches between device and strip.
-- **ON TOP** keeps the walkman above all other windows.
-- **⤢ DECK**, Ctrl+M or Alt+F4 bring the full deck back.
+The strip shows a mini cassette with turning reels, the title in its LED window with track number, time and volume below, and the keys **⏮**, **▶/⏸** and **⏭**. **⤢**, Ctrl+M or Alt+F4 bring the full deck back.
 
-Move the walkman by dragging a free spot. Clicking the cassette (or **⏏**) opens the cassette window, and files can be dropped onto the walkman just like onto the deck. While the radio plays, the LED bar shows **TUNER** and the station; **▶/⏸** then switches back to the cassette. AF.TAPEDECK remembers the form, **ON TOP** and the position; the first time, the walkman appears at the bottom right above the taskbar.
+Move the strip by dragging a free spot. Clicking the mini cassette opens the cassette window, and files can be dropped onto the strip just like onto the deck. While the radio plays, it shows **TUNER** and the station; **▶/⏸** then switches back to the cassette. AF.TAPEDECK remembers the position; the first time, the strip appears at the bottom right above the taskbar.
 
 ---
 
@@ -212,7 +208,7 @@ Artist and title appear on the inlay card as soon as the player has read the tag
 | Type | Result |
 |---|---|
 | **Mixtape list (\*.mixtape)** | Saves only the playlist (references to the music files). |
-| **Tape with tracks (\*.tape)** | Records a tape with all music files – exactly like the **REC** key (chapter 7). Progress is shown in the player's display. |
+| **Tape with tracks (\*.tape)** | Records a tape with all music files (chapter 7). Progress is shown in the player's display. |
 | **M3U playlist (\*.m3u8;\*.m3u)** | Saves the playlist for other players and devices. Without an extension, `.m3u8` (UTF-8) is used – recommended, because names with umlauts and other special characters are always stored correctly. Type `.m3u` at the end of the name for the classic format for older devices. |
 
 The file name becomes the name of the mixtape and appears on the cassette label. The dialog opens in `%AppData%\Music`. If the cassette contains tracks from a tape, **Tape with tracks** is preselected, because such tracks cannot be saved as a list.
@@ -270,15 +266,15 @@ Good to know:
 
 * The CD stays on the shelf only while it is in the drive; it cannot be dragged onto the bin.
 * All functions work as usual – RANDOM, REPEAT, AUTO REVERSE, the music calendar and resuming after a restart (if the CD is still in the drive).
-* **Saving a CD – as a tape or as files:** Press **REC** while the CD is the cassette. By default, AF.TAPEDECK records **one tape file with AAC**. Click **▸ Advanced options** in the dialog to choose differently:
+* **Saving a CD – as a tape or as files:** Click **Save mixtape …** in the cassette window while the CD is the cassette. By default, AF.TAPEDECK records **one tape file with AAC**. Click **▸ Advanced options** in the dialog to choose differently:
 
   | Choice | Options |
   |---|---|
   | **SAVE AS** | **Tape (one file)** – everything in a single `.tape` file. **Files + mixtape list** – one audio file per track plus a `.mixtape` list in a subfolder named after the cassette, e.g. `Music\Artist – Album\01 - Title.flac`. |
   | **FORMAT OF THE CD TRACKS** | **AAC** (`.m4a`, 192 kbit/s, ≈ 1.4 MB/min) · **MP3** (320 kbit/s, ≈ 2.4 MB/min) · **FLAC** (lossless, exactly like the CD, ≈ 5–6 MB/min) · **Ogg Vorbis** (≈ 190 kbit/s, ≈ 1.4 MB/min) |
 
-  AF.TAPEDECK reads each track from the CD, converts it and stores it with the names; audio files also get tags (title, artist, album, track number, year), so other players show them correctly. The result plays without the CD. This takes a few minutes, depending on the speed of the drive and the format; the REC display shows the progress. *Save mixtape …* as `.tape` in the cassette window always uses AAC. CD tracks can also be mixed with music files on one cassette – music files are copied unchanged.
-* The drive cannot play and record a CD at the same time: if the CD is playing when you press REC, a message asks you to stop playback (■) first. While the CD is being recorded, it cannot be played – a message explains this if you try (▶, ⏮/⏭, the music calendar, the track list or the CD on the shelf). Press REC again to cancel the recording.
+  AF.TAPEDECK reads each track from the CD, converts it and stores it with the names; audio files also get tags (title, artist, album, track number, year), so other players show them correctly. The result plays without the CD. This takes a few minutes, depending on the speed of the drive and the format; the `● REC` display shows the progress. CD tracks can also be mixed with music files on one cassette – music files are copied unchanged.
+* The drive cannot play and record a CD at the same time: if the CD is playing when you save, a message asks you to stop playback (■) first. While the CD is being recorded, it cannot be played – a message explains this if you try (▶, ⏮/⏭, the music calendar, the track list or the CD on the shelf). **■ Stop recording** in the cassette window cancels the recording.
 * A mixtape list (`.mixtape`) with CD tracks only works while the CD is in the drive.
 * Data discs and video DVDs/Blu-rays are ignored.
 
@@ -288,25 +284,23 @@ Good to know:
 
 A tape contains the playlist **and** all music files of the cassette in one file, so you can pass a mixtape on in full.
 
-1. Put the cassette together.
-2. Press **REC** on the player.
-3. In the dialog, enter the **TAPE NAME**. The cassette label shows the name while you type.
-4. Below it you see the **FOLDER** where the tape will be saved. The default is `%AppData%\Music`; **Change …** selects another folder.
-5. Press **● RECORD** (or Enter). **CANCEL** (or Esc) closes the dialog without recording.
+1. Put the cassette together and open the cassette window (**⏏** or click the cassette compartment).
+2. Click **Save mixtape …**.
+3. Under **Save as type**, choose **Tape with tracks (\*.tape)**, enter a name and choose the folder (default: `%AppData%\Music`).
+4. Click **Save**.
 
-During recording, the display shows `● REC` with the progress and the LED in the REC key is lit. Press **REC** again to cancel; no incomplete file is left behind. The finished tape appears on the shelf automatically, and a message shows its name, the number of tracks, the file size and the folder. A cancelled recording is confirmed by a message, too. This applies to every way of recording – the REC key and *Save mixtape …* as `.tape`.
+During recording, the player's display shows `● REC` with the progress, and in the cassette window **Save mixtape …** becomes **■ Stop recording** – click it to cancel; no incomplete file is left behind. The finished tape appears on the shelf automatically, and a message shows its name, the number of tracks, the file size and the folder. A cancelled recording is confirmed by a message, too.
 
-If a tape with the same name already exists in the folder, the dialog warns you that it will be replaced. Names with the characters `\ / : * ? " < > |` are not allowed.
+If the cassette is an **audio CD**, **Save mixtape …** opens the recording dialog instead: enter the **TAPE NAME** (the cassette label shows it while you type), check the **FOLDER** (**Change …** selects another) and start with **● RECORD** (or Enter); **CANCEL** (or Esc) closes it without recording. If a tape with the same name already exists in the folder, the dialog warns you that it will be replaced. Names with the characters `\ / : * ? " < > |` are not allowed.
 
 **Good to know:**
 
-* Recording copies the music files **losslessly**, including their tags and covers. It therefore takes seconds, not the playing time of the mixtape. With a short playlist the REC lamp may only flash briefly.
-* Tracks from an **audio CD** are read from the disc and converted to the chosen format (AAC, MP3, FLAC or Ogg Vorbis) – this takes a few minutes per CD (section 6.3). For a cassette with CD tracks, **Advanced options** in the dialog can also save **files + a mixtape list** instead of a tape and choose another format.
+* Recording copies the music files **losslessly**, including their tags and covers. It therefore takes seconds, not the playing time of the mixtape. With a short playlist the `● REC` lamp may only flash briefly.
+* Tracks from an **audio CD** are read from the disc and converted to the chosen format (AAC, MP3, FLAC or Ogg Vorbis) – this takes a few minutes per CD (section 6.3). For a cassette with CD tracks, **Advanced options** in the recording dialog can also save **files + a mixtape list** instead of a tape and choose another format.
 * Equalizer settings and AUTO LEVEL are **not** recorded. The recipient chooses them in their own player.
 * A tape can only be opened with AF.TAPEDECK; it cannot be opened as a ZIP archive.
 * During playback, each track is unpacked **into memory only** – nothing is extracted to the hard disk.
 * A cassette that contains tracks from a tape cannot be saved as a `.mixtape` or M3U playlist, because those tracks do not exist as separate files. Record it as a new tape instead.
-* Instead of REC you can also use **Save mixtape …** in the cassette window and choose **Tape with tracks (\*.tape)** (section 6.1).
 
 > **Please respect copyright.** Pass on tapes only with music you are allowed to share.
 
@@ -406,7 +400,7 @@ The search stays open as long as you like – so you can browse through the stat
 - **Store:** listen to a station, press **MEMORY** (the lamp flashes), then a preset key **1–8**. The name appears below the key. A station is only ever stored on one key; an occupied preset is overwritten. Press **MEMORY** again to cancel.
 - **Listen:** press a preset key – its LED is lit while the station is playing.
 - **TUNING knob:** steps through presets 1–8; the tuner switches as soon as the knob stands still.
-- The presets and the last station are kept. When switched on, the tuner shows the last station on standby (**STANDBY**); a preset key starts reception.
+- The presets and the last station are kept. When switched on, the tuner plays the last station right away.
 
 ### 9.3 The station dial
 
@@ -448,7 +442,7 @@ Both settings are saved and restored the next time the player starts.
 | Mixtape shelf | `%AppData%\AF.TapeDeck\mixtapes.json` | Paths of all mixtapes and tapes on the shelf |
 | Radio tuner | `%AppData%\AF.TapeDeck\radio.json` | Presets 1–8 and the last station |
 | Error log | `%LocalAppData%\AF.TapeDeck\error.log` | Unexpected errors (for troubleshooting) |
-| Display settings | `%AppData%\AF.TapeDeck\display.json` | LED colour, level display, recorder settings (source, format, folder, splitting) and walkman (form, ON TOP, position) |
+| Display settings | `%AppData%\AF.TapeDeck\display.json` | LED colour, level display, recorder settings (source, format, folder, splitting) and the position of the strip in strip mode |
 | Resume | `%AppData%\AF.TapeDeck\session.json` | Last cassette, track, tape position and sound settings |
 | CD information | `%AppData%\AF.TapeDeck\cdinfo.json` | Artist, album and track titles of audio CDs (found or entered by hand) |
 | Recorded tapes | `%AppData%\Music` (default) | Your `.tape` files |
@@ -476,7 +470,7 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | The station search reports that the database cannot be reached | Check the internet connection. radio-browser.info is occasionally overloaded for a short time – simply search again later. |
 | No song title in the tuner display | The station does not send song information. |
 | “ffmpeg was not found” | Reinstall AF.TAPEDECK – ffmpeg is part of the setup. |
-| The player is no longer visible | In walkman mode the rack is hidden: **⤢ DECK** on the walkman or Ctrl+M brings it back. Otherwise click its icon in the taskbar. If it has been moved off the screen, quit it with Alt+F4 (after clicking the taskbar icon) and start it again – it always opens in the centre of the screen. |
+| The player is no longer visible | In strip mode the rack is hidden: **⤢** on the strip or Ctrl+M brings it back. Otherwise click its icon in the taskbar. If it has been moved off the screen, quit it with Alt+F4 (after clicking the taskbar icon) and start it again – it always opens in the centre of the screen. |
 
 ---
 
@@ -494,13 +488,12 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | Reorder tracks | Drag them in the cassette window |
 | Play a mixtape | Click its spine on the shelf |
 | Remove from the shelf | Drag the cassette onto the bin |
-| Record a tape | **REC** → enter name → Enter |
-| Cancel a recording | **REC** again |
+| Record a tape | Cassette window → **Save mixtape …** → type *Tape with tracks* |
+| Cancel a recording | **■ Stop recording** in the cassette window |
 | Record another application | **RECORDER** → choose source → **REC** on the recorder |
 | End a song / start a new one | Pause key **❚❚** in the recorder |
 | Listen to the radio | **TUNER** → **SEARCH …** → double-click a station |
 | Store a station | **MEMORY** → preset key **1–8** |
 | Record the radio | **REC** on the tuner (press again to stop) |
 | Back to the cassette | **▶** on the player |
-| Walkman mode on/off | **WALKMAN** or **⤢ DECK**, or Ctrl+M |
-| Walkman as a strip | **STRIP** or **▣**, or double-click a free spot |
+| Strip mode on/off | **STRIP MODE** or **⤢**, or Ctrl+M |

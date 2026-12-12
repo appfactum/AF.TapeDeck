@@ -116,7 +116,7 @@ public sealed class AudioPlayer : IDisposable
 
     /// <summary>Meldung, wenn die CD während ihrer Aufnahme abgespielt werden soll.</summary>
     public const string AudioCdBusyMessage =
-        "The audio CD is being recorded on a tape right now. You can play the CD again as soon as the recording has finished – or press REC to cancel it.";
+        "The audio CD is being recorded on a tape right now. You can play the CD again as soon as the recording has finished – or click “■ Stop recording” in the cassette window to cancel it.";
 
     /// <summary>Meldung, wenn eine laufende CD aufgenommen werden soll.</summary>
     public const string StopAudioCdFirstMessage =

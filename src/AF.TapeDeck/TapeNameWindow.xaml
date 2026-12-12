@@ -148,7 +148,7 @@
                 <Button Style="{StaticResource DialogKey}" Content="CANCEL" IsCancel="True"/>
                 <Button Style="{StaticResource DialogKey}" Margin="8,0,2,0" IsDefault="True"
                         IsEnabled="{Binding CanRecord}" Click="onRecordClicked">
-                    <!-- Roter Aufnahmepunkt wie auf der REC-Taste des Players -->
+                    <!-- Roter Aufnahmepunkt wie auf den REC-Tasten von Recorder und Tuner -->
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="9" Height="9" Margin="0,0,5,0" VerticalAlignment="Center" Fill="#FFD02020"/>
                         <TextBlock VerticalAlignment="Center" Text="RECORD"/>

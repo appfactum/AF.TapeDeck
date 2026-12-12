@@ -33,9 +33,9 @@ Die Frontplatte von links nach rechts:
 | Bereich | Inhalt |
 |---|---|
 | Oben links | Netztaste (⏻) – beendet den Player |
-| Oben rechts | **WALKMAN** – kleiner Mini-Player statt des Racks (Abschnitt 4.8) |
+| Oben rechts | **STRIP MODE** – schmale Leiste statt des Racks (Abschnitt 4.8) |
 | Links | Kassettenfach, Tasten **⏏** (EJECT), **MIXTAPES**, **TUNER** und **RECORDER** |
-| Mitte | LED-Display, darunter die Laufwerkstasten und **REC** |
+| Mitte | LED-Display, darunter die Laufwerkstasten |
 | Rechts | Drehregler **VOLUME** und **EQUALIZER** mit ihren Anzeigen; darunter vier Funktionstasten mit Symbolen in zwei Reihen: ▮▯ AUTO LEVEL (ungleiche Pegelbalken werden gleich hoch) und 🔀 RANDOM, 🔂 REPEAT und 🔁 AUTO REVERSE |
 
 ---
@@ -95,7 +95,7 @@ AF.TAPEDECK läuft nur einmal. Starten Sie es erneut – oder öffnen Sie Dateie
 | `OVER` · `26-50` | Unter dem Musikkalender: leuchtet, wenn die Kassette mehr als 25 Titel hat; der Kalender zeigt dann den Block mit dem aktuellen Titel (Bereich rechts). Mit dem Mausrad über dem Kalender blättern Sie weiter. |
 | `▶ PLAY` · `❚❚ PAUSE` · `■ STOP` | Aktueller Zustand – die aktive Lampe leuchtet. |
 | `AUTO LEVEL` | Leuchtet, wenn der automatische Lautstärkeausgleich eingeschaltet ist. |
-| `● REC 45 %` | Leuchtet während der Aufnahme eines Tapes, mit Fortschritt. |
+| `● REC 45 %` | Leuchtet während der Aufnahme eines Tapes (Kapitel 7), mit Fortschritt. |
 | `SPEC` · `VU` | Wahl der Pegelanzeige. |
 | Drei Farbpunkte | Wahl der LED-Farbe: Rot, Grün oder Blau. |
 
@@ -119,7 +119,6 @@ Das Fach zeigt die eingelegte Kassette. Ihr Etikett trägt den Namen des Mixtape
 | ⏹ | Stopp, zurück an den Anfang des Titels |
 | ⏩ | 10 Sekunden vorspulen |
 | ⏭ | Nächster Titel (vom letzten Titel aus: Sprung zum ersten). Der Tooltip zeigt, welcher Titel gespielt wird. |
-| **REC** | Kassette als Tape aufnehmen (Abschnitt 7). Erneutes Drücken beendet die Aufnahme. Die LED in der Taste leuchtet während der Aufnahme. |
 
 Am Ende eines Titels startet automatisch der nächste. Nach dem letzten Titel endet die Wiedergabe – es sei denn, AUTO REVERSE ist eingeschaltet.
 
@@ -163,16 +162,13 @@ Die gewählte Position wird unter dem Regler angezeigt.
 
 AUTO LEVEL gleicht die Lautstärke unterschiedlicher Titel in Echtzeit an: Leise Titel werden angehoben, laute abgesenkt. Die Taste mit dem Pegelbalken-Symbol (ungleiche Balken → gleich hohe Balken) sitzt direkt unter der Lautstärkeanzeige (oben links im Tastenblock) und schaltet die Funktion ein und aus; der LED-Balken in der Taste leuchtet, solange sie aktiv ist. Zu Beginn eines Titels kann es ein bis zwei Sekunden dauern, bis sich der Pegel eingependelt hat.
 
-### 4.8 Walkman-Modus
+### 4.8 Strip-Modus
 
-Brauchen Sie den Platz auf dem Bildschirm, macht **WALKMAN** (oben rechts neben dem Schriftzug, oder Strg+M) aus dem Rack einen kleinen tragbaren Kassettenspieler. Das Rack verschwindet; Wiedergabe, Radio und eine laufende Aufnahme gehen ohne Unterbrechung weiter.
+Brauchen Sie den Platz auf dem Bildschirm, macht **STRIP MODE** (oben rechts neben dem Schriftzug, oder Strg+M) aus dem Rack eine schmale Leiste, die immer im Vordergrund bleibt – gedacht für den Bildschirmrand oder den Platz über der Taskleiste. Das Rack verschwindet; Wiedergabe, Radio und eine laufende Aufnahme gehen ohne Unterbrechung weiter.
 
-- **Gerät:** Kassettenfenster mit drehenden Spulen, an der Oberkante die Tasten **⏮**, **▶/⏸**, **⏭**, **⏹** und **⏏**, an der Seite das Lautstärkerad (**VOL**, Stufe 0–10) und darunter eine LED-Leiste mit Titelnummer, Titel, Zeit und den Lampen **▶ PLAY**, **AUTO REV**, **RANDOM** und **AUTO LEVEL**. Die gedrückte PLAY-Taste bleibt eingerastet.
-- **Leiste:** **STRIP** klappt den Walkman zu einer schmalen Leiste zusammen – Mini-Kassette, Titel, Titelnummer, Zeit und Lautstärke sowie **⏮**, **▶/⏸** und **⏭**. **▣** klappt sie wieder auf. Ein Doppelklick auf eine freie Stelle wechselt ebenfalls zwischen Gerät und Leiste.
-- **ON TOP** hält den Walkman über allen anderen Fenstern.
-- **⤢ DECK**, Strg+M oder Alt+F4 bringen das große Deck zurück.
+Die Leiste zeigt eine Mini-Kassette mit drehenden Spulen, im LED-Fenster den Titel und darunter Titelnummer, Zeit und Lautstärke sowie die Tasten **⏮**, **▶/⏸** und **⏭**. **⤢**, Strg+M oder Alt+F4 bringen das große Deck zurück.
 
-Den Walkman verschieben Sie, indem Sie eine freie Stelle ziehen. Ein Klick auf die Kassette (oder **⏏**) öffnet das Kassettenfenster, und Dateien lassen sich wie beim Deck auf den Walkman ziehen. Läuft das Radio, zeigt die LED-Leiste **TUNER** und den Sender; **▶/⏸** schaltet dann zurück zur Kassette. Form, **ON TOP** und Position merkt sich AF.TAPEDECK; beim ersten Mal erscheint der Walkman unten rechts über der Taskleiste.
+Verschieben Sie die Leiste, indem Sie eine freie Stelle ziehen. Ein Klick auf die Mini-Kassette öffnet das Kassettenfenster, und Dateien lassen sich wie beim Deck auf die Leiste ziehen. Läuft das Radio, zeigt sie **TUNER** und den Sender; **▶/⏸** schaltet dann zurück zur Kassette. Die Position merkt sich AF.TAPEDECK; beim ersten Mal erscheint die Leiste unten rechts über der Taskleiste.
 
 ---
 
@@ -214,7 +210,7 @@ Interpret und Titel erscheinen auf der Einlegekarte, sobald der Player die Tags 
 | Dateityp | Ergebnis |
 |---|---|
 | **Mixtape list (\*.mixtape)** | Speichert nur die Playlist (Verweise auf die Musikdateien). |
-| **Tape with tracks (\*.tape)** | Nimmt ein Tape mit allen Musikdateien auf – genau wie die Taste **REC** (Kapitel 7). Der Fortschritt erscheint im Display des Players. |
+| **Tape with tracks (\*.tape)** | Nimmt ein Tape mit allen Musikdateien auf (Kapitel 7). Der Fortschritt erscheint im Display des Players. |
 | **M3U playlist (\*.m3u8;\*.m3u)** | Speichert die Playlist für andere Player und Geräte. Ohne Endung wird `.m3u8` (UTF-8) verwendet – empfohlen, weil Namen mit Umlauten und anderen Sonderzeichen immer richtig gespeichert werden. Für ältere Geräte geben Sie am Namensende `.m3u` ein (klassisches Format). |
 
 Der Dateiname wird zum Namen des Mixtapes und erscheint auf dem Kassettenetikett. Der Dialog öffnet `%AppData%\Music`. Enthält die Kassette Titel aus einem Tape, ist **Tape with tracks** vorausgewählt, da sich solche Titel nicht als Liste speichern lassen.
@@ -272,15 +268,15 @@ Gut zu wissen:
 
 * Die CD steht nur im Regal, solange sie im Laufwerk liegt; auf den Papierkorb lässt sie sich nicht ziehen.
 * Alle Funktionen arbeiten wie gewohnt – RANDOM, REPEAT, AUTO REVERSE, der Musikkalender und das Fortsetzen nach einem Neustart (wenn die CD noch im Laufwerk liegt).
-* **CD speichern – als Tape oder als Dateien:** Drücken Sie **REC**, während die CD die Kassette ist. Standardmäßig nimmt AF.TAPEDECK **ein Tape mit AAC** auf. Mit **▸ Advanced options** im Dialog wählen Sie anders:
+* **CD speichern – als Tape oder als Dateien:** Klicken Sie im Kassettenfenster auf **Save mixtape …**, während die CD die Kassette ist. Standardmäßig nimmt AF.TAPEDECK **ein Tape mit AAC** auf. Mit **▸ Advanced options** im Dialog wählen Sie anders:
 
   | Auswahl | Möglichkeiten |
   |---|---|
   | **SAVE AS** | **Tape (one file)** – alles in einer `.tape`-Datei. **Files + mixtape list** – je Titel eine Audiodatei plus eine `.mixtape`-Liste in einem Unterordner mit dem Namen der Kassette, z. B. `Music\Interpret – Album\01 - Titel.flac`. |
   | **FORMAT OF THE CD TRACKS** | **AAC** (`.m4a`, 192 kbit/s, ≈ 1,4 MB/min) · **MP3** (320 kbit/s, ≈ 2,4 MB/min) · **FLAC** (verlustfrei, exakt wie die CD, ≈ 5–6 MB/min) · **Ogg Vorbis** (≈ 190 kbit/s, ≈ 1,4 MB/min) |
 
-  AF.TAPEDECK liest jeden Titel von der CD, wandelt ihn um und speichert ihn mit den Namen; Audiodateien erhalten zusätzlich Tags (Titel, Interpret, Album, Titelnummer, Jahr), damit auch andere Player sie richtig anzeigen. Das Ergebnis spielt ohne CD. Das dauert je nach Laufwerk und Format einige Minuten; die REC-Anzeige zeigt den Fortschritt. *Save mixtape …* als `.tape` im Kassettenfenster verwendet immer AAC. CD-Titel lassen sich auch mit Musikdateien auf einer Kassette mischen – Musikdateien werden unverändert kopiert.
-* Das Laufwerk kann eine CD nicht gleichzeitig abspielen und aufnehmen: Läuft die CD beim Drücken von REC, bittet eine Meldung darum, die Wiedergabe zuerst zu stoppen (■). Während die CD aufgenommen wird, lässt sie sich nicht abspielen – versuchen Sie es trotzdem (▶, ⏮/⏭, Musikkalender, Titelliste oder die CD im Regal), erklärt eine Meldung den Grund. Erneutes Drücken von REC bricht die Aufnahme ab.
+  AF.TAPEDECK liest jeden Titel von der CD, wandelt ihn um und speichert ihn mit den Namen; Audiodateien erhalten zusätzlich Tags (Titel, Interpret, Album, Titelnummer, Jahr), damit auch andere Player sie richtig anzeigen. Das Ergebnis spielt ohne CD. Das dauert je nach Laufwerk und Format einige Minuten; die Anzeige `● REC` im Display zeigt den Fortschritt. CD-Titel lassen sich auch mit Musikdateien auf einer Kassette mischen – Musikdateien werden unverändert kopiert.
+* Das Laufwerk kann eine CD nicht gleichzeitig abspielen und aufnehmen: Läuft die CD beim Speichern, bittet eine Meldung darum, die Wiedergabe zuerst zu stoppen (■). Während die CD aufgenommen wird, lässt sie sich nicht abspielen – versuchen Sie es trotzdem (▶, ⏮/⏭, Musikkalender, Titelliste oder die CD im Regal), erklärt eine Meldung den Grund. **■ Stop recording** im Kassettenfenster bricht die Aufnahme ab.
 * Eine Mixtape-Liste (`.mixtape`) mit CD-Titeln funktioniert nur, solange die CD im Laufwerk liegt.
 * Daten-Discs sowie Video-DVDs und -Blu-rays werden ignoriert.
 
@@ -290,25 +286,23 @@ Gut zu wissen:
 
 Ein Tape enthält die Playlist **und** alle Musikdateien der Kassette in einer Datei. So können Sie ein Mixtape vollständig weitergeben.
 
-1. Stellen Sie die Kassette zusammen.
-2. Drücken Sie **REC** am Player.
-3. Geben Sie im Dialog den **TAPE NAME** ein. Das Kassettenetikett zeigt den Namen schon während der Eingabe.
-4. Darunter sehen Sie den **FOLDER**, in dem das Tape gespeichert wird. Standard ist `%AppData%\Music`; mit **Change …** wählen Sie einen anderen Ordner.
-5. Drücken Sie **● RECORD** (oder Enter). **CANCEL** (oder Esc) schließt den Dialog ohne Aufnahme.
+1. Stellen Sie die Kassette zusammen und öffnen Sie das Kassettenfenster (**⏏** oder Klick auf das Kassettenfach).
+2. Klicken Sie auf **Save mixtape …**.
+3. Wählen Sie unter **Dateityp** **Tape with tracks (\*.tape)**, geben Sie einen Namen ein und wählen Sie den Ordner (Standard: `%AppData%\Music`).
+4. Klicken Sie auf **Speichern**.
 
-Während der Aufnahme zeigt das Display `● REC` mit dem Fortschritt, und die LED in der REC-Taste leuchtet. Erneutes Drücken von **REC** bricht die Aufnahme ab; es bleibt keine unvollständige Datei zurück. Das fertige Tape erscheint automatisch im Regal, und eine Meldung nennt Name, Titelzahl, Dateigröße und Ordner. Auch ein Abbruch wird per Meldung bestätigt. Das gilt für jeden Aufnahmeweg – die Taste REC und *Save mixtape …* als `.tape`.
+Während der Aufnahme zeigt das Display des Players `● REC` mit dem Fortschritt, und im Kassettenfenster wird aus **Save mixtape …** die Notiz **■ Stop recording** – ein Klick darauf bricht die Aufnahme ab; es bleibt keine unvollständige Datei zurück. Das fertige Tape erscheint automatisch im Regal, und eine Meldung nennt Name, Titelzahl, Dateigröße und Ordner. Auch ein Abbruch wird per Meldung bestätigt.
 
-Gibt es im Ordner schon ein Tape mit diesem Namen, weist der Dialog darauf hin, dass es ersetzt wird. Namen mit den Zeichen `\ / : * ? " < > |` sind nicht erlaubt.
+Ist die Kassette eine **Audio-CD**, öffnet **Save mixtape …** stattdessen den Aufnahmedialog: Dort geben Sie den **TAPE NAME** ein (das Kassettenetikett zeigt ihn schon während der Eingabe), sehen den **FOLDER** (**Change …** wählt einen anderen) und starten mit **● RECORD** (oder Enter); **CANCEL** (oder Esc) schließt ohne Aufnahme. Gibt es im Ordner schon ein Tape mit diesem Namen, weist der Dialog darauf hin, dass es ersetzt wird. Namen mit den Zeichen `\ / : * ? " < > |` sind nicht erlaubt.
 
 **Gut zu wissen:**
 
-* Die Aufnahme kopiert die Musikdateien **verlustfrei**, einschließlich Tags und Covern. Sie dauert deshalb nur Sekunden, nicht die Spielzeit des Mixtapes. Bei einer kurzen Playlist blitzt die REC-Lampe unter Umständen nur kurz auf.
-* Titel einer **Audio-CD** werden von der Disc gelesen und ins gewählte Format umgewandelt (AAC, MP3, FLAC oder Ogg Vorbis) – das dauert einige Minuten pro CD (Abschnitt 6.3). Bei einer Kassette mit CD-Titeln kann der Dialog unter **Advanced options** statt eines Tapes auch **Dateien plus Mixtape-Liste** speichern und ein anderes Format wählen.
+* Die Aufnahme kopiert die Musikdateien **verlustfrei**, einschließlich Tags und Covern. Sie dauert deshalb nur Sekunden, nicht die Spielzeit des Mixtapes. Bei einer kurzen Playlist blitzt die Lampe `● REC` unter Umständen nur kurz auf.
+* Titel einer **Audio-CD** werden von der Disc gelesen und ins gewählte Format umgewandelt (AAC, MP3, FLAC oder Ogg Vorbis) – das dauert einige Minuten pro CD (Abschnitt 6.3). Bei einer Kassette mit CD-Titeln kann der Aufnahmedialog unter **Advanced options** statt eines Tapes auch **Dateien plus Mixtape-Liste** speichern und ein anderes Format wählen.
 * Equalizer-Einstellung und AUTO LEVEL werden **nicht** mit aufgenommen. Der Empfänger wählt sie in seinem eigenen Player.
 * Ein Tape lässt sich nur mit AF.TAPEDECK öffnen, nicht als ZIP-Archiv.
 * Beim Abspielen wird jeder Titel **nur im Arbeitsspeicher** entpackt – auf die Festplatte wird nichts extrahiert.
 * Eine Kassette mit Titeln aus einem Tape lässt sich nicht als `.mixtape` oder M3U-Playlist speichern, da diese Titel nicht als einzelne Dateien vorliegen. Nehmen Sie sie stattdessen als neues Tape auf.
-* Statt REC können Sie auch **Save mixtape …** im Kassettenfenster verwenden und **Tape with tracks (\*.tape)** wählen (Abschnitt 6.1).
 
 > **Bitte beachten Sie das Urheberrecht.** Geben Sie Tapes nur mit Musik weiter, die Sie weitergeben dürfen.
 
@@ -408,7 +402,7 @@ Die Suche bleibt geöffnet, solange Sie möchten – so können Sie in Ruhe durc
 - **Speichern:** Sender hören, **MEMORY** drücken (die Lampe blinkt), dann eine Speichertaste **1–8**. Der Name erscheint unter der Taste. Ein Sender steht immer nur in einem Speicher; ein belegter Speicher wird überschrieben. **MEMORY** erneut drücken bricht ab.
 - **Hören:** eine Speichertaste drücken – ihre LED leuchtet, solange der Sender läuft.
 - **Drehknopf TUNING:** blättert durch die Speicher 1–8; der Tuner schaltet um, sobald der Knopf kurz stillsteht.
-- Die Speicher und der zuletzt gehörte Sender bleiben erhalten. Beim Einschalten zeigt der Tuner den letzten Sender in Bereitschaft (**STANDBY**); eine Speichertaste startet den Empfang.
+- Die Speicher und der zuletzt gehörte Sender bleiben erhalten. Beim Einschalten spielt der Tuner gleich den zuletzt gehörten Sender.
 
 ### 9.3 Die Senderskala
 
@@ -450,7 +444,7 @@ Beide Einstellungen werden gespeichert und beim nächsten Start wiederhergestell
 | Mixtape-Regal | `%AppData%\AF.TapeDeck\mixtapes.json` | Pfade aller Mixtapes und Tapes im Regal |
 | Radio-Tuner | `%AppData%\AF.TapeDeck\radio.json` | Senderspeicher 1–8 und zuletzt gehörter Sender |
 | Fehlerprotokoll | `%LocalAppData%\AF.TapeDeck\error.log` | Unerwartete Fehler (für die Fehlersuche) |
-| Anzeige-Einstellungen | `%AppData%\AF.TapeDeck\display.json` | LED-Farbe, Pegelanzeige, Recorder-Einstellungen (Quelle, Format, Ordner, Trennung) und Walkman (Form, ON TOP, Position) |
+| Anzeige-Einstellungen | `%AppData%\AF.TapeDeck\display.json` | LED-Farbe, Pegelanzeige, Recorder-Einstellungen (Quelle, Format, Ordner, Trennung) und Position der Leiste im Strip-Modus |
 | Fortsetzen | `%AppData%\AF.TapeDeck\session.json` | Letzte Kassette, Titel, Bandposition und Klangeinstellungen |
 | CD-Informationen | `%AppData%\AF.TapeDeck\cdinfo.json` | Interpret, Album und Titelnamen von Audio-CDs (gefunden oder von Hand eingegeben) |
 | Aufgenommene Tapes | `%AppData%\Music` (Standard) | Ihre `.tape`-Dateien |
@@ -478,7 +472,7 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Die Sendersuche meldet, die Datenbank sei nicht erreichbar | Prüfen Sie die Internetverbindung. radio-browser.info ist gelegentlich kurz überlastet – einfach später erneut suchen. |
 | Kein Titel im Display des Tuners | Der Sender liefert keine Titelinformationen. |
 | „ffmpeg was not found“ | AF.TAPEDECK neu installieren – ffmpeg gehört zum Setup. |
-| Der Player ist nicht mehr zu sehen | Läuft der Walkman-Modus, ist das Rack ausgeblendet: **⤢ DECK** am Walkman oder Strg+M bringt es zurück. Sonst klicken Sie auf sein Symbol in der Taskleiste. Wurde er aus dem Bildschirm geschoben, beenden Sie ihn mit Alt+F4 (nach einem Klick auf das Taskleistensymbol) und starten Sie ihn neu – er öffnet sich immer in der Bildschirmmitte. |
+| Der Player ist nicht mehr zu sehen | Im Strip-Modus ist das Rack ausgeblendet: **⤢** an der Leiste oder Strg+M bringt es zurück. Sonst klicken Sie auf sein Symbol in der Taskleiste. Wurde er aus dem Bildschirm geschoben, beenden Sie ihn mit Alt+F4 (nach einem Klick auf das Taskleistensymbol) und starten Sie ihn neu – er öffnet sich immer in der Bildschirmmitte. |
 
 ---
 
@@ -496,13 +490,12 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Reihenfolge ändern | Titel im Kassettenfenster ziehen |
 | Mixtape abspielen | Klick auf den Rücken im Regal |
 | Aus dem Regal entfernen | Kassette auf den Papierkorb ziehen |
-| Tape aufnehmen | **REC** → Namen eingeben → Enter |
-| Aufnahme abbrechen | **REC** erneut drücken |
+| Tape aufnehmen | Kassettenfenster → **Save mixtape …** → Dateityp *Tape with tracks* |
+| Aufnahme abbrechen | **■ Stop recording** im Kassettenfenster |
 | Andere Anwendung mitschneiden | **RECORDER** → Quelle wählen → **REC** am Recorder |
 | Song beenden / neuen beginnen | Pausentaste **❚❚** im Recorder |
 | Radio hören | **TUNER** → **SEARCH …** → Doppelklick auf einen Sender |
 | Sender speichern | **MEMORY** → Speichertaste **1–8** |
 | Radio aufnehmen | **REC** am Tuner (erneut drücken beendet) |
 | Zurück zur Kassette | **▶** am Player |
-| Walkman-Modus ein/aus | **WALKMAN** bzw. **⤢ DECK** oder Strg+M |
-| Walkman als Leiste | **STRIP** bzw. **▣** oder Doppelklick auf eine freie Stelle |
+| Strip-Modus ein/aus | **STRIP MODE** bzw. **⤢** oder Strg+M |

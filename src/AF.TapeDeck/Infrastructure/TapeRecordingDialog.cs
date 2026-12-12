@@ -4,8 +4,8 @@ using AF.TapeDeck.ViewModels;
 namespace AF.TapeDeck.Infrastructure;
 
 /// <summary>
-/// Bedienlogik der REC-Taste:
-/// Läuft keine Aufnahme, fragt der Aufnahmedialog im Kassetten-Layout nach
+/// Aufnahme aus dem Kassettenfenster (Notiz „Save mixtape …“ bei einer Audio-CD
+/// bzw. „■ Stop recording“): Läuft keine Aufnahme, fragt der Aufnahmedialog im Kassetten-Layout nach
 /// Name und Ordner – bei Titeln einer Audio-CD auch nach Ziel (Tape oder
 /// Dateien plus Mixtape-Liste) und Format – und startet die Aufnahme; läuft
 /// eine, wird sie beendet (abgebrochen).

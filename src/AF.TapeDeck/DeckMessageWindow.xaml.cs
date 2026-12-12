@@ -87,7 +87,7 @@ public partial class DeckMessageWindow : Window
 /// </summary>
 /// <example>
 /// <code>
-/// DeckMessage.Show(this, "Stop the CD first", "Please stop playback and then press REC.", DeckMessageKind.Warning);
+/// DeckMessage.Show(this, "Stop the CD first", "Please stop playback first.", DeckMessageKind.Warning);
 /// </code>
 /// </example>
 public static class DeckMessage

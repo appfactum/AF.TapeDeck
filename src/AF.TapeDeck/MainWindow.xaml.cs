@@ -21,8 +21,8 @@ public partial class MainWindow : Window
     /// <summary>Geöffnetes Kassettenfenster (oder <c>null</c>).</summary>
     private CassetteWindow? cassetteWindow;
 
-    /// <summary>Walkman-Modus (Mini-Player) oder <c>null</c>, solange das Deck angezeigt wird.</summary>
-    private WalkmanWindow? walkmanWindow;
+    /// <summary>Leiste des Strip-Modus oder <c>null</c>, solange das Deck angezeigt wird.</summary>
+    private StripWindow? stripWindow;
 
     /// <summary>Meldet eingelegte und entnommene Datenträger (Audio-CDs).</summary>
     private MediaChangeWatcher? mediaWatcher;
@@ -66,10 +66,10 @@ public partial class MainWindow : Window
     /// </summary>
     public void BringToFront()
     {
-        // Im Walkman-Modus kommt der Walkman nach vorn, nicht das versteckte Rack
-        if (walkmanWindow is not null)
+        // Im Strip-Modus kommt die Leiste nach vorn, nicht das versteckte Rack
+        if (stripWindow is not null)
         {
-            walkmanWindow.Activate();
+            stripWindow.Activate();
             return;
         }
 
@@ -93,7 +93,7 @@ public partial class MainWindow : Window
     /// </summary>
     public async void ShowRecorder()
     {
-        // Der Recorder steht im Rack: aus dem Walkman-Modus zurück zum Deck
+        // Der Recorder steht im Rack: aus dem Strip-Modus zurück zum Deck
         showDeck();
         BringToFront();
         await recorderUnit.SwitchOnAsync(viewModel);
@@ -106,9 +106,9 @@ public partial class MainWindow : Window
     /// <param name="e">Ereignisdaten.</param>
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
-        // Walkman schließen (merkt sich Form und Position)
-        walkmanWindow?.CloseForShutdown();
-        walkmanWindow = null;
+        // Leiste schließen (merkt sich ihre Position)
+        stripWindow?.CloseForGood();
+        stripWindow = null;
 
         // Tuner aus: Radio stoppen, damit die Kassette an ihrer Stelle gespeichert wird
         tunerUnit.SwitchOff();
@@ -172,71 +172,71 @@ public partial class MainWindow : Window
     private void onEjectClicked(object sender, RoutedEventArgs e) => openCassette();
 
     /// <summary>
-    /// Taste WALKMAN: das Rack weicht dem Mini-Player.
+    /// Taste STRIP MODE: das Rack weicht der schmalen Leiste.
     /// </summary>
-    private void onWalkmanClicked(object sender, RoutedEventArgs e) => showWalkman();
+    private void onStripModeClicked(object sender, RoutedEventArgs e) => showStrip();
 
     /// <summary>
-    /// Strg+M: in den Walkman-Modus wechseln.
+    /// Strg+M: in den Strip-Modus wechseln.
     /// </summary>
     private void onWindowKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.M && Keyboard.Modifiers == ModifierKeys.Control)
         {
             e.Handled = true;
-            showWalkman();
+            showStrip();
         }
     }
 
     /// <summary>
-    /// Walkman-Modus: Mini-Player zeigen und das Rack ausblenden. Wiedergabe,
+    /// Strip-Modus: schmale Leiste zeigen und das Rack ausblenden. Wiedergabe,
     /// Tuner und Recorder laufen unverändert weiter; ein offenes
     /// Kassettenfenster bleibt offen.
     /// </summary>
-    private void showWalkman()
+    private void showStrip()
     {
-        if (walkmanWindow is null)
+        if (stripWindow is null)
         {
-            walkmanWindow = new WalkmanWindow(viewModel);
-            walkmanWindow.DeckRequested += (_, _) => showDeck();
-            walkmanWindow.CassetteRequested += (_, _) => openCassette();
+            stripWindow = new StripWindow(viewModel);
+            stripWindow.DeckRequested += (_, _) => showDeck();
+            stripWindow.CassetteRequested += (_, _) => openCassette();
         }
 
-        walkmanWindow.Show();
+        stripWindow.Show();
 
-        // Ein offenes Kassettenfenster wandert zum Walkman (bleibt so über ihm, auch mit ON TOP)
+        // Ein offenes Kassettenfenster wandert zur Leiste (bleibt so über ihr, obwohl sie immer vorn ist)
         if (cassetteWindow is not null)
         {
-            cassetteWindow.Owner = walkmanWindow;
+            cassetteWindow.Owner = stripWindow;
         }
 
-        walkmanWindow.Activate();
+        stripWindow.Activate();
         Hide();
     }
 
     /// <summary>
-    /// Zurück zum Deck: Walkman schließen (Form und Position werden gespeichert)
-    /// und das Rack wieder zeigen.
+    /// Zurück zum Deck: Leiste schließen (die Position wird gespeichert) und
+    /// das Rack wieder zeigen.
     /// </summary>
     private void showDeck()
     {
-        if (walkmanWindow is null)
+        if (stripWindow is null)
         {
             return;
         }
 
-        WalkmanWindow closingWalkman = walkmanWindow;
-        walkmanWindow = null;
+        StripWindow closingStrip = stripWindow;
+        stripWindow = null;
         Show();
 
-        // Kassettenfenster zurück ans Rack hängen – sonst schlösse es mit dem Walkman
+        // Kassettenfenster zurück ans Rack hängen – sonst schlösse es mit der Leiste
         if (cassetteWindow is not null)
         {
             cassetteWindow.Owner = this;
         }
 
         Activate();
-        closingWalkman.CloseForShutdown();
+        closingStrip.CloseForGood();
     }
 
     /// <summary>
@@ -302,12 +302,6 @@ public partial class MainWindow : Window
         recorderToggle.IsChecked = recorderUnit.IsOn;
 
     /// <summary>
-    /// REC-Taste: Aufnahme starten (mit Dateidialog) bzw. laufende Aufnahme beenden.
-    /// </summary>
-    private async void onRecordClicked(object sender, RoutedEventArgs e) =>
-        await TapeRecordingDialog.ToggleAsync(this, viewModel.Playlist);
-
-    /// <summary>
     /// Beim Einblenden des Regals: mit der Festplatte abgleichen, damit keine
     /// inzwischen gelöschten Mixtapes erscheinen (wie beim Öffnen des
     /// Playlist-Fensters). Das Ein-/Ausblenden selbst erledigt die Bindung.
@@ -336,8 +330,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Im Walkman-Modus gehört das Kassettenfenster zum Walkman (das Rack ist versteckt)
-        cassetteWindow = new CassetteWindow(viewModel) { Owner = walkmanWindow is null ? this : walkmanWindow };
+        // Im Strip-Modus gehört das Kassettenfenster zur Leiste (das Rack ist versteckt)
+        cassetteWindow = new CassetteWindow(viewModel) { Owner = stripWindow is null ? this : stripWindow };
         cassetteWindow.Closed += (_, _) => cassetteWindow = null;
         cassetteWindow.Show();
     }

@@ -9,20 +9,18 @@ using AF.TapeDeck.ViewModels;
 namespace AF.TapeDeck;
 
 /// <summary>
-/// Walkman-Modus: kleiner Mini-Player statt des ganzen Racks. Zwei Formen –
-/// das Gerät (Kassettenfenster, Tasten oben, Lautstärkerad) und eine schmale
-/// Leiste –, wahlweise immer im Vordergrund. Er bedient denselben Player wie das
-/// Deck; Zurück zum Deck geht über ⤢ DECK, Strg+M oder Alt+F4. Form, ON TOP und
-/// Position bleiben über Programmstarts hinweg erhalten.
+/// Strip-Modus: schmale Leiste statt des ganzen Racks, immer im Vordergrund.
+/// Sie bedient denselben Player wie das Deck; zurück zum Deck geht es über ⤢,
+/// Strg+M oder Alt+F4. Die Position bleibt über Programmstarts hinweg erhalten.
 /// </summary>
 /// <example>
 /// <code>
-/// var walkman = new WalkmanWindow(viewModel);
-/// walkman.DeckRequested += (_, _) => showDeck();
-/// walkman.Show();
+/// var strip = new StripWindow(viewModel);
+/// strip.DeckRequested += (_, _) => showDeck();
+/// strip.Show();
 /// </code>
 /// </example>
-public partial class WalkmanWindow : Window
+public partial class StripWindow : Window
 {
     /// <summary>Abstand zum Rand des Arbeitsbereichs bei der Standardposition.</summary>
     private const double ScreenMargin = 12.0;
@@ -32,109 +30,81 @@ public partial class WalkmanWindow : Window
 
     private readonly MainViewModel viewModel;
 
-    /// <summary>True, sobald das Programm endet: Schließen wird dann nicht mehr abgefangen.</summary>
-    private bool isClosingForShutdown;
+    /// <summary>True, sobald die Leiste wirklich schließen soll (sonst führt Schließen zurück zum Deck).</summary>
+    private bool isClosingForGood;
 
     /// <summary>
-    /// Erstellt den Walkman für das angegebene ViewModel und stellt Form,
-    /// ON TOP und Position der letzten Sitzung wieder her.
+    /// Erstellt die Leiste für das angegebene ViewModel und stellt die Position
+    /// der letzten Sitzung wieder her.
     /// </summary>
     /// <param name="viewModel">Wurzel-ViewModel (dasselbe wie beim Deck).</param>
-    public WalkmanWindow(MainViewModel viewModel)
+    public StripWindow(MainViewModel viewModel)
     {
         this.viewModel = viewModel;
         InitializeComponent();
         DataContext = viewModel;
 
-        DisplaySettings settings = DisplaySettingsStore.Load();
-        onTopToggle.IsChecked = settings.WalkmanOnTop;
-        Topmost = settings.WalkmanOnTop;
-        applyForm(settings.WalkmanStrip);
-
         // Gespeicherte Position nur übernehmen, wenn sie noch auf einem Bildschirm liegt
-        if (settings.WalkmanLeft is double left && settings.WalkmanTop is double top && isOnVirtualScreen(left, top))
+        DisplaySettings settings = DisplaySettingsStore.Load();
+        if (settings.StripLeft is double left && settings.StripTop is double top && isOnVirtualScreen(left, top))
         {
             WindowStartupLocation = WindowStartupLocation.Manual;
             Left = left;
             Top = top;
+            Loaded += (_, _) => keepOnScreen();
         }
         else
         {
-            // Unbekannt: erst nach dem Messen unten rechts über der Taskleiste platzieren
+            // Unbekannt: nach dem Messen unten rechts über der Taskleiste platzieren
             Loaded += (_, _) => placeAtDefaultPosition();
         }
-
-        // Wechsel der Form ändert die Größe: dabei vollständig auf dem Bildschirm bleiben
-        SizeChanged += (_, _) => keepOnScreen();
     }
 
-    /// <summary>Zurück zum großen Deck (⤢ DECK, Strg+M oder Alt+F4).</summary>
+    /// <summary>Zurück zum großen Deck (⤢, Strg+M oder Alt+F4).</summary>
     public event EventHandler? DeckRequested;
 
-    /// <summary>Das Kassettenfenster (Playlist) soll geöffnet werden (⏏ oder Klick auf die Kassette).</summary>
+    /// <summary>Das Kassettenfenster (Playlist) soll geöffnet werden (Klick auf die Kassette).</summary>
     public event EventHandler? CassetteRequested;
 
-    /// <summary>True, wenn der Walkman als schmale Leiste angezeigt wird.</summary>
-    public bool IsStrip => stripPanel.Visibility == Visibility.Visible;
-
     /// <summary>
-    /// Schließt den Walkman endgültig, z. B. beim Beenden des Programms
-    /// (sonst führt Schließen zurück zum Deck).
+    /// Schließt die Leiste endgültig und merkt sich ihre Position
+    /// (Rückkehr zum Deck oder Programmende).
     /// </summary>
-    public void CloseForShutdown()
+    public void CloseForGood()
     {
-        isClosingForShutdown = true;
+        isClosingForGood = true;
         Close();
     }
 
     /// <summary>
-    /// Speichert Form, ON TOP und Position für den nächsten Walkman-Modus.
-    /// </summary>
-    public void SaveSettings()
-    {
-        bool isStrip = IsStrip;
-        bool isOnTop = onTopToggle.IsChecked == true;
-        double left = Left;
-        double top = Top;
-        DisplaySettingsStore.Update(settings =>
-        {
-            settings.WalkmanStrip = isStrip;
-            settings.WalkmanOnTop = isOnTop;
-            settings.WalkmanLeft = left;
-            settings.WalkmanTop = top;
-        });
-    }
-
-    /// <summary>
-    /// Schließen (z. B. Alt+F4) bedeutet im Walkman-Modus „zurück zum Deck“ –
-    /// außer das Programm endet gerade.
+    /// Schließen (z. B. Alt+F4) bedeutet im Strip-Modus „zurück zum Deck“;
+    /// beim endgültigen Schließen wird die Position gespeichert.
     /// </summary>
     /// <param name="e">Ereignisdaten.</param>
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
-        if (!isClosingForShutdown)
+        if (!isClosingForGood)
         {
             e.Cancel = true;
             DeckRequested?.Invoke(this, EventArgs.Empty);
             return;
         }
 
-        SaveSettings();
+        double left = Left;
+        double top = Top;
+        DisplaySettingsStore.Update(settings =>
+        {
+            settings.StripLeft = left;
+            settings.StripTop = top;
+        });
         base.OnClosing(e);
     }
 
     /// <summary>
-    /// Ziehen an freien Flächen verschiebt den Walkman; ein Doppelklick
-    /// wechselt zwischen Gerät und Leiste.
+    /// Ziehen an freien Flächen verschiebt die Leiste.
     /// </summary>
     private void onWindowMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ClickCount == 2)
-        {
-            applyForm(!IsStrip);
-            return;
-        }
-
         if (e.ButtonState == MouseButtonState.Pressed)
         {
             DragMove();
@@ -154,18 +124,7 @@ public partial class WalkmanWindow : Window
     }
 
     /// <summary>
-    /// Taste ON TOP: immer im Vordergrund ein/aus.
-    /// </summary>
-    private void onOnTopClicked(object sender, RoutedEventArgs e) =>
-        Topmost = onTopToggle.IsChecked == true;
-
-    /// <summary>
-    /// Taste STRIP bzw. ▣: wechselt zwischen Gerät und Leiste.
-    /// </summary>
-    private void onStripClicked(object sender, RoutedEventArgs e) => applyForm(!IsStrip);
-
-    /// <summary>
-    /// Taste ⤢ DECK: zurück zum großen Deck.
+    /// Taste ⤢: zurück zum großen Deck.
     /// </summary>
     private void onDeckClicked(object sender, RoutedEventArgs e) =>
         DeckRequested?.Invoke(this, EventArgs.Empty);
@@ -188,23 +147,17 @@ public partial class WalkmanWindow : Window
     }
 
     /// <summary>
-    /// Taste ⏏: Kassettenfenster öffnen.
-    /// </summary>
-    private void onEjectClicked(object sender, RoutedEventArgs e) =>
-        CassetteRequested?.Invoke(this, EventArgs.Empty);
-
-    /// <summary>
     /// Klick auf die Kassette: Kassettenfenster öffnen. Reagiert schon beim
     /// Drücken und verbraucht das Ereignis, damit kein Fenster-Ziehen beginnt.
     /// </summary>
-    private void onCassetteDoorClicked(object sender, MouseButtonEventArgs e)
+    private void onCassetteClicked(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
         CassetteRequested?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
-    /// Zeigt beim Ziehen über den Walkman an, ob ein Drop möglich ist.
+    /// Zeigt beim Ziehen über die Leiste an, ob ein Drop möglich ist.
     /// </summary>
     private void onDragOver(object sender, DragEventArgs e)
     {
@@ -213,7 +166,7 @@ public partial class WalkmanWindow : Window
     }
 
     /// <summary>
-    /// Auf den Walkman gezogene Dateien/Ordner kommen auf die Kassette (wie beim Deck).
+    /// Auf die Leiste gezogene Dateien/Ordner kommen auf die Kassette (wie beim Deck).
     /// </summary>
     private async void onDrop(object sender, DragEventArgs e)
     {
@@ -221,16 +174,6 @@ public partial class WalkmanWindow : Window
         {
             await viewModel.Playlist.OpenPathsAsync(paths);
         }
-    }
-
-    /// <summary>
-    /// Zeigt den Walkman als Gerät oder als Leiste.
-    /// </summary>
-    /// <param name="asStrip">True = Leiste.</param>
-    private void applyForm(bool asStrip)
-    {
-        walkmanPanel.Visibility = asStrip ? Visibility.Collapsed : Visibility.Visible;
-        stripPanel.Visibility = asStrip ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>
@@ -245,12 +188,12 @@ public partial class WalkmanWindow : Window
     }
 
     /// <summary>
-    /// Schiebt das Fenster vollständig in den Arbeitsbereich des Bildschirms,
-    /// auf dem es liegt (z. B. wenn die Leiste unten am Rand zum Gerät aufklappt).
+    /// Schiebt die Leiste vollständig in den Arbeitsbereich des Bildschirms,
+    /// auf dem sie liegt (z. B. nach einer geänderten Taskleiste oder Auflösung).
     /// </summary>
     private void keepOnScreen()
     {
-        if (!IsLoaded || getMonitorWorkArea() is not Rect workArea)
+        if (getMonitorWorkArea() is not Rect workArea)
         {
             return;
         }
@@ -266,7 +209,7 @@ public partial class WalkmanWindow : Window
     /// </summary>
     /// <param name="left">Linke Kante in geräteunabhängigen Pixeln.</param>
     /// <param name="top">Obere Kante in geräteunabhängigen Pixeln.</param>
-    /// <returns>True, wenn der Walkman dort sichtbar wäre.</returns>
+    /// <returns>True, wenn die Leiste dort sichtbar wäre.</returns>
     private static bool isOnVirtualScreen(double left, double top)
     {
         var virtualScreen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,

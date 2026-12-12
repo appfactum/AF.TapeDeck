@@ -322,6 +322,18 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Schaltet den zuletzt gehörten Sender ein (beim Einschalten des Tuners).
+    /// Ohne gemerkten Sender bleibt der Tuner stumm und zeigt den Hinweis auf SEARCH.
+    /// </summary>
+    public void TuneToLastStation()
+    {
+        if (CurrentStation is { } station)
+        {
+            TuneTo(station, CurrentPresetIndex);
+        }
+    }
+
+    /// <summary>
     /// Verbindet sich mit dem Sender und schaltet den Player auf ihn um.
     /// </summary>
     /// <param name="station">Sender.</param>
@@ -357,8 +369,10 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
             return;
         }
 
-        // Während des Verbindens anders entschieden (anderer Sender, Tuner aus)
-        if (cancellation.IsCancellationRequested || !ReferenceEquals(CurrentStation, station))
+        // Während des Verbindens anders entschieden (anderer Sender, Tuner aus). Sender sind
+        // Records: Vergleich nach Wert – derselbe Sender aus Speicher und "zuletzt gehört"
+        // sind zwei Instanzen, aber derselbe Sender.
+        if (cancellation.IsCancellationRequested || !Equals(CurrentStation, station))
         {
             newStream.Dispose();
             return;

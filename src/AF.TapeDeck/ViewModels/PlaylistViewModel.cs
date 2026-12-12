@@ -103,7 +103,7 @@ public sealed class PlaylistViewModel : ObservableObject
     /// <summary>True, wenn aufgenommen werden kann (Titel vorhanden, keine Aufnahme aktiv).</summary>
     public bool CanRecord => HasTracks && !IsRecording;
 
-    /// <summary>True, wenn die REC-Taste bedienbar ist (Aufnahme starten oder laufende beenden).</summary>
+    /// <summary>True, wenn „Save mixtape …“ bzw. „■ Stop recording“ bedienbar ist (Titel vorhanden oder Aufnahme läuft).</summary>
     public bool CanToggleRecording => HasTracks || IsRecording;
 
     /// <summary>Text der REC-Lampe im Display, z. B. "● REC 45 %".</summary>
@@ -176,7 +176,7 @@ public sealed class PlaylistViewModel : ObservableObject
 
     /// <summary>
     /// Filter für den Speichern-Dialog der Playlist: Index 1 = Mixtape-Liste,
-    /// Index 2 = Tape mit Titeln (wie die REC-Taste), Index 3 = M3U-Playlist
+    /// Index 2 = Tape mit Titeln (Aufnahme), Index 3 = M3U-Playlist
     /// (Standard *.m3u8 in UTF-8; *.m3u wird beim Eintippen ebenfalls angenommen).
     /// </summary>
     public string MixtapeSaveFilter =>
@@ -216,7 +216,7 @@ public sealed class PlaylistViewModel : ObservableObject
 
     /// <summary>
     /// Eine Tape-Aufnahme ist fertig oder wurde abgebrochen – gleich, ob sie
-    /// über REC oder über "Save mixtape …" als *.tape gestartet wurde.
+    /// über "Save mixtape …" (als *.tape oder aus einer Audio-CD) gestartet wurde.
     /// </summary>
     public event EventHandler<TapeRecordingResult>? RecordingFinished;
 
@@ -525,7 +525,7 @@ public sealed class PlaylistViewModel : ObservableObject
 
     /// <summary>
     /// Speichert die Kassette abhängig von der Dateierweiterung: *.tape wird
-    /// wie mit der REC-Taste als Tape samt aller Titel aufgenommen, alles
+    /// als Tape samt aller Titel aufgenommen, alles
     /// andere als Titelliste (*.mixtape bzw. *.m3u/*.m3u8) gespeichert.
     /// </summary>
     /// <param name="filePath">Zieldatei (*.mixtape, *.m3u, *.m3u8 oder *.tape).</param>
@@ -587,7 +587,7 @@ public sealed class PlaylistViewModel : ObservableObject
 
     /// <summary>
     /// Gemeinsamer Ablauf von Aufnahme und Export: REC-Anzeige mit
-    /// Fortschritt, Abbruch über REC, Fehlermeldungen und abschließend das
+    /// Fortschritt, Abbruch über „■ Stop recording“, Fehlermeldungen und abschließend das
     /// Ereignis <see cref="RecordingFinished"/>.
     /// </summary>
     /// <param name="targetPath">Ziel (für die Abbruchmeldung).</param>

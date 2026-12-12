@@ -121,17 +121,19 @@ public partial class CassetteWindow : Window
     /// <summary>
     /// Speichert die Kassette wahlweise als Mixtape-Liste (*.mixtape), als
     /// M3U-Playlist (*.m3u8, *.m3u) oder als
-    /// Tape mit allen Titeln (*.tape, wie die REC-Taste). Enthält die Kassette
-    /// Titel aus einem Tape, ist das Tape-Format vorausgewählt, da sich diese
-    /// Titel nicht als Liste speichern lassen.
+    /// Tape mit allen Titeln (*.tape). Enthält die Kassette Titel aus einem
+    /// Tape, ist das Tape-Format vorausgewählt, da sich diese Titel nicht als
+    /// Liste speichern lassen. Bei einer Audio-CD öffnet sich der Aufnahmedialog
+    /// mit Format und Ziel (Tape oder Dateien); läuft eine Aufnahme, wird sie beendet.
     /// </summary>
     private async void onSaveMixtapeClicked(object sender, RoutedEventArgs e)
     {
         PlaylistViewModel playlist = viewModel.Playlist;
-        if (playlist.IsRecording)
+        // Läuft eine Aufnahme ("■ Stop recording") bzw. liegt eine Audio-CD ein (Format und
+        // Ziel wählbar): der Aufnahmedialog übernimmt
+        if (playlist.IsRecording || playlist.HasAudioCdTracks)
         {
-            // Es kann immer nur eine Aufnahme gleichzeitig laufen
-            DeckMessage.Show(this, "Recording in progress", "A tape is currently being recorded. Please wait until the recording has finished.");
+            await TapeRecordingDialog.ToggleAsync(this, playlist);
             return;
         }
 
@@ -191,7 +193,7 @@ public partial class CassetteWindow : Window
     /// Kassettenfenster schließt.
     /// </summary>
     private void onRecorderClicked(object sender, RoutedEventArgs e) =>
-        (Owner as MainWindow)?.ShowRecorder();
+        (Application.Current.MainWindow as MainWindow)?.ShowRecorder();
 
     /// <summary>
     /// Öffnet den Dialog "CD info" für die eingelegte Audio-CD.

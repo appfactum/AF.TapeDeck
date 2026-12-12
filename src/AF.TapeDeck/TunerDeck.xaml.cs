@@ -42,7 +42,7 @@ public partial class TunerDeck : UserControl
     public bool IsOn => viewModel is not null;
 
     /// <summary>
-    /// Schaltet den Tuner ein (zeigt den zuletzt gehörten Sender in Bereitschaft).
+    /// Schaltet den Tuner ein und spielt gleich den zuletzt gehörten Sender.
     /// </summary>
     /// <param name="player">Player, über dessen Signalkette das Radio läuft.</param>
     /// <param name="output">Ausgang des Tuners für den Recorder.</param>
@@ -61,6 +61,9 @@ public partial class TunerDeck : UserControl
         DataContext = tuner;
         Visibility = Visibility.Visible;
         PowerChanged?.Invoke(this, EventArgs.Empty);
+
+        // Wie beim echten Tuner: Einschalten bringt den zuletzt gehörten Sender zurück
+        tuner.TuneToLastStation();
     }
 
     /// <summary>

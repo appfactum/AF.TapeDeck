@@ -107,8 +107,20 @@
                         <Button Style="{StaticResource LabelButton}" Margin="2" Content="+ Files" ToolTip="{controls:SuperTip 'Add files', Text='Adds music files to the end of the cassette.', Hint='You can also drag files from Explorer directly onto the track list.'}" Click="onAddFilesClicked"/>
                         <Button Style="{StaticResource LabelButton}" Margin="2" Content="+ Folder" ToolTip="{controls:SuperTip 'Add folder', Text='Adds all music files of a folder, including its subfolders.', Hint='Supported formats: MP3, FLAC, AAC/M4A and OGG.'}" Click="onAddFolderClicked"/>
                         <Button Style="{StaticResource LabelButton}" Margin="2" Content="Load mixtape …" ToolTip="{controls:SuperTip 'Load mixtape', Text='Replaces the cassette with a saved mixtape list (*.mixtape), tape (*.tape) or M3U playlist (*.m3u, *.m3u8).', Hint='Loaded mixtapes appear on the shelf automatically.'}" Click="onLoadMixtapeClicked"/>
-                        <Button Style="{StaticResource LabelButton}" Margin="2" Content="Save mixtape …" ToolTip="{controls:SuperTip 'Save mixtape', Text='Saves the cassette as a mixtape list (*.mixtape), as an M3U playlist for other players (*.m3u8, *.m3u) or records it as a tape with all tracks (*.tape).', Hint='Choose the format under Save as type. Tracks from a tape can only be saved as a tape.'}"
-                                IsEnabled="{Binding Playlist.HasTracks}" Click="onSaveMixtapeClicked"/>
+                        <!-- Speichern bzw. Tape aufnehmen; während einer Aufnahme bricht dieselbe Notiz sie ab -->
+                        <Button Margin="2" IsEnabled="{Binding Playlist.CanToggleRecording}" Click="onSaveMixtapeClicked"
+                                ToolTip="{controls:SuperTip 'Save mixtape', Text='Saves the cassette as a mixtape list (*.mixtape), as an M3U playlist for other players (*.m3u8, *.m3u) or records it as a tape with all tracks (*.tape). With an audio CD you can also save the tracks as music files.', Hint='While a tape is being recorded, click here again to stop the recording.'}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource LabelButton}">
+                                    <Setter Property="Content" Value="Save mixtape …"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Playlist.IsRecording}" Value="True">
+                                            <Setter Property="Content" Value="■ Stop recording"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                         <Button Style="{StaticResource LabelButton}" Margin="2" Content="Find covers …" Click="onFindCoversClicked"
                                 ToolTip="{controls:SuperTip 'Find covers', Text='Looks up the cover of every music file on this cassette again and writes it into the files.', Hint='Tracks from a tape or an audio CD are left out; the album in the tags has priority.'}"/>
                         <Button Style="{StaticResource LabelButton}" Margin="2" Content="● Recorder …" Click="onRecorderClicked"
