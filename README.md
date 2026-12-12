@@ -62,6 +62,12 @@ Built with C# 14 / .NET 10 and WPF, with a custom device look throughout.
 | ![Player with green LED display and VU meter](docs/screenshot0.png) | ![Cassette window with handwritten track list](docs/screenshot1.png) |
 | **Mixtape shelf** | **Player and recorder in the rack** |
 | ![Player with the mixtape shelf below it](docs/screenshot2.png) | ![Player and stereo cassette recorder stacked](docs/screenshot3.png) |
+| **Radio tuner with 16 presets** | **Recording the radio: player, tuner and recorder** |
+| ![Player with the internet radio tuner below it, playing a station from preset 2](docs/screenshot4.png) | ![Player, tuner and recorder stacked, the recorder taping the radio](docs/screenshot5.png) |
+
+**Strip mode** – the rack folded into a slim always-on-top strip:
+
+![Strip mode: mini cassette, title, track and volume with the transport keys](docs/screenshot6.png)
 
 ## Requirements
 
