@@ -79,7 +79,9 @@ public sealed class TunerPresetViewModel : ObservableObject
 /// Radio-Tuner: Sender suchen, abspielen, in acht Speichern ablegen. Der Ton
 /// läuft über den Live-Eingang des Players (<see cref="AudioPlayer.PlayLive"/>),
 /// also durch Lautstärke, Equalizer, AUTO LEVEL und Spektrum des Decks.
-/// Der aktuelle Titel kommt aus den ICY-Metadaten des Senders.
+/// Der aktuelle Titel kommt aus den ICY-Metadaten im Strom und erscheint genau
+/// dann, wenn er zu hören ist. Den gehörten Ton und den Titel gibt der Tuner an
+/// seinen Ausgang (<see cref="RadioOutput"/>) weiter – dort nimmt der Recorder auf.
 /// <para>
 /// Bedienung wie bei einem HiFi-Tuner: Speichertaste = Sender einschalten;
 /// MEMORY und danach eine Speichertaste = aktuellen Sender dort ablegen;
@@ -88,9 +90,6 @@ public sealed class TunerPresetViewModel : ObservableObject
 /// </summary>
 public sealed class TunerViewModel : ObservableObject, IDisposable
 {
-    /// <summary>Abstand der Titelabfragen beim Sender.</summary>
-    private static readonly TimeSpan MetadataInterval = TimeSpan.FromSeconds(15);
-
     /// <summary>Takt für Instrumente und Lampen.</summary>
     private static readonly TimeSpan DisplayInterval = TimeSpan.FromMilliseconds(100);
 
@@ -103,8 +102,8 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     /// <summary>Takt für Instrumente und Lampen.</summary>
     private readonly DispatcherTimer displayTimer;
 
-    /// <summary>HTTP-Client für die Titelabfragen.</summary>
-    private readonly HttpClient metadataClient;
+    /// <summary>Ausgang für den Recorder (Ton und Titel).</summary>
+    private readonly RadioOutput output;
 
     /// <summary>Sendersuche (bei Bedarf angelegt).</summary>
     private RadioBrowserClient? searchClient;
@@ -112,8 +111,8 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     /// <summary>Laufender Empfang oder <c>null</c>.</summary>
     private RadioStream? stream;
 
-    /// <summary>Beendet die Titelabfragen des aktuellen Senders.</summary>
-    private CancellationTokenSource? metadataStop;
+    /// <summary>Bricht einen laufenden Verbindungsaufbau ab (bei erneutem Senderwechsel).</summary>
+    private CancellationTokenSource? tuneCancellation;
 
     /// <summary>True, während auf einen neuen Sender umgeschaltet wird (Meldungen des Players dabei übergehen).</summary>
     private bool isTuning;
@@ -131,14 +130,14 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     /// Erstellt den Tuner (ausgeschaltet bleibt er stumm, bis ein Sender gewählt wird).
     /// </summary>
     /// <param name="player">Player.</param>
-    public TunerViewModel(AudioPlayer player)
+    /// <param name="output">Ausgang für den Recorder.</param>
+    public TunerViewModel(AudioPlayer player, RadioOutput output)
     {
         this.player = player;
+        this.output = output;
         settings = RadioSettingsStore.Load();
         Spectrum = player.Spectrum;
-
-        metadataClient = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-        metadataClient.DefaultRequestHeaders.UserAgent.ParseAdd(RadioUserAgent.Value);
+        output.Changed += onOutputChanged;
 
         var presets = new TunerPresetViewModel[RadioSettings.PresetCount];
         for (int index = 0; index < presets.Length; index++)
@@ -243,6 +242,9 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     /// <summary>Lampe LIVE: der Sender läuft und Ton kommt an.</summary>
     public bool IsOnAir { get; private set => SetProperty(ref field, value); }
 
+    /// <summary>Lampe ● REC: der Recorder nimmt vom Tuner auf.</summary>
+    public bool IsRecording => output.IsRecording;
+
     /// <summary>Lampe BUFFER: es wird vorgepuffert (Verbindungsaufbau oder Aussetzer).</summary>
     public bool IsBuffering { get; private set => SetProperty(ref field, value); }
 
@@ -297,7 +299,8 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Schaltet einen Sender ein (aus der Suche oder einem Speicher).
+    /// Schaltet einen Sender ein (aus der Suche oder einem Speicher). Der
+    /// Verbindungsaufbau läuft im Hintergrund; ein erneuter Wechsel bricht ihn ab.
     /// </summary>
     /// <param name="station">Sender.</param>
     /// <param name="presetIndex">Speicherplatz oder -1.</param>
@@ -315,17 +318,49 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
         CurrentPresetIndex = presetIndex;
         refreshStationTexts();
         rememberLastStation();
+        _ = tuneAsync(station);
+    }
+
+    /// <summary>
+    /// Verbindet sich mit dem Sender und schaltet den Player auf ihn um.
+    /// </summary>
+    /// <param name="station">Sender.</param>
+    /// <returns>Task des Umschaltens.</returns>
+    private async Task tuneAsync(RadioStation station)
+    {
+        tuneCancellation?.Cancel();
+        tuneCancellation?.Dispose();
+        var cancellation = new CancellationTokenSource();
+        tuneCancellation = cancellation;
+        StatusText = "CONNECTING …";
+        output.Update(station.Name, isOnAir: false, currentTitle: null);
 
         RadioStream newStream;
         try
         {
-            newStream = RadioStream.Start(RadioStream.DefaultFfmpegPath, new Uri(station.StreamUrl));
+            newStream = await RadioStream.StartAsync(RadioStream.DefaultFfmpegPath, new Uri(station.StreamUrl), cancellation.Token);
         }
-        catch (Exception ex) when (ex is FileNotFoundException or ArgumentException or UriFormatException
+        catch (OperationCanceledException)
+        {
+            // Inzwischen ein anderer Sender gewählt
+            return;
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or ArgumentException or UriFormatException or HttpRequestException
                                    or InvalidOperationException or Win32Exception)
         {
-            StatusText = "NO SIGNAL";
-            MessageRequested?.Invoke("Station not available", ex.Message, DeckMessageKind.Warning);
+            if (!cancellation.IsCancellationRequested)
+            {
+                StatusText = "NO SIGNAL";
+                MessageRequested?.Invoke("Station not available", $"{station.Name} cannot be played right now.\n{ex.Message}", DeckMessageKind.Warning);
+            }
+
+            return;
+        }
+
+        // Während des Verbindens anders entschieden (anderer Sender, Tuner aus)
+        if (cancellation.IsCancellationRequested || !ReferenceEquals(CurrentStation, station))
+        {
+            newStream.Dispose();
             return;
         }
 
@@ -342,20 +377,26 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
             isTuning = false;
         }
 
-        stopMetadata();
-        oldStream?.Dispose();
+        if (oldStream is not null)
+        {
+            oldStream.Failed -= onStreamFailed;
+            oldStream.TitleChanged -= onStreamTitleChanged;
+            oldStream.Dispose();
+        }
+
         if (!started)
         {
             newStream.Dispose();
             stream = null;
             StatusText = "NO SIGNAL";
+            output.Update(string.Empty, isOnAir: false, currentTitle: null);
             return;
         }
 
         stream = newStream;
+        newStream.Tap = output.Publish;
         newStream.Failed += onStreamFailed;
-        StatusText = "CONNECTING …";
-        startMetadata(station);
+        newStream.TitleChanged += onStreamTitleChanged;
     }
 
     /// <summary>
@@ -365,6 +406,7 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     public void TurnOff()
     {
         IsMemoryArmed = false;
+        tuneCancellation?.Cancel();
         if (stream is not null && ReferenceEquals(player.Engine.LiveInput, stream))
         {
             player.StopLive();
@@ -383,8 +425,11 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
         knobSettleTimer.Stop();
         knobSettleTimer.Tick -= onKnobSettled;
         player.LiveInputChanged -= onPlayerLiveInputChanged;
+        output.Changed -= onOutputChanged;
+        tuneCancellation?.Cancel();
+        tuneCancellation?.Dispose();
+        tuneCancellation = null;
         TurnOff();
-        metadataClient.Dispose();
         searchClient?.Dispose();
     }
 
@@ -487,58 +532,25 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
         DialMarks = settings.Presets.Where(station => station is not null).Select(station => RadioDial.PositionOf(station!)).ToArray();
 
     /// <summary>
-    /// Fragt den aktuellen Titel regelmäßig beim Sender ab (bis der Sender
-    /// wechselt oder keine Titel meldet).
+    /// Ein neuer Titel ist zu hören (aus dem Wiedergabe-Thread): anzeigen und weitergeben.
     /// </summary>
-    /// <param name="station">Sender.</param>
-    private async void startMetadata(RadioStation station)
-    {
-        var stop = new CancellationTokenSource();
-        metadataStop = stop;
-        try
+    private void onStreamTitleChanged(object? sender, string? title) =>
+        displayTimer.Dispatcher.InvokeAsync(() =>
         {
-            while (!stop.IsCancellationRequested)
+            if (!ReferenceEquals(sender, stream))
             {
-                IcyMetadata? metadata = await IcyMetadataReader.ReadAsync(metadataClient, new Uri(station.StreamUrl), stop.Token);
-                if (stop.IsCancellationRequested)
-                {
-                    return;
-                }
-
-                string title = metadata?.StreamTitle ?? string.Empty;
-                player.LiveInputTitle = title;
-                if (title.Length > 0)
-                {
-                    StatusText = "♪ " + title.ToUpperInvariant();
-                }
-
-                if (metadata is { HasMetadata: false })
-                {
-                    return;
-                }
-
-                await Task.Delay(MetadataInterval, stop.Token);
+                return;
             }
-        }
-        catch (OperationCanceledException)
-        {
-            // Sender gewechselt oder Tuner aus
-        }
-        catch (UriFormatException)
-        {
-            // Ungültige Adresse (z. B. beschädigte Einstellungsdatei): ohne Titelanzeige weiter
-        }
-    }
+
+            player.LiveInputTitle = title ?? string.Empty;
+            StatusText = title is null ? "ON AIR" : "♪ " + title.ToUpperInvariant();
+            output.Update(CurrentStation?.Name ?? string.Empty, IsOnAir, title);
+        });
 
     /// <summary>
-    /// Beendet die Titelabfragen.
+    /// Zustand des Ausgangs geändert (z. B. Recorder nimmt auf): Lampe REC nachführen.
     /// </summary>
-    private void stopMetadata()
-    {
-        metadataStop?.Cancel();
-        metadataStop?.Dispose();
-        metadataStop = null;
-    }
+    private void onOutputChanged(object? sender, EventArgs e) => OnPropertyChanged(nameof(IsRecording));
 
     /// <summary>
     /// Gibt den Empfang frei und zeigt einen Zustand an.
@@ -546,10 +558,11 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     /// <param name="status">Anzeige danach.</param>
     private void releaseStream(string status)
     {
-        stopMetadata();
         if (stream is not null)
         {
             stream.Failed -= onStreamFailed;
+            stream.TitleChanged -= onStreamTitleChanged;
+            stream.Tap = null;
             stream.Dispose();
             stream = null;
             StatusText = status;
@@ -557,6 +570,7 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
 
         IsOnAir = false;
         IsBuffering = false;
+        output.Update(string.Empty, isOnAir: false, currentTitle: null);
         updatePresetLamps();
     }
 
@@ -623,6 +637,7 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
         {
             IsOnAir = onAir;
             updatePresetLamps();
+            output.Update(CurrentStation?.Name ?? string.Empty, onAir, current.CurrentTitle);
             if (onAir && StatusText.StartsWith("CONNECTING", StringComparison.Ordinal))
             {
                 StatusText = "ON AIR";

@@ -185,8 +185,24 @@ public partial class MainWindow : Window
         }
         else
         {
-            tunerUnit.SwitchOn(viewModel.Player);
+            tunerUnit.SwitchOn(viewModel.Player, viewModel.TunerOutput);
         }
+    }
+
+    /// <summary>
+    /// REC am Tuner: Recorder einschalten und das Radio aufnehmen – bzw. eine
+    /// laufende Aufnahme vom Tuner beenden.
+    /// </summary>
+    private async void onTunerRecordRequested(object? sender, EventArgs e)
+    {
+        if (recorderUnit.IsTunerRecording)
+        {
+            recorderUnit.StopTunerRecording();
+            return;
+        }
+
+        await recorderUnit.SwitchOnAsync(viewModel);
+        await recorderUnit.RecordTunerAsync();
     }
 
     /// <summary>

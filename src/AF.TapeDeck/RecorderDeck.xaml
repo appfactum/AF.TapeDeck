@@ -158,6 +158,10 @@
                 <DataTrigger Binding="{Binding IsPlayingAudio}" Value="True">
                     <Setter TargetName="Note" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
+                <DataTrigger Binding="{Binding IsTuner}" Value="True">
+                    <Setter TargetName="WindowTitleText" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="AppName" Property="Foreground" Value="{DynamicResource LedOnBrush}"/>
+                </DataTrigger>
                 <DataTrigger Binding="{Binding IsSystemMix}" Value="True">
                     <Setter TargetName="WindowTitleText" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="AppName" Property="Foreground" Value="{DynamicResource LedOnBrush}"/>
@@ -310,7 +314,7 @@
                                   ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
                                   ItemTemplate="{StaticResource SourceTemplate}" IsEnabled="{Binding CanChangeSettings}"
                                   DropDownOpened="onSourceDropDownOpened"
-                                  ToolTip="{controls:SuperTip 'Source', Text='The window whose sound is recorded – including its helper processes (e.g. the audio process of a browser).', Hint='All system sound records everything you hear.'}"/>
+                                  ToolTip="{controls:SuperTip 'Source', Text='The window whose sound is recorded – including its helper processes (e.g. the audio process of a browser).', Hint='All system sound records everything you hear. AF.TAPEDECK Tuner records the radio directly – independent of volume and equalizer.'}"/>
                     </DockPanel>
                     <TextBlock Margin="54,4,0,0" Style="{StaticResource DeviceLabel}" FontStyle="Italic" FontWeight="Normal"
                                TextWrapping="Wrap" Text="{Binding SourceHint}"

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Windows.Input;
 using System.Windows.Threading;
 using AF.TapeDeck.Core.Encoders;
+using AF.TapeDeck.Core.Radio;
 using AF.TapeDeck.Core.Recording;
 using AF.TapeDeck.Infrastructure;
 
@@ -119,6 +120,9 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
     /// <summary>True nach <see cref="DisposeAsync"/>.</summary>
     private bool isDisposed;
 
+    /// <summary>Ausgang des Radio-Tuners (Quelle "AF.TAPEDECK Tuner").</summary>
+    private readonly RadioOutput tunerOutput;
+
     /// <summary>
     /// Erstellt das ViewModel und lädt die gespeicherten Einstellungen.
     /// </summary>
@@ -128,6 +132,7 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(host);
         playlist = host.Playlist;
         deck = host.Deck;
+        tunerOutput = host.TunerOutput;
         dispatcher = Dispatcher.CurrentDispatcher;
 
         DisplaySettings settings = DisplaySettingsStore.Load();
@@ -137,7 +142,7 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         LookUpTags = settings.RecorderLookUpTags;
         preferredProcessName = settings.RecorderSourceProcessName;
 
-        recorder = new AppAudioRecorder(new TrackSplitterOptions { AutoSplit = settings.RecorderAutoSplit });
+        recorder = new AppAudioRecorder(new TrackSplitterOptions { AutoSplit = settings.RecorderAutoSplit }, tunerOutput);
         AutoSplit = settings.RecorderAutoSplit;
         recorder.TrackSaved += saved => dispatcher.InvokeAsync(() => onTrackSaved(saved));
         recorder.SaveFailed += message => dispatcher.InvokeAsync(() => showMessage("Track not saved as planned", message, DeckMessageKind.Warning));
@@ -386,6 +391,45 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
     /// <summary>True, solange noch aufgenommen oder gespeichert wird (Fenster nicht einfach schließen).</summary>
     public bool IsBusy => IsRecordingActive || recorder.PendingSaves > 0;
 
+    /// <summary>True, solange vom eigenen Radio-Tuner aufgenommen wird.</summary>
+    public bool IsTunerRecording => IsRecordingActive && recorder.Source is { IsTuner: true };
+
+    /// <summary>
+    /// Nimmt das Radio auf (Taste REC am Tuner): Quelle auf den Tuner umschalten
+    /// und die Aufnahme starten. Läuft schon eine Aufnahme, passiert nichts.
+    /// </summary>
+    /// <returns>Task, der nach dem Start der Aufnahme endet.</returns>
+    public async Task RecordTunerAsync()
+    {
+        if (IsRecordingActive || isDisposed)
+        {
+            return;
+        }
+
+        if (recorder.Source is not { IsTuner: true })
+        {
+            AudioSource tuner = Sources.FirstOrDefault(static source => source.IsTuner) ?? AudioSource.Tuner;
+            selectSourceWithoutSwitch(tuner);
+            await switchSourceAsync(tuner);
+        }
+
+        if (CanRecord)
+        {
+            startRecording();
+        }
+    }
+
+    /// <summary>
+    /// Beendet eine Aufnahme vom Tuner (zweiter Druck auf REC am Tuner).
+    /// </summary>
+    public void StopTunerRecording()
+    {
+        if (IsTunerRecording)
+        {
+            stopRecording();
+        }
+    }
+
     /// <summary>
     /// Liest die Quellen ein, wählt die zuletzt benutzte (sonst die erste mit Ton) und startet die Anzeige.
     /// </summary>
@@ -394,7 +438,7 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
     {
         SourceHint = AppAudioRecorder.CanRecordSingleApplication
             ? string.Empty
-            : "Windows 10: records all system sound – titles are read from the chosen window.";
+            : "Windows 10: records all system sound – titles are read from the chosen window. The AF.TAPEDECK Tuner is always recorded on its own.";
         displayTimer.Start();
         titleTimer.Start();
 
@@ -433,6 +477,7 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
 
         Sources.Clear();
         Sources.Add(AudioSource.SystemMix);
+        Sources.Add(AudioSource.Tuner);
         foreach (AudioSource source in windows)
         {
             Sources.Add(source);
@@ -444,6 +489,8 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         match ??= preferredProcessName is { Length: > 0 } preferred
             ? Sources.FirstOrDefault(source => source.ProcessName.Equals(preferred, StringComparison.OrdinalIgnoreCase))
             : null;
+        // Läuft das Radio, liegt der Tuner als Quelle am nächsten
+        match ??= tunerOutput.IsOnAir ? AudioSource.Tuner : null;
         match ??= Sources.FirstOrDefault(static source => source.IsPlayingAudio) ?? AudioSource.SystemMix;
 
         if (!restartCapture && current is not null && match.ProcessId == current.ProcessId && match.WindowHandle == current.WindowHandle)
@@ -469,6 +516,7 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         isDisposed = true;
+        tunerOutput.SetRecording(false);
         displayTimer.Stop();
         titleTimer.Stop();
         await recorder.DisposeAsync();
@@ -529,8 +577,8 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
             await recorder.SelectSourceAsync(source);
             preferredProcessName = source.ProcessName;
             DisplaySettingsStore.Update(settings => settings.RecorderSourceProcessName = source.ProcessName);
-            StatusText = source.IsSystemMix
-                ? "Monitoring all system sound."
+            StatusText = source.IsSystemMix ? "Monitoring all system sound."
+                : source.IsTuner ? "Monitoring the tuner – the radio is recorded directly, independent of volume and equalizer."
                 : $"Monitoring {source.ApplicationName}.";
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or PlatformNotSupportedException
@@ -560,7 +608,9 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         try
         {
             completedRecordingTime = TimeSpan.Zero;
-            string sourceName = source.IsSystemMix ? "system sound" : source.ApplicationName;
+            string sourceName = source.IsSystemMix ? "system sound"
+                : source.IsTuner ? (tunerOutput.StationName.Length > 0 ? tunerOutput.StationName : "radio")
+                : source.ApplicationName;
             recorder.StartRecording(new RecordingTarget(Folder, Format, sourceName, LookUpTags));
             if (recorder.IsCapturingSystemMix && deck.IsPlaying)
             {
@@ -670,6 +720,7 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         RecorderState state = recorder.State;
         State = state;
         IsRecordingActive = state != RecorderState.Stopped;
+        tunerOutput.SetRecording(IsTunerRecording);
         IsTapeRunning = state == RecorderState.Recording;
         IsRecLampOn = state is RecorderState.Recording or RecorderState.Waiting;
         IsPauseLampOn = state == RecorderState.Paused;
@@ -729,9 +780,18 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
     /// <returns>Task der Abfrage.</returns>
     private async Task readTitleAsync(AudioSource source)
     {
-        string windowTitle = AudioSourceCatalog.GetWindowTitle(source.WindowHandle);
-        TrackTitle? title = await mediaTitleReader.ReadAsync(source, windowTitle)
-                            ?? WindowTitleParser.Parse(windowTitle, source.ProcessName);
+        TrackTitle? title;
+        if (source.IsTuner)
+        {
+            // Tuner: Titel vom Sender, zeitgleich mit dem aufgenommenen Ton
+            title = toRadioTitle(tunerOutput.CurrentTitle);
+        }
+        else
+        {
+            string windowTitle = AudioSourceCatalog.GetWindowTitle(source.WindowHandle);
+            title = await mediaTitleReader.ReadAsync(source, windowTitle)
+                    ?? WindowTitleParser.Parse(windowTitle, source.ProcessName);
+        }
 
         if (title == lastTitle)
         {
@@ -756,6 +816,17 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         lastTitle = title;
         recorder.SetCurrentTitle(title);
         TitleText = title?.DisplayText ?? NoTitleText;
+    }
+
+    /// <summary>
+    /// Macht aus dem Titel eines Radiosenders ("Interpret - Titel") einen Titel des Recorders.
+    /// </summary>
+    /// <param name="streamTitle">Titel vom Sender oder <c>null</c>.</param>
+    /// <returns>Titel oder <c>null</c>, wenn keiner erkennbar ist.</returns>
+    private static TrackTitle? toRadioTitle(string? streamTitle)
+    {
+        TrackTitle? parsed = WindowTitleParser.Parse(streamTitle, null);
+        return parsed is null ? null : new TrackTitle(parsed.Artist, parsed.Title, TrackTitleSource.Radio);
     }
 
     /// <summary>

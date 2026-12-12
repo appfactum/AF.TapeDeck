@@ -59,6 +59,20 @@ public partial class RecorderDeck : UserControl
     /// <summary>True, solange der Recorder eingeschaltet ist – auch während des Ausschaltens, bis alles gespeichert ist.</summary>
     public bool IsOn => viewModel is not null;
 
+    /// <summary>True, solange vom Radio-Tuner aufgenommen wird.</summary>
+    public bool IsTunerRecording => viewModel?.IsTunerRecording == true;
+
+    /// <summary>
+    /// Nimmt das Radio auf (Taste REC am Tuner). Der Recorder muss eingeschaltet sein.
+    /// </summary>
+    /// <returns>Task, der nach dem Start der Aufnahme endet.</returns>
+    public Task RecordTunerAsync() => viewModel is { } recorder && switchOffTask is null ? recorder.RecordTunerAsync() : Task.CompletedTask;
+
+    /// <summary>
+    /// Beendet eine Aufnahme vom Tuner; der laufende Titel wird gespeichert.
+    /// </summary>
+    public void StopTunerRecording() => viewModel?.StopTunerRecording();
+
     /// <summary>
     /// Schaltet den Recorder ein: legt das ViewModel an, zeigt das Gerät und liest die Quellen.
     /// Ist er schon eingeschaltet, passiert nichts.

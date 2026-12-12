@@ -26,8 +26,17 @@ public sealed record AudioSource(int ProcessId, string ProcessName, string Appli
     /// <summary>Quelle "gesamter Systemton".</summary>
     public static AudioSource SystemMix { get; } = new(0, string.Empty, "All system sound", IntPtr.Zero, string.Empty, false);
 
+    /// <summary>
+    /// Quelle "Radio-Tuner von AF.TAPEDECK": Der Ton kommt direkt vom Tuner
+    /// (unabhängig von Lautstärke und Equalizer, auch unter Windows 10 nur das Radio).
+    /// </summary>
+    public static AudioSource Tuner { get; } = new(-1, "af.tapedeck.tuner", "AF.TAPEDECK Tuner", IntPtr.Zero, string.Empty, false);
+
     /// <summary>True beim gesamten Systemton.</summary>
     public bool IsSystemMix => ProcessId == 0;
+
+    /// <summary>True beim eigenen Radio-Tuner.</summary>
+    public bool IsTuner => ProcessId == -1;
 }
 
 /// <summary>

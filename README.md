@@ -42,11 +42,12 @@ Built with C# 14 / .NET 10 and WPF, with a custom device look throughout.
 - **Station dial by genre** instead of frequency (Pop, Rock, News · Talk, Jazz · Soul, Classical, Electronic, Alternative) with a red pointer that glides to the station.
 - LED display with station, **current song** (ICY metadata), genre, format and spectrum; discreet **SIGNAL** and **TUNING** meters.
 - Plays through the deck like an amplifier's input selector: volume, equalizer and AUTO LEVEL apply; **▶** on the deck returns to the cassette where it left off.
+- **Record the radio** with one key: **REC** on the tuner records straight into the recorder – independent of volume and equalizer – and splits songs exactly where the station's title changes.
 - Decoded by FFmpeg (MP3, AAC, Ogg Vorbis, Opus, HLS) with automatic reconnect and a buffer that bridges short dropouts.
 
 ### Recorder
 - A **stereo cassette recorder** that sits below the player like a second device in a hi-fi rack – switched on with the **RECORDER** key.
-- **Records the sound of any application** – a streaming app, web radio or a video in the browser. On Windows 11 only the chosen application is recorded; on Windows 10 the system sound.
+- **Records the sound of any application** – a streaming app, web radio or a video in the browser. On Windows 11 only the chosen application is recorded; on Windows 10 the system sound. The built-in tuner is always recorded directly.
 - **Splits into songs** automatically at pauses or when the source shows a new title; the pause key ends a song by hand.
 - **Track titles** from the Windows media controls (Spotify, browsers, Apple Music, TIDAL …) or the window title; fallback names like `Titel001_03_45`.
 - **AUTO TAGS:** album, album artist, year, track number, genre and cover – from the source application first, missing details from MusicBrainz and the Cover Art Archive.

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using AF.TapeDeck.Core;
+using AF.TapeDeck.Core.Radio;
 using AF.TapeDeck.ViewModels;
 
 namespace AF.TapeDeck;
@@ -14,7 +15,7 @@ namespace AF.TapeDeck;
 /// </summary>
 /// <example>
 /// <code>
-/// tunerUnit.SwitchOn(player);
+/// tunerUnit.SwitchOn(player, tunerOutput);
 /// tunerUnit.SwitchOff();
 /// </code>
 /// </example>
@@ -34,6 +35,9 @@ public partial class TunerDeck : UserControl
     /// <summary>Der Tuner wurde ein- oder ausgeschaltet (<see cref="IsOn"/> hat sich geändert).</summary>
     public event EventHandler? PowerChanged;
 
+    /// <summary>Taste REC: das Radio soll aufgenommen bzw. die Aufnahme beendet werden.</summary>
+    public event EventHandler? RecordRequested;
+
     /// <summary>True, solange der Tuner eingeschaltet ist.</summary>
     public bool IsOn => viewModel is not null;
 
@@ -41,15 +45,17 @@ public partial class TunerDeck : UserControl
     /// Schaltet den Tuner ein (zeigt den zuletzt gehörten Sender in Bereitschaft).
     /// </summary>
     /// <param name="player">Player, über dessen Signalkette das Radio läuft.</param>
-    public void SwitchOn(AudioPlayer player)
+    /// <param name="output">Ausgang des Tuners für den Recorder.</param>
+    public void SwitchOn(AudioPlayer player, RadioOutput output)
     {
         ArgumentNullException.ThrowIfNull(player);
+        ArgumentNullException.ThrowIfNull(output);
         if (viewModel is not null)
         {
             return;
         }
 
-        var tuner = new TunerViewModel(player);
+        var tuner = new TunerViewModel(player, output);
         tuner.MessageRequested += onMessageRequested;
         viewModel = tuner;
         DataContext = tuner;
@@ -81,6 +87,11 @@ public partial class TunerDeck : UserControl
     /// Netztaste des Tuners: ausschalten.
     /// </summary>
     private void onPowerClicked(object sender, RoutedEventArgs e) => SwitchOff();
+
+    /// <summary>
+    /// REC: Aufnahme des Radios anfordern (das Hauptfenster schaltet den Recorder dazu).
+    /// </summary>
+    private void onRecordClicked(object sender, RoutedEventArgs e) => RecordRequested?.Invoke(this, EventArgs.Empty);
 
     /// <summary>
     /// SEARCH …: Sendersuche öffnen.

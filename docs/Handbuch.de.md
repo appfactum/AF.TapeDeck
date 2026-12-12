@@ -321,7 +321,7 @@ Der Recorder gehört zum Player: Er läuft weiter, wenn Sie das Kassettenfenster
 ### 8.1 Aufnehmen
 
 1. Starten Sie die Wiedergabe in der anderen Anwendung.
-2. Wählen Sie unter **SOURCE** das Fenster dieser Anwendung. Ein **♪** kennzeichnet Anwendungen, die gerade Ton ausgeben. **All system sound** nimmt alles auf, was Sie hören. VU-Meter und Signalmonitor zeigen den Pegel, sobald eine Quelle gewählt ist – schon vor der Aufnahme.
+2. Wählen Sie unter **SOURCE** das Fenster dieser Anwendung. Ein **♪** kennzeichnet Anwendungen, die gerade Ton ausgeben. **All system sound** nimmt alles auf, was Sie hören. **AF.TAPEDECK Tuner** nimmt das eigene Radio auf (Abschnitt 9.4). VU-Meter und Signalmonitor zeigen den Pegel, sobald eine Quelle gewählt ist – schon vor der Aufnahme.
 3. Wählen Sie das **FORMAT** (**MP3**, **FLAC**, **AAC** oder **OGG**) und unter **SAVE TO** den Ordner (**CHANGE …**; **OPEN** zeigt ihn im Explorer). Standard ist `Musik\AF.TapeDeck Recorder`.
 4. Drücken Sie **REC** am Recorder. Die Lampe **SYNC** blinkt, bis Ton kommt; dann beginnt der erste Titel, die Spulen drehen sich, und das Zählwerk zeigt die Titelnummer (**TRK**) und die Länge.
 5. **■** beendet die Aufnahme und speichert den laufenden Titel.
@@ -357,7 +357,7 @@ Die Suche braucht einen erkannten **Interpreten und Titel**; nummerierte Titel (
 
 **Gut zu wissen:**
 
-* Den Mitschnitt **einer einzelnen Anwendung** gibt es ab **Windows 11**. Unter Windows 10 nimmt der Recorder immer den gesamten Systemton auf (ein Hinweis zeigt das an); die Titel werden trotzdem aus dem gewählten Fenster gelesen. Schalten Sie andere Anwendungen und AF.TAPEDECK selbst während der Aufnahme stumm.
+* Den Mitschnitt **einer einzelnen Anwendung** gibt es ab **Windows 11** (der eigene Tuner wird immer einzeln aufgenommen). Unter Windows 10 nimmt der Recorder immer den gesamten Systemton auf (ein Hinweis zeigt das an); die Titel werden trotzdem aus dem gewählten Fenster gelesen. Schalten Sie andere Anwendungen und AF.TAPEDECK selbst während der Aufnahme stumm.
 * Unter Windows 11 spielt die Lautstärke der Quellanwendung für den Aufnahmepegel keine Rolle – der Pegel kommt direkt aus der Anwendung. 0 VU auf den Instrumenten entspricht −12 dBFS; die rote LED **PEAK** leuchtet bei Vollaussteuerung.
 * Wird die Quellanwendung während der Aufnahme beendet, hält der Recorder an und speichert den letzten Titel.
 * Schalten Sie den Recorder aus oder beenden Sie den Player, wird eine laufende Aufnahme beendet; der Recorder bleibt sichtbar (Lampe **SAVE**), bis die letzten Titel gespeichert sind.
@@ -379,8 +379,8 @@ Der Ton läuft durch den Player wie bei einem Verstärker mit Eingangswahlschalt
 | --- | --- |
 | Oben links | Netztaste (⏻) – schaltet den Tuner aus |
 | Links | Die Instrumente **SIGNAL** (Füllstand des Empfangspuffers) und **TUNING** (pendelt beim Verbinden, steht in der Mitte, sobald der Sender empfangen wird); darunter **SEARCH …** und **MEMORY** |
-| Mitte | LED-Display mit den Lampen **● LIVE**, **STEREO**, **BUFFER** und **MEMORY**, dem Speicherplatz (z. B. **P3**), Sendername, laufendem Titel, Spektrum sowie Genre, Format und Land; darunter die **Senderskala** |
-| Rechts | Drehknopf **TUNING** mit Kanalanzeige (z. B. `CH 03/08`) |
+| Mitte | LED-Display mit den Lampen **● LIVE**, **STEREO**, **BUFFER**, **MEMORY** und **● REC**, dem Speicherplatz (z. B. **P3**), Sendername, laufendem Titel, Spektrum sowie Genre, Format und Land; darunter die **Senderskala** |
+| Rechts | Drehknopf **TUNING** mit Kanalanzeige (z. B. `CH 03/08`), darunter **REC** (Radio aufnehmen) |
 | Unten | Die Senderspeicher **1–8** mit den Namen der gespeicherten Sender |
 
 ### 9.1 Sender suchen und hören
@@ -402,10 +402,21 @@ Die Suche bleibt geöffnet, solange Sie möchten – so können Sie in Ruhe durc
 
 Statt Frequenzen trägt die Skala Genre-Bereiche: **POP**, **ROCK**, **NEWS · TALK**, **JAZZ · SOUL**, **CLASSICAL**, **ELECTRONIC** und **ALTERNATIVE**. Die Punkte sind Ihre gespeicherten Sender; der rote Zeiger fährt beim Umschalten zum gehörten Sender. Die Einordnung ergibt sich aus den Schlagwörtern des Senders; Sender ohne passendes Schlagwort stehen bei ALTERNATIVE.
 
+### 9.4 Radio aufnehmen
+
+**REC** am Tuner schaltet den Recorder ein und nimmt sofort das Radio auf; die LED in der Taste und die Lampe **● REC** im Display leuchten. Erneutes Drücken beendet die Aufnahme und speichert den laufenden Titel. Im Recorder können Sie dasselbe auch von Hand einstellen: Quelle **AF.TAPEDECK Tuner**, dann **● REC**.
+
+- Aufgenommen wird der Ton direkt vom Tuner – unabhängig von **VOLUME**, **EQUALIZER** und **AUTO LEVEL** und auch unter Windows 10 nur das Radio, ohne andere Geräusche des PCs.
+- **Titelnamen** kommen vom Sender. Mit **SPLIT ON NEW TITLE** wird jeder Song eine eigene Datei, benannt nach Interpret und Titel; mit **AUTO TAGS** kommen Album, Jahr und Cover dazu (Abschnitt 8.4). Der Tuner ordnet jeden Titelwechsel genau der Stelle im Ton zu, an der er zu hören ist; wie gut das zum Song passt, hängt davon ab, wie pünktlich der Sender den Titel meldet.
+- Sender ohne Titelangaben nimmt der Recorder ebenfalls auf; die Dateien heißen dann `Titel001_…`, und **SPLIT AT PAUSES** oder die Pausentaste trennen die Songs.
+- Wechseln Sie während der Aufnahme den Sender, läuft die Aufnahme weiter. Übernimmt die Kassette am Player, pausiert der Mitschnitt, bis das Radio wieder läuft.
+
+> **Bitte beachten Sie das Urheberrecht.** Mitschnitte von Radiosendungen sind in der Regel nur für den privaten Gebrauch erlaubt.
+
 **Gut zu wissen:**
 
 - Der Tuner braucht eine Internetverbindung. Die Senderliste stammt aus der freien Datenbank [radio-browser.info](https://www.radio-browser.info); dorthin geht nur Ihr Suchbegriff. Beim Hören verbindet sich AF.TAPEDECK direkt mit dem Server des Senders.
-- Den laufenden Titel liefern die Sender selbst; nicht jeder Sender sendet ihn. Er wird alle 15 Sekunden abgefragt.
+- Den laufenden Titel liefern die Sender selbst; nicht jeder Sender sendet ihn. Er erscheint, sobald der neue Song zu hören ist.
 - Bricht die Verbindung kurz ab, verbindet sich der Tuner selbst neu; der Puffer überbrückt kleine Aussetzer. Ist ein Sender nicht erreichbar, erscheint **NO SIGNAL** mit einer Meldung, und der Player kehrt zur Kassette zurück.
 - Wählen Sie am Player einen Titel (Doppelklick, Musikkalender, ⏮/⏭), übernimmt die Kassette; der Tuner geht in Bereitschaft.
 - Den Ton dekodiert ffmpeg, das mit AF.TAPEDECK installiert wird – MP3, AAC, Ogg Vorbis, Opus und HLS-Ströme.
@@ -479,4 +490,5 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Song beenden / neuen beginnen | Pausentaste **❚❚** im Recorder |
 | Radio hören | **TUNER** → **SEARCH …** → Doppelklick auf einen Sender |
 | Sender speichern | **MEMORY** → Speichertaste **1–8** |
+| Radio aufnehmen | **REC** am Tuner (erneut drücken beendet) |
 | Zurück zur Kassette | **▶** am Player |

@@ -268,7 +268,7 @@
 
     <!-- Weiteres Gerät im Rack: der Radio-Tuner (ausgeschaltet = nicht im Rack) -->
     <local:TunerDeck x:Name="tunerUnit" Margin="0,6,0,0" Visibility="Collapsed"
-                     PowerChanged="onTunerPowerChanged"/>
+                     PowerChanged="onTunerPowerChanged" RecordRequested="onTunerRecordRequested"/>
 
     <!-- Weiteres Gerät im Rack: der Kassettenrecorder (ausgeschaltet = nicht im Rack) -->
     <local:RecorderDeck x:Name="recorderUnit" Margin="0,6,0,0" Visibility="Collapsed"

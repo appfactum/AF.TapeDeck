@@ -11,7 +11,10 @@ public enum TrackTitleSource
     MediaSession,
 
     /// <summary>Aus dem Fenstertitel abgeleitet (Schätzung).</summary>
-    WindowTitle
+    WindowTitle,
+
+    /// <summary>Vom Radiosender gemeldet (ICY-Metadaten des eigenen Tuners).</summary>
+    Radio
 }
 
 /// <summary>

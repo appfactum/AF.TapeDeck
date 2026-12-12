@@ -1,5 +1,6 @@
 using AF.TapeDeck.Core;
 using AF.TapeDeck.Core.Analysis;
+using AF.TapeDeck.Core.Radio;
 
 namespace AF.TapeDeck.ViewModels;
 
@@ -36,6 +37,9 @@ public sealed class MainViewModel : ICassetteHost
 
     /// <summary>Player-API (z. B. für den Radio-Tuner, der den Live-Eingang nutzt).</summary>
     public AudioPlayer Player { get; }
+
+    /// <summary>Ausgang des Radio-Tuners für den Recorder (lebt so lange wie der Player).</summary>
+    public RadioOutput TunerOutput { get; } = new();
 
     /// <summary>Kassette (Playlist).</summary>
     public PlaylistViewModel Playlist { get; }

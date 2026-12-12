@@ -319,7 +319,7 @@ The recorder belongs to the player: it keeps running when you close the cassette
 ### 8.1 Recording
 
 1. Start playback in the other application.
-2. Choose the **SOURCE**: the window of that application. A **♪** marks applications that are playing sound right now. **All system sound** records everything you hear. The VU meters and the signal monitor show the level as soon as a source is chosen – before you record.
+2. Choose the **SOURCE**: the window of that application. A **♪** marks applications that are playing sound right now; **AF.TAPEDECK Tuner** records the built-in radio (section 9.4). **All system sound** records everything you hear. The VU meters and the signal monitor show the level as soon as a source is chosen – before you record.
 3. Choose the **FORMAT** (**MP3**, **FLAC**, **AAC** or **OGG**) and the folder under **SAVE TO** (**CHANGE …**; **OPEN** shows the folder in Explorer). The default is `Music\AF.TapeDeck Recorder`.
 4. Press **REC** on the recorder. The **SYNC** lamp flashes until sound arrives; then the first track starts, the reels turn and the counter shows the track number (**TRK**) and its length.
 5. **■** stops the recording and saves the current track.
@@ -355,7 +355,7 @@ The search needs a recognised **artist and title**; numbered tracks (`Titel001_�
 
 **Good to know:**
 
-* Recording a **single application** needs **Windows 11**. On Windows 10 the recorder always records the whole system sound (a note says so); the titles are still read from the chosen window. Mute other applications and AF.TAPEDECK itself while recording.
+* Recording a **single application** needs **Windows 11** (the built-in tuner is always recorded on its own). On Windows 10 the recorder always records the whole system sound (a note says so); the titles are still read from the chosen window. Mute other applications and AF.TAPEDECK itself while recording.
 * The volume of the source application does not matter for the recording level in Windows 11 – the level comes straight from the application. 0 VU on the meters corresponds to −12 dBFS; the red **PEAK** LED lights when the signal reaches full scale.
 * If the source application is closed during a recording, the recorder stops and saves the last track.
 * Switching the recorder off or closing the player stops a running recording; the recorder stays visible (lamp **SAVE**) until the last tracks are saved.
@@ -377,8 +377,8 @@ The sound runs through the player like an amplifier with an input selector: **VO
 | --- | --- |
 | Top left | Power key (⏻) – switches the tuner off |
 | Left | The meters **SIGNAL** (fill level of the receive buffer) and **TUNING** (swings while connecting, stands in the middle as soon as the station is received); below them **SEARCH …** and **MEMORY** |
-| Middle | LED display with the lamps **● LIVE**, **STEREO**, **BUFFER** and **MEMORY**, the preset (e.g. **P3**), station name, current song, spectrum as well as genre, format and country; below it the **station dial** |
-| Right | **TUNING** knob with channel display (e.g. `CH 03/08`) |
+| Middle | LED display with the lamps **● LIVE**, **STEREO**, **BUFFER**, **MEMORY** and **● REC**, the preset (e.g. **P3**), station name, current song, spectrum as well as genre, format and country; below it the **station dial** |
+| Right | **TUNING** knob with channel display (e.g. `CH 03/08`), below it **REC** (record the radio) |
 | Bottom | The presets **1–8** with the names of the stored stations |
 
 ### 9.1 Finding and listening to stations
@@ -400,10 +400,21 @@ The search stays open as long as you like – so you can browse through the stat
 
 Instead of frequencies, the dial carries genre ranges: **POP**, **ROCK**, **NEWS · TALK**, **JAZZ · SOUL**, **CLASSICAL**, **ELECTRONIC** and **ALTERNATIVE**. The dots are your stored stations; the red pointer moves to the station you are listening to. The placement follows the station's tags; stations without a matching tag stand at ALTERNATIVE.
 
+### 9.4 Recording the radio
+
+**REC** on the tuner switches on the recorder and starts recording the radio right away; the LED in the key and the **● REC** lamp in the display light up. Press it again to stop; the current track is saved. You can set up the same by hand in the recorder: source **AF.TAPEDECK Tuner**, then **● REC**.
+
+- The sound is recorded directly from the tuner – independent of **VOLUME**, **EQUALIZER** and **AUTO LEVEL**, and even on Windows 10 only the radio, without other sounds of the PC.
+- **Track names** come from the station. With **SPLIT ON NEW TITLE** every song becomes its own file, named after artist and title; with **AUTO TAGS** album, year and cover are added (section 8.4). The tuner assigns every title change to exactly the point in the sound where it can be heard; how well that matches the song depends on how punctually the station announces the title.
+- Stations without song information are recorded too; the files are then named `Titel001_…`, and **SPLIT AT PAUSES** or the pause key separate the songs.
+- If you change the station while recording, the recording continues. If the cassette on the player takes over, the recording pauses until the radio plays again.
+
+> **Please respect copyright.** Recordings of radio broadcasts are usually permitted for private use only.
+
 **Good to know:**
 
 - The tuner needs an internet connection. The station list comes from the free database [radio-browser.info](https://www.radio-browser.info); only your search term is sent there. While you listen, AF.TAPEDECK connects directly to the station's server.
-- The current song is supplied by the stations themselves; not every station sends it. It is queried every 15 seconds.
+- The current song is supplied by the stations themselves; not every station sends it. It appears as soon as the new song can be heard.
 - If the connection drops briefly, the tuner reconnects by itself; the buffer bridges short gaps. If a station cannot be reached, **NO SIGNAL** appears with a message, and the player returns to the cassette.
 - If you choose a track on the player (double-click, music calendar, ⏮/⏭), the cassette takes over; the tuner goes on standby.
 - The sound is decoded by ffmpeg, which is installed with AF.TAPEDECK – MP3, AAC, Ogg Vorbis, Opus and HLS streams.
@@ -477,4 +488,5 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | End a song / start a new one | Pause key **❚❚** in the recorder |
 | Listen to the radio | **TUNER** → **SEARCH …** → double-click a station |
 | Store a station | **MEMORY** → preset key **1–8** |
+| Record the radio | **REC** on the tuner (press again to stop) |
 | Back to the cassette | **▶** on the player |

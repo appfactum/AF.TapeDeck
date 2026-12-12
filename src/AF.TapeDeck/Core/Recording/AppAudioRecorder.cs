@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Threading.Channels;
+using AF.TapeDeck.Core.Radio;
 
 namespace AF.TapeDeck.Core.Recording;
 
@@ -53,7 +54,10 @@ public sealed class AppAudioRecorder : IAsyncDisposable
     private readonly Task processing;
 
     /// <summary>Laufender Mitschnitt (oder <c>null</c>).</summary>
-    private AudioCaptureSession? capture;
+    private IAudioCapture? capture;
+
+    /// <summary>Ausgang des eigenen Radio-Tuners (Quelle <see cref="AudioSource.Tuner"/>) oder <c>null</c>.</summary>
+    private readonly RadioOutput? tunerOutput;
 
     /// <summary>Ziel der laufenden Aufnahme.</summary>
     private RecordingTarget? target;
@@ -68,8 +72,10 @@ public sealed class AppAudioRecorder : IAsyncDisposable
     /// Erstellt den Recorder (noch ohne Quelle).
     /// </summary>
     /// <param name="options">Einstellungen der Titeltrennung (optional).</param>
-    public AppAudioRecorder(TrackSplitterOptions? options = null)
+    /// <param name="tunerOutput">Ausgang des Radio-Tuners für die Quelle <see cref="AudioSource.Tuner"/> (optional).</param>
+    public AppAudioRecorder(TrackSplitterOptions? options = null, RadioOutput? tunerOutput = null)
     {
+        this.tunerOutput = tunerOutput;
         Monitor = new SignalMonitor(AudioCaptureSession.Format.SampleRate);
         splitter = new TrackSplitter(
             new WaveTrackStorage(AudioCaptureSession.Format, onTrackCompleted),
@@ -198,10 +204,19 @@ public sealed class AppAudioRecorder : IAsyncDisposable
             Source = null;
             currentTitle = null;
 
-            bool useSystemMix = source.IsSystemMix || !CanRecordSingleApplication;
-            AudioCaptureSession session = useSystemMix
-                ? await Task.Run(() => AudioCaptureSession.StartSystemMix(onCaptured, onCaptureFailed)).ConfigureAwait(false)
-                : await AudioCaptureSession.StartProcessAsync(source.ProcessId, onCaptured, onCaptureFailed).ConfigureAwait(false);
+            // Tuner: direkt am Ausgang des eigenen Tuners anschließen (kein Windows-Mitschnitt)
+            bool useSystemMix = !source.IsTuner && (source.IsSystemMix || !CanRecordSingleApplication);
+            IAudioCapture session;
+            if (source.IsTuner)
+            {
+                session = (tunerOutput ?? throw new InvalidOperationException("The tuner is not available.")).Connect(onCaptured);
+            }
+            else
+            {
+                session = useSystemMix
+                    ? await Task.Run(() => AudioCaptureSession.StartSystemMix(onCaptured, onCaptureFailed)).ConfigureAwait(false)
+                    : await AudioCaptureSession.StartProcessAsync(source.ProcessId, onCaptured, onCaptureFailed).ConfigureAwait(false);
+            }
 
             // Während des Startens beendet: den neuen Mitschnitt gleich wieder schließen
             if (isDisposed)
@@ -430,7 +445,7 @@ public sealed class AppAudioRecorder : IAsyncDisposable
     /// </summary>
     private void stopCapture()
     {
-        AudioCaptureSession? session = Interlocked.Exchange(ref capture, null);
+        IAudioCapture? session = Interlocked.Exchange(ref capture, null);
         if (session is not null)
         {
             session.Failed -= onCaptureFailed;

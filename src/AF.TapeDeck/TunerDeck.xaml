@@ -5,7 +5,8 @@
       links   zwei dezente Instrumente SIGNAL und TUNING, darunter SEARCH … und MEMORY
       Mitte   LED-Display (Lampen, Speicher, Sender, Titel, Spektrum, Genre/Format/Land),
               darunter die Senderskala mit Genre-Bereichen und rotem Zeiger
-      rechts  TUNING-Drehknopf (blättert durch die Speicher) mit Kanalanzeige
+      rechts  TUNING-Drehknopf (blättert durch die Speicher) mit Kanalanzeige, darunter REC
+              (nimmt das Radio mit dem Recorder auf)
     Unten die acht Senderspeicher. Die Netztaste schaltet den Tuner aus.
 -->
 <UserControl x:Class="AF.TapeDeck.TunerDeck"
@@ -122,7 +123,8 @@
                                     <TextBlock Style="{StaticResource StatusLamp}" Text="● LIVE" IsEnabled="{Binding IsOnAir}"/>
                                     <TextBlock Style="{StaticResource StatusLamp}" Text="STEREO" IsEnabled="{Binding IsOnAir}"/>
                                     <TextBlock Style="{StaticResource StatusLamp}" Text="{Binding BufferText}" IsEnabled="{Binding IsBuffering}"/>
-                                    <TextBlock Style="{StaticResource StatusLamp}" Margin="0" Text="MEMORY" IsEnabled="{Binding IsMemoryLampOn}"/>
+                                    <TextBlock Style="{StaticResource StatusLamp}" Text="MEMORY" IsEnabled="{Binding IsMemoryLampOn}"/>
+                                    <TextBlock Style="{StaticResource StatusLamp}" Margin="0" Text="● REC" IsEnabled="{Binding IsRecording}"/>
                                 </StackPanel>
                             </DockPanel>
 
@@ -161,6 +163,10 @@
                     <Border Style="{StaticResource LedWindow}" Padding="8,2" Width="92" HorizontalAlignment="Center">
                         <TextBlock Style="{StaticResource LedText}" FontSize="13" HorizontalAlignment="Center" Text="{Binding ChannelText}"/>
                     </Border>
+                    <!-- Aufnahme des Radios mit dem Recorder (die LED leuchtet während der Aufnahme) -->
+                    <Button Style="{StaticResource RecordKey}" Width="92" Margin="0,22,0,0" HorizontalAlignment="Center"
+                            Content="REC" Tag="{Binding IsRecording}" Click="onRecordClicked"
+                            ToolTip="{controls:SuperTip 'Record the radio', Text='Switches on the recorder and records the radio directly from the tuner – independent of volume and equalizer. Press again to stop.', Hint='With SPLIT ON NEW TITLE in the recorder, every song becomes its own file, named after the title the station sends.'}"/>
                 </StackPanel>
             </Grid>
         </DockPanel>

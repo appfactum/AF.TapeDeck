@@ -1,3 +1,5 @@
+using AF.TapeDeck.Core.Radio;
+
 namespace AF.TapeDeck.ViewModels;
 
 /// <summary>
@@ -13,4 +15,7 @@ public interface ICassetteHost
 
     /// <summary>Playlist (Titelliste auf dem Etikett).</summary>
     PlaylistViewModel Playlist { get; }
+
+    /// <summary>Ausgang des Radio-Tuners (Quelle des Recorders "AF.TAPEDECK Tuner").</summary>
+    RadioOutput TunerOutput { get; }
 }

@@ -32,7 +32,7 @@ public delegate void CaptureDataHandler(ReadOnlySpan<byte> pcm);
 /// capture.Failed += (_, error) => Console.WriteLine(error.Message);
 /// </code>
 /// </example>
-public sealed class AudioCaptureSession : IDisposable
+public sealed class AudioCaptureSession : IAudioCapture
 {
     /// <summary>Puffergröße der Audio-Engine (1 s, in 100-ns-Einheiten) – fängt Aussetzer des Threads ab; die Latenz spielt beim Aufnehmen keine Rolle.</summary>
     private const long BufferDuration = 10_000_000;
