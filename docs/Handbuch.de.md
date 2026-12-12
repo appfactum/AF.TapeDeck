@@ -33,6 +33,7 @@ Die Frontplatte von links nach rechts:
 | Bereich | Inhalt |
 |---|---|
 | Oben links | Netztaste (⏻) – beendet den Player |
+| Oben rechts | **WALKMAN** – kleiner Mini-Player statt des Racks (Abschnitt 4.8) |
 | Links | Kassettenfach, Tasten **⏏** (EJECT), **MIXTAPES**, **TUNER** und **RECORDER** |
 | Mitte | LED-Display, darunter die Laufwerkstasten und **REC** |
 | Rechts | Drehregler **VOLUME** und **EQUALIZER** mit ihren Anzeigen; darunter vier Funktionstasten mit Symbolen in zwei Reihen: ▮▯ AUTO LEVEL (ungleiche Pegelbalken werden gleich hoch) und 🔀 RANDOM, 🔂 REPEAT und 🔁 AUTO REVERSE |
@@ -161,6 +162,17 @@ Die gewählte Position wird unter dem Regler angezeigt.
 ### 4.7 AUTO LEVEL
 
 AUTO LEVEL gleicht die Lautstärke unterschiedlicher Titel in Echtzeit an: Leise Titel werden angehoben, laute abgesenkt. Die Taste mit dem Pegelbalken-Symbol (ungleiche Balken → gleich hohe Balken) sitzt direkt unter der Lautstärkeanzeige (oben links im Tastenblock) und schaltet die Funktion ein und aus; der LED-Balken in der Taste leuchtet, solange sie aktiv ist. Zu Beginn eines Titels kann es ein bis zwei Sekunden dauern, bis sich der Pegel eingependelt hat.
+
+### 4.8 Walkman-Modus
+
+Brauchen Sie den Platz auf dem Bildschirm, macht **WALKMAN** (oben rechts neben dem Schriftzug, oder Strg+M) aus dem Rack einen kleinen tragbaren Kassettenspieler. Das Rack verschwindet; Wiedergabe, Radio und eine laufende Aufnahme gehen ohne Unterbrechung weiter.
+
+- **Gerät:** Kassettenfenster mit drehenden Spulen, an der Oberkante die Tasten **⏮**, **▶/⏸**, **⏭**, **⏹** und **⏏**, an der Seite das Lautstärkerad (**VOL**, Stufe 0–10) und darunter eine LED-Leiste mit Titelnummer, Titel, Zeit und den Lampen **▶ PLAY**, **AUTO REV**, **RANDOM** und **AUTO LEVEL**. Die gedrückte PLAY-Taste bleibt eingerastet.
+- **Leiste:** **STRIP** klappt den Walkman zu einer schmalen Leiste zusammen – Mini-Kassette, Titel, Titelnummer, Zeit und Lautstärke sowie **⏮**, **▶/⏸** und **⏭**. **▣** klappt sie wieder auf. Ein Doppelklick auf eine freie Stelle wechselt ebenfalls zwischen Gerät und Leiste.
+- **ON TOP** hält den Walkman über allen anderen Fenstern.
+- **⤢ DECK**, Strg+M oder Alt+F4 bringen das große Deck zurück.
+
+Den Walkman verschieben Sie, indem Sie eine freie Stelle ziehen. Ein Klick auf die Kassette (oder **⏏**) öffnet das Kassettenfenster, und Dateien lassen sich wie beim Deck auf den Walkman ziehen. Läuft das Radio, zeigt die LED-Leiste **TUNER** und den Sender; **▶/⏸** schaltet dann zurück zur Kassette. Form, **ON TOP** und Position merkt sich AF.TAPEDECK; beim ersten Mal erscheint der Walkman unten rechts über der Taskleiste.
 
 ---
 
@@ -438,7 +450,7 @@ Beide Einstellungen werden gespeichert und beim nächsten Start wiederhergestell
 | Mixtape-Regal | `%AppData%\AF.TapeDeck\mixtapes.json` | Pfade aller Mixtapes und Tapes im Regal |
 | Radio-Tuner | `%AppData%\AF.TapeDeck\radio.json` | Senderspeicher 1–8 und zuletzt gehörter Sender |
 | Fehlerprotokoll | `%LocalAppData%\AF.TapeDeck\error.log` | Unerwartete Fehler (für die Fehlersuche) |
-| Anzeige-Einstellungen | `%AppData%\AF.TapeDeck\display.json` | LED-Farbe, Pegelanzeige und Recorder-Einstellungen (Quelle, Format, Ordner, Trennung) |
+| Anzeige-Einstellungen | `%AppData%\AF.TapeDeck\display.json` | LED-Farbe, Pegelanzeige, Recorder-Einstellungen (Quelle, Format, Ordner, Trennung) und Walkman (Form, ON TOP, Position) |
 | Fortsetzen | `%AppData%\AF.TapeDeck\session.json` | Letzte Kassette, Titel, Bandposition und Klangeinstellungen |
 | CD-Informationen | `%AppData%\AF.TapeDeck\cdinfo.json` | Interpret, Album und Titelnamen von Audio-CDs (gefunden oder von Hand eingegeben) |
 | Aufgenommene Tapes | `%AppData%\Music` (Standard) | Ihre `.tape`-Dateien |
@@ -466,7 +478,7 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Die Sendersuche meldet, die Datenbank sei nicht erreichbar | Prüfen Sie die Internetverbindung. radio-browser.info ist gelegentlich kurz überlastet – einfach später erneut suchen. |
 | Kein Titel im Display des Tuners | Der Sender liefert keine Titelinformationen. |
 | „ffmpeg was not found“ | AF.TAPEDECK neu installieren – ffmpeg gehört zum Setup. |
-| Der Player ist nicht mehr zu sehen | Klicken Sie auf sein Symbol in der Taskleiste. Wurde er aus dem Bildschirm geschoben, beenden Sie ihn mit Alt+F4 (nach einem Klick auf das Taskleistensymbol) und starten Sie ihn neu – er öffnet sich immer in der Bildschirmmitte. |
+| Der Player ist nicht mehr zu sehen | Läuft der Walkman-Modus, ist das Rack ausgeblendet: **⤢ DECK** am Walkman oder Strg+M bringt es zurück. Sonst klicken Sie auf sein Symbol in der Taskleiste. Wurde er aus dem Bildschirm geschoben, beenden Sie ihn mit Alt+F4 (nach einem Klick auf das Taskleistensymbol) und starten Sie ihn neu – er öffnet sich immer in der Bildschirmmitte. |
 
 ---
 
@@ -492,3 +504,5 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Sender speichern | **MEMORY** → Speichertaste **1–8** |
 | Radio aufnehmen | **REC** am Tuner (erneut drücken beendet) |
 | Zurück zur Kassette | **▶** am Player |
+| Walkman-Modus ein/aus | **WALKMAN** bzw. **⤢ DECK** oder Strg+M |
+| Walkman als Leiste | **STRIP** bzw. **▣** oder Doppelklick auf eine freie Stelle |

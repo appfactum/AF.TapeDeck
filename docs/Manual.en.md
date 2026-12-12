@@ -31,6 +31,7 @@ The front panel, from left to right:
 | Area | Contents |
 |---|---|
 | Top left | Power key (⏻) – quits the player |
+| Top right | **WALKMAN** – a small mini player instead of the rack (section 4.8) |
 | Left | Cassette compartment, **⏏** (EJECT), **MIXTAPES**, **TUNER** and **RECORDER** keys |
 | Centre | LED display, below it the transport keys and **REC** |
 | Right | **VOLUME** and **EQUALIZER** knobs with their displays; below them four function keys with symbols in two rows: ▮▯ AUTO LEVEL (uneven level bars becoming even) and 🔀 RANDOM, 🔂 REPEAT and 🔁 AUTO REVERSE |
@@ -159,6 +160,17 @@ The selected position is shown below the knob.
 ### 4.7 AUTO LEVEL
 
 AUTO LEVEL evens out the volume of different songs in real time: quiet songs are raised, loud ones lowered. The key with the level-bar symbol (uneven bars → even bars) sits directly below the volume display (top left in the key block) and switches the function on and off; the LED bar in the key is lit while it is active. It may take one or two seconds at the start of a song until the level has settled.
+
+### 4.8 Walkman mode
+
+If you need the space on your screen, **WALKMAN** (top right next to the brand name, or Ctrl+M) turns the rack into a small portable cassette player. The rack disappears; playback, the radio and a running recording carry on without interruption.
+
+- **Device:** cassette window with turning reels, the keys **⏮**, **▶/⏸**, **⏭**, **⏹** and **⏏** along the top edge, the volume wheel on the side (**VOL**, level 0–10) and below an LED bar with track number, title, time and the lamps **▶ PLAY**, **AUTO REV**, **RANDOM** and **AUTO LEVEL**. The play key stays latched down while playing.
+- **Strip:** **STRIP** folds the walkman into a slim strip – mini cassette, title, track number, time and volume plus **⏮**, **▶/⏸** and **⏭**. **▣** unfolds it again. Double-clicking a free spot also switches between device and strip.
+- **ON TOP** keeps the walkman above all other windows.
+- **⤢ DECK**, Ctrl+M or Alt+F4 bring the full deck back.
+
+Move the walkman by dragging a free spot. Clicking the cassette (or **⏏**) opens the cassette window, and files can be dropped onto the walkman just like onto the deck. While the radio plays, the LED bar shows **TUNER** and the station; **▶/⏸** then switches back to the cassette. AF.TAPEDECK remembers the form, **ON TOP** and the position; the first time, the walkman appears at the bottom right above the taskbar.
 
 ---
 
@@ -436,7 +448,7 @@ Both settings are saved and restored the next time the player starts.
 | Mixtape shelf | `%AppData%\AF.TapeDeck\mixtapes.json` | Paths of all mixtapes and tapes on the shelf |
 | Radio tuner | `%AppData%\AF.TapeDeck\radio.json` | Presets 1–8 and the last station |
 | Error log | `%LocalAppData%\AF.TapeDeck\error.log` | Unexpected errors (for troubleshooting) |
-| Display settings | `%AppData%\AF.TapeDeck\display.json` | LED colour, level display and recorder settings (source, format, folder, splitting) |
+| Display settings | `%AppData%\AF.TapeDeck\display.json` | LED colour, level display, recorder settings (source, format, folder, splitting) and walkman (form, ON TOP, position) |
 | Resume | `%AppData%\AF.TapeDeck\session.json` | Last cassette, track, tape position and sound settings |
 | CD information | `%AppData%\AF.TapeDeck\cdinfo.json` | Artist, album and track titles of audio CDs (found or entered by hand) |
 | Recorded tapes | `%AppData%\Music` (default) | Your `.tape` files |
@@ -464,7 +476,7 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | The station search reports that the database cannot be reached | Check the internet connection. radio-browser.info is occasionally overloaded for a short time – simply search again later. |
 | No song title in the tuner display | The station does not send song information. |
 | “ffmpeg was not found” | Reinstall AF.TAPEDECK – ffmpeg is part of the setup. |
-| The player is no longer visible | Click its icon in the taskbar. If it has been moved off the screen, quit it with Alt+F4 (after clicking the taskbar icon) and start it again – it always opens in the centre of the screen. |
+| The player is no longer visible | In walkman mode the rack is hidden: **⤢ DECK** on the walkman or Ctrl+M brings it back. Otherwise click its icon in the taskbar. If it has been moved off the screen, quit it with Alt+F4 (after clicking the taskbar icon) and start it again – it always opens in the centre of the screen. |
 
 ---
 
@@ -490,3 +502,5 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | Store a station | **MEMORY** → preset key **1–8** |
 | Record the radio | **REC** on the tuner (press again to stop) |
 | Back to the cassette | **▶** on the player |
+| Walkman mode on/off | **WALKMAN** or **⤢ DECK**, or Ctrl+M |
+| Walkman as a strip | **STRIP** or **▣**, or double-click a free spot |

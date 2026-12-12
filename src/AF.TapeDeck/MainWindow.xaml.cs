@@ -21,6 +21,9 @@ public partial class MainWindow : Window
     /// <summary>Geöffnetes Kassettenfenster (oder <c>null</c>).</summary>
     private CassetteWindow? cassetteWindow;
 
+    /// <summary>Walkman-Modus (Mini-Player) oder <c>null</c>, solange das Deck angezeigt wird.</summary>
+    private WalkmanWindow? walkmanWindow;
+
     /// <summary>Meldet eingelegte und entnommene Datenträger (Audio-CDs).</summary>
     private MediaChangeWatcher? mediaWatcher;
 
@@ -63,6 +66,13 @@ public partial class MainWindow : Window
     /// </summary>
     public void BringToFront()
     {
+        // Im Walkman-Modus kommt der Walkman nach vorn, nicht das versteckte Rack
+        if (walkmanWindow is not null)
+        {
+            walkmanWindow.Activate();
+            return;
+        }
+
         if (WindowState == WindowState.Minimized)
         {
             WindowState = WindowState.Normal;
@@ -83,6 +93,8 @@ public partial class MainWindow : Window
     /// </summary>
     public async void ShowRecorder()
     {
+        // Der Recorder steht im Rack: aus dem Walkman-Modus zurück zum Deck
+        showDeck();
         BringToFront();
         await recorderUnit.SwitchOnAsync(viewModel);
     }
@@ -94,6 +106,10 @@ public partial class MainWindow : Window
     /// <param name="e">Ereignisdaten.</param>
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
+        // Walkman schließen (merkt sich Form und Position)
+        walkmanWindow?.CloseForShutdown();
+        walkmanWindow = null;
+
         // Tuner aus: Radio stoppen, damit die Kassette an ihrer Stelle gespeichert wird
         tunerUnit.SwitchOff();
 
@@ -154,6 +170,74 @@ public partial class MainWindow : Window
     private void onPowerClicked(object sender, RoutedEventArgs e) => Close();
 
     private void onEjectClicked(object sender, RoutedEventArgs e) => openCassette();
+
+    /// <summary>
+    /// Taste WALKMAN: das Rack weicht dem Mini-Player.
+    /// </summary>
+    private void onWalkmanClicked(object sender, RoutedEventArgs e) => showWalkman();
+
+    /// <summary>
+    /// Strg+M: in den Walkman-Modus wechseln.
+    /// </summary>
+    private void onWindowKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.M && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            showWalkman();
+        }
+    }
+
+    /// <summary>
+    /// Walkman-Modus: Mini-Player zeigen und das Rack ausblenden. Wiedergabe,
+    /// Tuner und Recorder laufen unverändert weiter; ein offenes
+    /// Kassettenfenster bleibt offen.
+    /// </summary>
+    private void showWalkman()
+    {
+        if (walkmanWindow is null)
+        {
+            walkmanWindow = new WalkmanWindow(viewModel);
+            walkmanWindow.DeckRequested += (_, _) => showDeck();
+            walkmanWindow.CassetteRequested += (_, _) => openCassette();
+        }
+
+        walkmanWindow.Show();
+
+        // Ein offenes Kassettenfenster wandert zum Walkman (bleibt so über ihm, auch mit ON TOP)
+        if (cassetteWindow is not null)
+        {
+            cassetteWindow.Owner = walkmanWindow;
+        }
+
+        walkmanWindow.Activate();
+        Hide();
+    }
+
+    /// <summary>
+    /// Zurück zum Deck: Walkman schließen (Form und Position werden gespeichert)
+    /// und das Rack wieder zeigen.
+    /// </summary>
+    private void showDeck()
+    {
+        if (walkmanWindow is null)
+        {
+            return;
+        }
+
+        WalkmanWindow closingWalkman = walkmanWindow;
+        walkmanWindow = null;
+        Show();
+
+        // Kassettenfenster zurück ans Rack hängen – sonst schlösse es mit dem Walkman
+        if (cassetteWindow is not null)
+        {
+            cassetteWindow.Owner = this;
+        }
+
+        Activate();
+        closingWalkman.CloseForShutdown();
+    }
 
     /// <summary>
     /// Taste RECORDER: schaltet den Recorder im Rack ein bzw. aus. Die LED der
@@ -252,7 +336,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        cassetteWindow = new CassetteWindow(viewModel) { Owner = this };
+        // Im Walkman-Modus gehört das Kassettenfenster zum Walkman (das Rack ist versteckt)
+        cassetteWindow = new CassetteWindow(viewModel) { Owner = walkmanWindow is null ? this : walkmanWindow };
         cassetteWindow.Closed += (_, _) => cassetteWindow = null;
         cassetteWindow.Show();
     }

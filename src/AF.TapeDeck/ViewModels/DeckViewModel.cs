@@ -44,6 +44,7 @@ public sealed class DeckViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(Volume));
             OnPropertyChanged(nameof(VolumeText));
+            OnPropertyChanged(nameof(VolumeLevelText));
         };
         player.Normalizer.EnabledChanged += (_, _) => OnPropertyChanged(nameof(AutoLevel));
         player.Order.Changed += (_, _) =>
@@ -157,6 +158,9 @@ public sealed class DeckViewModel : ObservableObject
 
     /// <summary>Lautstärke als LED-Text, z. B. "VOL 80".</summary>
     public string VolumeText => $"VOL {MathF.Round(player.Engine.Volume * 100f):00}";
+
+    /// <summary>Lautstärke als Stufe 0–10 wie auf dem Rad eines Walkmans, z. B. "7".</summary>
+    public string VolumeLevelText => MathF.Round(player.Engine.Volume * 10f).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Schalter "AUTO LEVEL" (Lautstärke-Normalisierung).</summary>
     public bool AutoLevel

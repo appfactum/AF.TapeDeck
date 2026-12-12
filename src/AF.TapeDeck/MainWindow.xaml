@@ -14,7 +14,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterScreen"
         AllowDrop="True" DragOver="onDragOver" Drop="onDrop"
-        MouseLeftButtonDown="onWindowMouseLeftButtonDown">
+        MouseLeftButtonDown="onWindowMouseLeftButtonDown" KeyDown="onWindowKeyDown">
 
     <Window.Resources>
         <!-- Symbole der Funktionstasten (eigene Strichzeichnungen im 24er-Raster):
@@ -68,6 +68,10 @@
                 <Button DockPanel.Dock="Left" Margin="0,0,22,0" Style="{StaticResource PowerButton}"
                         ToolTip="{controls:SuperTip 'Power', Text='Switches the player off and exits AF.TAPEDECK.', Hint='Shortcut: Alt+F4'}" Click="onPowerClicked"/>
                 <TextBlock DockPanel.Dock="Right" Style="{StaticResource BrandText}" Text="AF.TAPEDECK"/>
+                <!-- Walkman-Modus: das Rack weicht einem kleinen Mini-Player -->
+                <Button DockPanel.Dock="Right" Style="{StaticResource TransportKey}" Width="84" Height="30" Margin="0,0,16,0"
+                        FontFamily="Segoe UI" FontSize="10" FontWeight="SemiBold" Content="WALKMAN" Click="onWalkmanClicked"
+                        ToolTip="{controls:SuperTip 'Walkman mode', Text='Replaces the rack with a small walkman that can stay on top of other windows – or fold into a slim strip.', Hint='Shortcut: Ctrl+M. Tuner, recorder and playback keep running.'}"/>
                 <TextBlock Style="{StaticResource DeviceTitle}" VerticalAlignment="Center" Text="COMPACT CASSETTE PLAYER"/>
             </DockPanel>
 

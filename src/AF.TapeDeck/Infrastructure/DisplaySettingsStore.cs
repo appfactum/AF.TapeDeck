@@ -38,6 +38,18 @@ public sealed class DisplaySettings
 
     /// <summary>Recorder: Prozessname der zuletzt gewählten Quelle (leer = Systemton).</summary>
     public string? RecorderSourceProcessName { get; set; }
+
+    /// <summary>Walkman-Modus: immer im Vordergrund (ON TOP).</summary>
+    public bool WalkmanOnTop { get; set; } = true;
+
+    /// <summary>Walkman-Modus: als schmale Leiste statt als Gerät anzeigen.</summary>
+    public bool WalkmanStrip { get; set; }
+
+    /// <summary>Walkman-Modus: linke Fensterkante (leer = unten rechts über der Taskleiste).</summary>
+    public double? WalkmanLeft { get; set; }
+
+    /// <summary>Walkman-Modus: obere Fensterkante (leer = unten rechts über der Taskleiste).</summary>
+    public double? WalkmanTop { get; set; }
 }
 
 /// <summary>

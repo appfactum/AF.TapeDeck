@@ -19,6 +19,7 @@ Built with C# 14 / .NET 10 and WPF, with a custom device look throughout.
 - **AUTO LEVEL** evens out the loudness of different tracks in real time.
 - **RANDOM**, **REPEAT** and **AUTO REVERSE** – combinable; random plays every track once before repeating.
 - **Resume** – on the next start the cassette is back at the exact track and position, with all sound settings.
+- **Walkman mode** – the rack folds into a small portable cassette player (turning reels, keys along the top, volume wheel) or a slim strip, optionally always on top; playback, radio and recordings keep running.
 - **Single instance** – files opened in Explorer go to the running player.
 - Tooltips with a short explanation and tip on every control.
 
