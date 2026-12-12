@@ -54,15 +54,15 @@
     Paket nicht signieren (z. B. für die Store-Einreichung, die Microsoft signiert).
 
 .EXAMPLE
-    .\Build-Msix.ps1 -Version 1.0.0.0
+    .\Build-Msix.ps1 -Version 1.3.0.0
 
 .EXAMPLE
-    .\Build-Msix.ps1 -Version 1.1.0.0 -Architecture arm64 -CertificatePath C:\Keys\AppFactum.pfx
+    .\Build-Msix.ps1 -Version 1.3.0.0 -Architecture arm64 -CertificatePath C:\Keys\AppFactum.pfx
 #>
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')]
-    [string] $Version = '1.0.0.0',
+    [string] $Version = '1.3.0.0',
 
     [ValidateSet('x64', 'arm64')]
     [string] $Architecture = 'x64',

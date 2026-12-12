@@ -121,13 +121,13 @@ cd packaging
 .\New-DevCertificate.ps1 -Trust
 
 # 2. Paket bauen und signieren
-.\Build-Msix.ps1 -Version 1.0.0.0
+.\Build-Msix.ps1 -Version 1.3.0.0
 
 # 3. Installieren (oder Doppelklick auf die .msix-Datei)
-Add-AppxPackage ..\artifacts\AF.TapeDeck_1.0.0.0_x64.msix
+Add-AppxPackage ..\artifacts\AF.TapeDeck_1.3.0.0_x64.msix
 ```
 
-Für ARM-Geräte: `.\Build-Msix.ps1 -Version 1.0.0.0 -Architecture arm64`.
+Für ARM-Geräte: `.\Build-Msix.ps1 -Version 1.3.0.0 -Architecture arm64`.
 
 **Weitere Test-PCs:** Dort einmalig `packaging\certificates\AF.TapeDeck.Dev.cer` als Administrator importieren, dann die `.msix` per Doppelklick installieren:
 
@@ -156,7 +156,7 @@ Mit `-NonInteractive` steht die Ursache als `error MSIX0001: …` in der Ausgabe
 
 | Parameter | Standard | Bedeutung |
 |---|---|---|
-| `-Version` | `1.0.0.0` | Paketversion (vierteilig). Für Updates immer erhöhen; für den Store muss die letzte Stelle `0` sein. |
+| `-Version` | `1.3.0.0` | Paketversion (vierteilig). Für Updates immer erhöhen; für den Store muss die letzte Stelle `0` sein. |
 | `-Architecture` | `x64` | `x64` oder `arm64` |
 | `-Publisher` | `CN=AppFactum` | Herausgeber – muss **exakt** dem Antragsteller des Zertifikats entsprechen (das Skript prüft das). |
 | `-PublisherName` | `AppFactum` | Angezeigter Herausgeber |
@@ -171,7 +171,7 @@ Beispiel mit eigenem Zertifikat einer Zertifizierungsstelle:
 
 ```powershell
 $password = Read-Host -AsSecureString
-.\Build-Msix.ps1 -Version 1.2.0.0 -Publisher 'CN=AppFactum GmbH, O=AppFactum GmbH, C=DE' `
+.\Build-Msix.ps1 -Version 1.3.0.0 -Publisher 'CN=AppFactum GmbH, O=AppFactum GmbH, C=DE' `
                  -CertificatePath C:\Keys\AppFactum-CodeSigning.pfx -CertificatePassword $password
 ```
 
@@ -191,7 +191,7 @@ $password = Read-Host -AsSecureString
 2. Bauen ohne Signatur – der Store signiert selbst:
 
    ```powershell
-   .\Build-Msix.ps1 -Version 1.0.0.0 -NoSign -PackageName '<Identity Name>' -Publisher '<Publisher>' -PublisherName '<Anzeigename>'
+   .\Build-Msix.ps1 -Version 1.3.0.0 -NoSign -PackageName '<Identity Name>' -Publisher '<Publisher>' -PublisherName '<Anzeigename>'
    ```
 
 3. Für mehrere Architekturen beide Pakete einreichen (oder mit `makeappx bundle` zu einem `.msixbundle` zusammenfassen).
