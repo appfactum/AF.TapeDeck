@@ -39,9 +39,9 @@ Built with C# 14 / .NET 10 and WPF, with a custom device look throughout.
 ### Radio tuner
 - An **internet radio tuner** as another device in the hi-fi rack – switched on with the **TUNER** key.
 - **Station search** in the free [radio-browser.info](https://www.radio-browser.info) database by name, city or genre; the most popular stations first.
-- **Eight presets** like a real tuner: **MEMORY**, then a preset key, stores the station; the **TUNING** knob steps through them.
+- **Sixteen presets** in two rows like a real tuner: **MEMORY**, then a preset key, stores the station; the **TUNING** knob steps through them.
 - **Station dial by genre** instead of frequency (Pop, Rock, News · Talk, Jazz · Soul, Classical, Electronic, Alternative) with a red pointer that glides to the station.
-- LED display with station, **current song** (ICY metadata), genre, format and spectrum; discreet **SIGNAL** and **TUNING** meters.
+- LED display with station, **current song** (ICY metadata), genre and format; discreet **SIGNAL** and **TUNING** meters.
 - Plays through the deck like an amplifier's input selector: volume, equalizer and AUTO LEVEL apply; **▶** on the deck returns to the cassette where it left off.
 - **Record the radio** with one key: **REC** on the tuner records straight into the recorder – independent of volume and equalizer – and splits songs exactly where the station's title changes.
 - Decoded by FFmpeg (MP3, AAC, Ogg Vorbis, Opus, HLS) with automatic reconnect and a buffer that bridges short dropouts.

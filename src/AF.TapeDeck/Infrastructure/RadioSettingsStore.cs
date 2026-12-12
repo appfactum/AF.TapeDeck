@@ -6,21 +6,21 @@ using AF.TapeDeck.Core.Radio;
 namespace AF.TapeDeck.Infrastructure;
 
 /// <summary>
-/// Gespeicherte Einstellungen des Radio-Tuners: die acht Senderspeicher und
+/// Gespeicherte Einstellungen des Radio-Tuners: die 16 Senderspeicher und
 /// der zuletzt gehörte Sender.
 /// </summary>
 public sealed class RadioSettings
 {
-    /// <summary>Anzahl der Senderspeicher (Tasten 1–8).</summary>
-    public const int PresetCount = 8;
+    /// <summary>Anzahl der Senderspeicher (Tasten 1–16 in zwei Reihen).</summary>
+    public const int PresetCount = 16;
 
-    /// <summary>Senderspeicher 1–8 (<c>null</c> = leer).</summary>
+    /// <summary>Senderspeicher 1–16 (<c>null</c> = leer).</summary>
     public RadioStation?[] Presets { get; set; } = new RadioStation?[PresetCount];
 
     /// <summary>Zuletzt gehörter Sender oder <c>null</c>.</summary>
     public RadioStation? LastStation { get; set; }
 
-    /// <summary>Speicherplatz des zuletzt gehörten Senders (0–7) oder -1.</summary>
+    /// <summary>Speicherplatz des zuletzt gehörten Senders (0–15) oder -1.</summary>
     public int LastPresetIndex { get; set; } = -1;
 }
 
@@ -53,7 +53,7 @@ internal static class RadioSettingsStore
             // Unlesbar: mit leeren Speichern weiterarbeiten
         }
 
-        // Immer genau acht Plätze (ältere oder beschädigte Dateien angleichen)
+        // Immer genau 16 Plätze (ältere Dateien mit acht Plätzen bzw. beschädigte angleichen; belegte Plätze bleiben)
         RadioStation?[] presets = settings.Presets ?? [];
         if (presets.Length != RadioSettings.PresetCount)
         {

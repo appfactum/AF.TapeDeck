@@ -385,9 +385,9 @@ Der Ton läuft durch den Player wie bei einem Verstärker mit Eingangswahlschalt
 | --- | --- |
 | Oben links | Netztaste (⏻) – schaltet den Tuner aus |
 | Links | Die Instrumente **SIGNAL** (Füllstand des Empfangspuffers) und **TUNING** (pendelt beim Verbinden, steht in der Mitte, sobald der Sender empfangen wird); darunter **SEARCH …** und **MEMORY** |
-| Mitte | LED-Display mit den Lampen **● LIVE**, **STEREO**, **BUFFER**, **MEMORY** und **● REC**, dem Speicherplatz (z. B. **P3**), Sendername, laufendem Titel, Spektrum sowie Genre, Format und Land; darunter die **Senderskala** |
-| Rechts | Drehknopf **TUNING** mit Kanalanzeige (z. B. `CH 03/08`), darunter **REC** (Radio aufnehmen) |
-| Unten | Die Senderspeicher **1–8** mit den Namen der gespeicherten Sender |
+| Mitte | LED-Display mit den Lampen **● LIVE**, **STEREO**, **BUFFER**, **MEMORY** und **● REC**, dem Speicherplatz (z. B. **P3**), Sendername, laufendem Titel sowie Genre, Format und Land (Spektrum bzw. VU-Meter zeigt das Display des Players); darunter die **Senderskala** |
+| Rechts | Drehknopf **TUNING** mit Kanalanzeige (z. B. `CH 03/16`), darunter **REC** (Radio aufnehmen) |
+| Unten | Die Senderspeicher **1–16** in zwei Reihen, mit den Namen der gespeicherten Sender |
 
 ### 9.1 Sender suchen und hören
 
@@ -399,9 +399,9 @@ Die Suche bleibt geöffnet, solange Sie möchten – so können Sie in Ruhe durc
 
 ### 9.2 Senderspeicher
 
-- **Speichern:** Sender hören, **MEMORY** drücken (die Lampe blinkt), dann eine Speichertaste **1–8**. Der Name erscheint unter der Taste. Ein Sender steht immer nur in einem Speicher; ein belegter Speicher wird überschrieben. **MEMORY** erneut drücken bricht ab.
+- **Speichern:** Sender hören, **MEMORY** drücken (die Lampe blinkt), dann eine Speichertaste **1–16**. Der Name erscheint unter der Taste. Ein Sender steht immer nur in einem Speicher; ein belegter Speicher wird überschrieben. **MEMORY** erneut drücken bricht ab.
 - **Hören:** eine Speichertaste drücken – ihre LED leuchtet, solange der Sender läuft.
-- **Drehknopf TUNING:** blättert durch die Speicher 1–8; der Tuner schaltet um, sobald der Knopf kurz stillsteht.
+- **Drehknopf TUNING:** blättert durch die Speicher 1–16; der Tuner schaltet um, sobald der Knopf kurz stillsteht.
 - Die Speicher und der zuletzt gehörte Sender bleiben erhalten. Beim Einschalten spielt der Tuner gleich den zuletzt gehörten Sender.
 
 ### 9.3 Die Senderskala
@@ -442,7 +442,7 @@ Beide Einstellungen werden gespeichert und beim nächsten Start wiederhergestell
 | Datei | Speicherort | Inhalt |
 |---|---|---|
 | Mixtape-Regal | `%AppData%\AF.TapeDeck\mixtapes.json` | Pfade aller Mixtapes und Tapes im Regal |
-| Radio-Tuner | `%AppData%\AF.TapeDeck\radio.json` | Senderspeicher 1–8 und zuletzt gehörter Sender |
+| Radio-Tuner | `%AppData%\AF.TapeDeck\radio.json` | Senderspeicher 1–16 und zuletzt gehörter Sender |
 | Fehlerprotokoll | `%LocalAppData%\AF.TapeDeck\error.log` | Unerwartete Fehler (für die Fehlersuche) |
 | Anzeige-Einstellungen | `%AppData%\AF.TapeDeck\display.json` | LED-Farbe, Pegelanzeige, Recorder-Einstellungen (Quelle, Format, Ordner, Trennung) und Position der Leiste im Strip-Modus |
 | Fortsetzen | `%AppData%\AF.TapeDeck\session.json` | Letzte Kassette, Titel, Bandposition und Klangeinstellungen |
@@ -495,7 +495,7 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Andere Anwendung mitschneiden | **RECORDER** → Quelle wählen → **REC** am Recorder |
 | Song beenden / neuen beginnen | Pausentaste **❚❚** im Recorder |
 | Radio hören | **TUNER** → **SEARCH …** → Doppelklick auf einen Sender |
-| Sender speichern | **MEMORY** → Speichertaste **1–8** |
+| Sender speichern | **MEMORY** → Speichertaste **1–16** |
 | Radio aufnehmen | **REC** am Tuner (erneut drücken beendet) |
 | Zurück zur Kassette | **▶** am Player |
 | Strip-Modus ein/aus | **STRIP MODE** bzw. **⤢** oder Strg+M |

@@ -3,21 +3,20 @@ using System.Net.Http;
 using System.Windows.Input;
 using System.Windows.Threading;
 using AF.TapeDeck.Core;
-using AF.TapeDeck.Core.Analysis;
 using AF.TapeDeck.Core.Radio;
 using AF.TapeDeck.Infrastructure;
 
 namespace AF.TapeDeck.ViewModels;
 
 /// <summary>
-/// Ein Senderspeicher (Taste 1–8) des Tuners.
+/// Ein Senderspeicher (Taste 1–16) des Tuners.
 /// </summary>
 public sealed class TunerPresetViewModel : ObservableObject
 {
     /// <summary>
     /// Erstellt den Speicherplatz.
     /// </summary>
-    /// <param name="index">Platz 0–7.</param>
+    /// <param name="index">Platz 0–15.</param>
     /// <param name="select">Wird beim Drücken der Taste mit dem Platz aufgerufen.</param>
     public TunerPresetViewModel(int index, Action<int> select)
     {
@@ -25,7 +24,7 @@ public sealed class TunerPresetViewModel : ObservableObject
         SelectCommand = new RelayCommand(() => select(index));
     }
 
-    /// <summary>Platz 0–7.</summary>
+    /// <summary>Platz 0–15.</summary>
     public int Index { get; }
 
     /// <summary>Tastenbeschriftung "1"–"8".</summary>
@@ -76,7 +75,7 @@ public sealed class TunerPresetViewModel : ObservableObject
 }
 
 /// <summary>
-/// Radio-Tuner: Sender suchen, abspielen, in acht Speichern ablegen. Der Ton
+/// Radio-Tuner: Sender suchen, abspielen, in 16 Speichern ablegen. Der Ton
 /// läuft über den Live-Eingang des Players (<see cref="AudioPlayer.PlayLive"/>),
 /// also durch Lautstärke, Equalizer, AUTO LEVEL und Spektrum des Decks.
 /// Der aktuelle Titel kommt aus den ICY-Metadaten im Strom und erscheint genau
@@ -136,7 +135,6 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
         this.player = player;
         this.output = output;
         settings = RadioSettingsStore.Load();
-        Spectrum = player.Spectrum;
         output.Changed += onOutputChanged;
 
         var presets = new TunerPresetViewModel[RadioSettings.PresetCount];
@@ -164,10 +162,8 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     /// <summary>Meldung an die Ansicht (Titel, Text, Art).</summary>
     public event Action<string, string, DeckMessageKind>? MessageRequested;
 
-    /// <summary>Spektrum des Players (für das Display).</summary>
-    public SpectrumAnalyzer Spectrum { get; }
 
-    /// <summary>Die acht Senderspeicher.</summary>
+    /// <summary>Die 16 Senderspeicher (zwei Reihen à acht Tasten).</summary>
     public IReadOnlyList<TunerPresetViewModel> Presets { get; }
 
     /// <summary>Taste MEMORY: Speichermodus ein/aus.</summary>
@@ -176,7 +172,7 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     /// <summary>Gewählter Sender (läuft oder in Bereitschaft) oder <c>null</c>.</summary>
     public RadioStation? CurrentStation { get; private set => SetProperty(ref field, value); }
 
-    /// <summary>Speicherplatz des gewählten Senders (0–7) oder -1.</summary>
+    /// <summary>Speicherplatz des gewählten Senders (0–15) oder -1.</summary>
     public int CurrentPresetIndex
     {
         get;
@@ -196,7 +192,7 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     } = -1;
 
     /// <summary>
-    /// Stellung des TUNING-Knopfs (0–7 = Speicher). Drehen zeigt den Speicher
+    /// Stellung des TUNING-Knopfs (0–15 = Speicher). Drehen zeigt den Speicher
     /// sofort an und schaltet auf seinen Sender, sobald der Knopf kurz stillsteht.
     /// </summary>
     public double KnobValue
@@ -221,8 +217,8 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     /// <summary>Speicheranzeige im Display, z. B. "P3" (leer ohne Speicherplatz).</summary>
     public string PresetText => CurrentPresetIndex >= 0 ? $"P{CurrentPresetIndex + 1}" : string.Empty;
 
-    /// <summary>Anzeige unter dem Knopf, z. B. "CH 03/08".</summary>
-    public string ChannelText => CurrentPresetIndex >= 0 ? $"CH {CurrentPresetIndex + 1:00}/08" : "CH --/08";
+    /// <summary>Anzeige unter dem Knopf, z. B. "CH 03/16".</summary>
+    public string ChannelText => CurrentPresetIndex >= 0 ? $"CH {CurrentPresetIndex + 1:00}/{RadioSettings.PresetCount}" : $"CH --/{RadioSettings.PresetCount}";
 
     /// <summary>Sendername in Großbuchstaben.</summary>
     public string StationText { get; private set => SetProperty(ref field, value); } = "NO STATION";
@@ -466,7 +462,7 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Speichertaste: im Speichermodus den aktuellen Sender ablegen, sonst den gespeicherten Sender einschalten.
     /// </summary>
-    /// <param name="index">Speicherplatz 0–7.</param>
+    /// <param name="index">Speicherplatz 0–15.</param>
     private void onPresetPressed(int index)
     {
         if (IsMemoryArmed && CurrentStation is { } current)

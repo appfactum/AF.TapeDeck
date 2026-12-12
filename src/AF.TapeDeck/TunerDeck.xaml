@@ -3,11 +3,12 @@
     Frontplatte, gleiche Tasten, gleiches LED-Display und dieselbe Spalten-
     aufteilung wie der Player:
       links   zwei dezente Instrumente SIGNAL und TUNING, darunter SEARCH … und MEMORY
-      Mitte   LED-Display (Lampen, Speicher, Sender, Titel, Spektrum, Genre/Format/Land),
+      Mitte   flaches LED-Display (Lampen, Speicher, Sender, Titel, Genre/Format/Land; das
+              Spektrum zeigt der Player),
               darunter die Senderskala mit Genre-Bereichen und rotem Zeiger
       rechts  TUNING-Drehknopf (blättert durch die Speicher) mit Kanalanzeige, darunter REC
               (nimmt das Radio mit dem Recorder auf)
-    Unten die acht Senderspeicher. Die Netztaste schaltet den Tuner aus.
+    Unten die 16 Senderspeicher in zwei Reihen. Die Netztaste schaltet den Tuner aus.
 -->
 <UserControl x:Class="AF.TapeDeck.TunerDeck"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -43,7 +44,7 @@
                 <TextBlock Style="{StaticResource DeviceTitle}" VerticalAlignment="Center" Text="STEREO TUNER · INTERNET RADIO"/>
             </DockPanel>
 
-            <!-- ===== Senderspeicher 1–8 ===== -->
+            <!-- ===== Senderspeicher 1–16 in zwei Reihen à acht ===== -->
             <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
                 <Border DockPanel.Dock="Top" Height="2" Margin="0,0,0,12" BorderThickness="0,1,0,1"
                         BorderBrush="#FF050506" Background="#FF2A2A2F" SnapsToDevicePixels="True"/>
@@ -51,12 +52,12 @@
                 <ItemsControl ItemsSource="{Binding Presets}" Focusable="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Rows="1"/>
+                            <UniformGrid Rows="2" Columns="8"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel HorizontalAlignment="Center">
+                            <StackPanel HorizontalAlignment="Center" Margin="0,0,0,8">
                                 <ToggleButton Style="{StaticResource PresetKey}" Content="{Binding Number}"
                                               IsChecked="{Binding IsActive, Mode=TwoWay}" Command="{Binding SelectCommand}"
                                               ToolTip="{controls:SuperTip 'Preset', Text='Switches to the station stored on this key.', Hint='To store the current station: press MEMORY, then this key.'}"/>
@@ -78,7 +79,7 @@
 
                 <!-- Instrumente SIGNAL und TUNING (bewusst dezent), darunter SEARCH und MEMORY -->
                 <StackPanel Margin="0,0,18,0">
-                    <Border Width="250" Height="166" CornerRadius="4" BorderThickness="2" BorderBrush="#FF3C3C40" Background="#FF050506">
+                    <Border Width="250" Height="120" CornerRadius="4" BorderThickness="2" BorderBrush="#FF3C3C40" Background="#FF050506">
                         <UniformGrid Columns="2" Margin="12,0">
                             <StackPanel VerticalAlignment="Center">
                                 <controls:TunerMeter Width="100" Height="58" Value="{Binding SignalLevel}" ScaleBrush="{DynamicResource LedOnBrush}"
@@ -100,16 +101,15 @@
                                 ToolTip="{controls:SuperTip 'Search stations', Text='Finds internet radio stations by name, city or genre in the free radio-browser.info database.', Hint='Double-click a station to tune in.'}"/>
                         <ToggleButton Style="{StaticResource ColumnKey}" Margin="10,0,0,0" Content="MEMORY"
                                       IsChecked="{Binding IsMemoryLampOn, Mode=TwoWay}" Command="{Binding MemoryCommand}"
-                                      ToolTip="{controls:SuperTip 'Memory', Text='Stores the current station: press MEMORY, then one of the preset keys 1–8.', Hint='The LED flashes while the tuner waits for the preset key. Press MEMORY again to cancel.'}"/>
+                                      ToolTip="{controls:SuperTip 'Memory', Text='Stores the current station: press MEMORY, then one of the preset keys 1–16.', Hint='The LED flashes while the tuner waits for the preset key. Press MEMORY again to cancel.'}"/>
                     </StackPanel>
                 </StackPanel>
 
                 <!-- LED-Display und Senderskala -->
                 <StackPanel Grid.Column="1">
-                    <Border Style="{StaticResource LedWindow}" Height="166" Padding="14,8">
+                    <Border Style="{StaticResource LedWindow}" Height="120" Padding="14,8">
                         <Grid>
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
@@ -136,11 +136,7 @@
                             <TextBlock Grid.Row="2" Style="{StaticResource LedText}" FontSize="13" Margin="0,2,0,0"
                                        TextTrimming="CharacterEllipsis" Text="{Binding StatusText}"/>
 
-                            <!-- Spektrum des Players (das Radio läuft durch dieselbe Signalkette) -->
-                            <controls:AnalyzerLedDisplay Grid.Row="3" Margin="0,6,0,6" SegmentCount="8"
-                                                         Analyzer="{Binding Spectrum}" Effect="{DynamicResource LedGlow}"/>
-
-                            <DockPanel Grid.Row="4">
+                            <DockPanel Grid.Row="3" VerticalAlignment="Bottom">
                                 <TextBlock DockPanel.Dock="Right" Style="{StaticResource LedIndicator}" Margin="16,0,0,0" Text="{Binding CountryText}"/>
                                 <TextBlock DockPanel.Dock="Right" Style="{StaticResource LedIndicator}" Margin="16,0,0,0" Text="{Binding FormatText}"/>
                                 <TextBlock Style="{StaticResource LedIndicator}" TextTrimming="CharacterEllipsis" Text="{Binding GenreText}"/>
@@ -157,14 +153,14 @@
                 <!-- TUNING-Knopf mit Kanalanzeige -->
                 <StackPanel Grid.Column="2" Width="232" Margin="18,0,0,0">
                     <TextBlock Style="{StaticResource DeviceLabel}" HorizontalAlignment="Center" Text="TUNING"/>
-                    <controls:RotaryKnob Width="80" Height="80" Margin="0,6" Minimum="0" Maximum="7" SnapInterval="1"
+                    <controls:RotaryKnob Width="80" Height="80" Margin="0,6" Minimum="0" Maximum="15" SnapInterval="1"
                                          Value="{Binding KnobValue, Mode=TwoWay}"
-                                         ToolTip="{controls:SuperTip 'Tuning', Text='Steps through the stored stations 1–8. Drag up/down or turn with the mouse wheel.', Hint='The tuner switches as soon as the knob stands still.'}"/>
+                                         ToolTip="{controls:SuperTip 'Tuning', Text='Steps through the stored stations 1–16. Drag up/down or turn with the mouse wheel.', Hint='The tuner switches as soon as the knob stands still.'}"/>
                     <Border Style="{StaticResource LedWindow}" Padding="8,2" Width="92" HorizontalAlignment="Center">
                         <TextBlock Style="{StaticResource LedText}" FontSize="13" HorizontalAlignment="Center" Text="{Binding ChannelText}"/>
                     </Border>
                     <!-- Aufnahme des Radios mit dem Recorder (die LED leuchtet während der Aufnahme) -->
-                    <Button Style="{StaticResource RecordKey}" Width="92" Margin="0,22,0,0" HorizontalAlignment="Center"
+                    <Button Style="{StaticResource RecordKey}" Width="92" Margin="0,10,0,0" HorizontalAlignment="Center"
                             Content="REC" Tag="{Binding IsRecording}" Click="onRecordClicked"
                             ToolTip="{controls:SuperTip 'Record the radio', Text='Switches on the recorder and records the radio directly from the tuner – independent of volume and equalizer. Press again to stop.', Hint='With SPLIT ON NEW TITLE in the recorder, every song becomes its own file, named after the title the station sends.'}"/>
                 </StackPanel>

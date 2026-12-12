@@ -383,9 +383,9 @@ The sound runs through the player like an amplifier with an input selector: **VO
 | --- | --- |
 | Top left | Power key (⏻) – switches the tuner off |
 | Left | The meters **SIGNAL** (fill level of the receive buffer) and **TUNING** (swings while connecting, stands in the middle as soon as the station is received); below them **SEARCH …** and **MEMORY** |
-| Middle | LED display with the lamps **● LIVE**, **STEREO**, **BUFFER**, **MEMORY** and **● REC**, the preset (e.g. **P3**), station name, current song, spectrum as well as genre, format and country; below it the **station dial** |
-| Right | **TUNING** knob with channel display (e.g. `CH 03/08`), below it **REC** (record the radio) |
-| Bottom | The presets **1–8** with the names of the stored stations |
+| Middle | LED display with the lamps **● LIVE**, **STEREO**, **BUFFER**, **MEMORY** and **● REC**, the preset (e.g. **P3**), station name, current song as well as genre, format and country (the spectrum or VU meter is shown in the player's display); below it the **station dial** |
+| Right | **TUNING** knob with channel display (e.g. `CH 03/16`), below it **REC** (record the radio) |
+| Bottom | The presets **1–16** in two rows, with the names of the stored stations |
 
 ### 9.1 Finding and listening to stations
 
@@ -397,9 +397,9 @@ The search stays open as long as you like – so you can browse through the stat
 
 ### 9.2 Presets
 
-- **Store:** listen to a station, press **MEMORY** (the lamp flashes), then a preset key **1–8**. The name appears below the key. A station is only ever stored on one key; an occupied preset is overwritten. Press **MEMORY** again to cancel.
+- **Store:** listen to a station, press **MEMORY** (the lamp flashes), then a preset key **1–16**. The name appears below the key. A station is only ever stored on one key; an occupied preset is overwritten. Press **MEMORY** again to cancel.
 - **Listen:** press a preset key – its LED is lit while the station is playing.
-- **TUNING knob:** steps through presets 1–8; the tuner switches as soon as the knob stands still.
+- **TUNING knob:** steps through presets 1–16; the tuner switches as soon as the knob stands still.
 - The presets and the last station are kept. When switched on, the tuner plays the last station right away.
 
 ### 9.3 The station dial
@@ -440,7 +440,7 @@ Both settings are saved and restored the next time the player starts.
 | File | Location | Content |
 |---|---|---|
 | Mixtape shelf | `%AppData%\AF.TapeDeck\mixtapes.json` | Paths of all mixtapes and tapes on the shelf |
-| Radio tuner | `%AppData%\AF.TapeDeck\radio.json` | Presets 1–8 and the last station |
+| Radio tuner | `%AppData%\AF.TapeDeck\radio.json` | Presets 1–16 and the last station |
 | Error log | `%LocalAppData%\AF.TapeDeck\error.log` | Unexpected errors (for troubleshooting) |
 | Display settings | `%AppData%\AF.TapeDeck\display.json` | LED colour, level display, recorder settings (source, format, folder, splitting) and the position of the strip in strip mode |
 | Resume | `%AppData%\AF.TapeDeck\session.json` | Last cassette, track, tape position and sound settings |
@@ -493,7 +493,7 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | Record another application | **RECORDER** → choose source → **REC** on the recorder |
 | End a song / start a new one | Pause key **❚❚** in the recorder |
 | Listen to the radio | **TUNER** → **SEARCH …** → double-click a station |
-| Store a station | **MEMORY** → preset key **1–8** |
+| Store a station | **MEMORY** → preset key **1–16** |
 | Record the radio | **REC** on the tuner (press again to stop) |
 | Back to the cassette | **▶** on the player |
 | Strip mode on/off | **STRIP MODE** or **⤢**, or Ctrl+M |
