@@ -78,6 +78,7 @@ public partial class TunerDeck : UserControl
         }
 
         StationSearchWindow.CloseFor(tuner);
+        PresetListWindow.CloseFor(tuner);
         tuner.MessageRequested -= onMessageRequested;
         tuner.Dispose();
         viewModel = null;
@@ -104,6 +105,17 @@ public partial class TunerDeck : UserControl
         if (viewModel is { } tuner && Window.GetWindow(this) is { } owner)
         {
             StationSearchWindow.ShowFor(owner, tuner);
+        }
+    }
+
+    /// <summary>
+    /// LIST … unter PRESET: Preset-Liste öffnen (Reihenfolge per Drag-and-drop).
+    /// </summary>
+    private void onPresetListClicked(object sender, RoutedEventArgs e)
+    {
+        if (viewModel is { } tuner && Window.GetWindow(this) is { } owner)
+        {
+            PresetListWindow.ShowFor(owner, tuner);
         }
     }
 

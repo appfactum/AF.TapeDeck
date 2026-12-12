@@ -48,7 +48,13 @@
             <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
                 <Border DockPanel.Dock="Top" Height="2" Margin="0,0,0,12" BorderThickness="0,1,0,1"
                         BorderBrush="#FF050506" Background="#FF2A2A2F" SnapsToDevicePixels="True"/>
-                <TextBlock DockPanel.Dock="Left" Style="{StaticResource DeviceLabel}" VerticalAlignment="Top" Margin="0,11,18,0" Text="PRESET"/>
+                <!-- Beschriftung, darunter die Preset-Liste (Reihenfolge per Drag-and-drop ändern) -->
+                <StackPanel DockPanel.Dock="Left" Margin="0,11,18,0">
+                    <TextBlock Style="{StaticResource DeviceLabel}" Text="PRESET"/>
+                    <Button Style="{StaticResource TransportKey}" Width="58" Height="30" Margin="0,10,0,0" HorizontalAlignment="Left"
+                            FontFamily="Segoe UI" FontSize="10" FontWeight="SemiBold" Content="LIST …" Click="onPresetListClicked"
+                            ToolTip="{controls:SuperTip 'Preset list', Text='Opens a list of all 16 presets. Drag a station to another place to change the order.', Hint='Double-click a station in the list to listen.'}"/>
+                </StackPanel>
                 <ItemsControl ItemsSource="{Binding Presets}" Focusable="False">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>

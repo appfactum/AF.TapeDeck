@@ -1,0 +1,108 @@
+<!--
+    Preset-Liste des Tuners: Kassettenhülle wie die Sendersuche. Im LED-Display
+    stehen die 16 Senderspeicher untereinander (Platz, Sender, Genre · Land ·
+    Format; leere Plätze gedimmt). Per Drag-and-drop ändert man die Reihenfolge –
+    eine rote Einfügelinie zeigt, wohin der Sender kommt. Doppelklick schaltet den
+    Sender ein. Nicht modal: Der Tuner bleibt bedienbar.
+-->
+<Window x:Class="AF.TapeDeck.PresetListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AF.TapeDeck.Controls"
+        xmlns:viewModels="clr-namespace:AF.TapeDeck.ViewModels"
+        Title="Presets" Width="480" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="onWindowMouseLeftButtonDown">
+
+    <Window.Resources>
+        <!-- Zeile im LED-Display: unter der Maus hinterlegt, Hand-Cursor zum Ziehen -->
+        <Style x:Key="PresetItem" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Background="Transparent" Padding="8,3" CornerRadius="2">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#14FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Ein Speicherplatz: Nummer, Sender und Angaben; leer = gedimmt, laufender Sender = ● -->
+        <DataTemplate x:Key="PresetTemplate" DataType="{x:Type viewModels:TunerPresetViewModel}">
+            <DockPanel x:Name="Slot">
+                <TextBlock DockPanel.Dock="Left" Width="34" Style="{StaticResource LedText}" FontSize="15" VerticalAlignment="Center"
+                           Text="{Binding Number, StringFormat='P{0}'}"/>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource LedIndicator}" FontSize="10" VerticalAlignment="Center" Margin="8,0,0,0"
+                           Text="● ON AIR" IsEnabled="{Binding IsActive, Mode=OneWay}" Visibility="{Binding IsActive, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource LedText}" FontSize="13" TextTrimming="CharacterEllipsis" Text="{Binding Name}"/>
+                    <StackPanel Orientation="Horizontal" Opacity="0.7">
+                        <TextBlock Style="{StaticResource LedText}" FontSize="10" MaxWidth="260" TextTrimming="CharacterEllipsis" Text="{Binding Station.GenreText}"/>
+                        <TextBlock Style="{StaticResource LedText}" FontSize="10" Margin="12,0,0,0" Text="{Binding Station.CountryCode}"/>
+                        <TextBlock Style="{StaticResource LedText}" FontSize="10" Margin="12,0,0,0" Text="{Binding Station.FormatText}"/>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Station}" Value="{x:Null}">
+                    <Setter TargetName="Slot" Property="Opacity" Value="0.35"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border Margin="12" Padding="18,12,18,18" CornerRadius="8" BorderBrush="#FF55555C" BorderThickness="1.5">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F2222226" Offset="0"/>
+                <GradientStop Color="#F20E0E10" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.7"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource BrandText}" Text="AF.TAPEDECK"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="{DynamicResource LedOnBrush}"/>
+                    <TextBlock Style="{StaticResource DeviceTitle}" Text="PRESETS"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Die 16 Speicher im LED-Display -->
+            <Border Style="{StaticResource LedWindow}" Padding="4">
+                <ListBox x:Name="presetList" MaxHeight="560" Background="Transparent" BorderThickness="0"
+                         ItemsSource="{Binding Presets}"
+                         ItemContainerStyle="{StaticResource PresetItem}" ItemTemplate="{StaticResource PresetTemplate}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         AllowDrop="True" PreviewMouseLeftButtonDown="onPresetListPreviewMouseLeftButtonDown"
+                         PreviewMouseMove="onPresetListPreviewMouseMove" DragOver="onPresetListDragOver"
+                         DragLeave="onPresetListDragLeave" Drop="onPresetListDrop"
+                         MouseDoubleClick="onPresetDoubleClick" KeyDown="onPresetKeyDown"/>
+            </Border>
+            <TextBlock Margin="2,8,0,0" Style="{StaticResource DeviceLabel}" FontWeight="Normal" TextWrapping="Wrap"
+                       Text="Drag a station to another place to change the order – the stations in between move along. Double-click a station to listen."/>
+
+            <StackPanel Margin="0,14,2,0" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource DialogKey}" Width="110" Margin="0,0,8,0" Content="CLOSE" IsCancel="True" Click="onCloseClicked"/>
+                <Button Style="{StaticResource DialogKey}" Width="110" Content="TUNE IN" Click="onTuneInClicked"
+                        ToolTip="{controls:SuperTip 'Tune in', Text='Plays the selected station on the tuner.'}"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

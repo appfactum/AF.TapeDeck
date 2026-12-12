@@ -482,6 +482,55 @@ public sealed class TunerViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Verschiebt einen Senderspeicher an eine andere Stelle (Preset-Liste per
+    /// Drag-and-drop). Die Speicher dazwischen rücken nach; leere Plätze wandern
+    /// mit. Die LED folgt dem laufenden Sender an seinen neuen Platz.
+    /// </summary>
+    /// <param name="fromIndex">Bisheriger Platz 0–15.</param>
+    /// <param name="insertionIndex">Einfügeposition 0–16 (vor diesem Platz; 16 = ans Ende).</param>
+    public void MovePreset(int fromIndex, int insertionIndex)
+    {
+        RadioStation?[] stored = settings.Presets;
+        if ((uint)fromIndex >= (uint)stored.Length)
+        {
+            return;
+        }
+
+        // Durch das Herausnehmen rücken alle späteren Plätze um eins nach vorn
+        int toIndex = Math.Clamp(insertionIndex > fromIndex ? insertionIndex - 1 : insertionIndex, 0, stored.Length - 1);
+        if (toIndex == fromIndex)
+        {
+            return;
+        }
+
+        // Im Array verschieben (ohne neue Liste): Bereich dazwischen um einen Platz versetzen
+        RadioStation? moved = stored[fromIndex];
+        if (fromIndex < toIndex)
+        {
+            Array.Copy(stored, fromIndex + 1, stored, fromIndex, toIndex - fromIndex);
+        }
+        else
+        {
+            Array.Copy(stored, toIndex, stored, toIndex + 1, fromIndex - toIndex);
+        }
+
+        stored[toIndex] = moved;
+        for (int index = Math.Min(fromIndex, toIndex); index <= Math.Max(fromIndex, toIndex); index++)
+        {
+            Presets[index].Station = stored[index];
+        }
+
+        // Der gewählte Sender steht jetzt ggf. auf einem anderen Platz (Anzeige "P3", Knopf, LED)
+        if (CurrentStation is { } current)
+        {
+            CurrentPresetIndex = Array.FindIndex(stored, station => station?.StreamUrl == current.StreamUrl);
+        }
+
+        updatePresetLamps();
+        rememberLastStation();
+    }
+
+    /// <summary>
     /// Legt einen Sender in einem Speicher ab und speichert die Einstellungen.
     /// </summary>
     /// <param name="index">Speicherplatz.</param>

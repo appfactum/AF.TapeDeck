@@ -385,7 +385,7 @@ The sound runs through the player like an amplifier with an input selector: **VO
 | Left | The meters **SIGNAL** (fill level of the receive buffer) and **TUNING** (swings while connecting, stands in the middle as soon as the station is received); below them **SEARCH …** and **MEMORY** |
 | Middle | LED display with the lamps **● LIVE**, **STEREO**, **BUFFER**, **MEMORY** and **● REC**, the preset (e.g. **P3**), station name, current song as well as genre, format and country (the spectrum or VU meter is shown in the player's display); below it the **station dial** |
 | Right | **TUNING** knob with channel display (e.g. `CH 03/16`), below it **REC** (record the radio) |
-| Bottom | The presets **1–16** in two rows, with the names of the stored stations |
+| Bottom | The presets **1–16** in two rows, with the names of the stored stations; on the left below **PRESET** the **LIST …** key (preset list) |
 
 ### 9.1 Finding and listening to stations
 
@@ -399,6 +399,7 @@ The search stays open as long as you like – so you can browse through the stat
 
 - **Store:** listen to a station, press **MEMORY** (the lamp flashes), then a preset key **1–16**. The name appears below the key. A station is only ever stored on one key; an occupied preset is overwritten. Press **MEMORY** again to cancel.
 - **Listen:** press a preset key – its LED is lit while the station is playing.
+- **Changing the order:** **LIST …** below **PRESET** opens the preset list with all 16 presets. Drag a station to another place – a red line shows where it will land; the stations in between move along, empty places move too. A double-click (or **TUNE IN**) plays a station. The new order is saved right away.
 - **TUNING knob:** steps through presets 1–16; the tuner switches as soon as the knob stands still.
 - The presets and the last station are kept. When switched on, the tuner plays the last station right away.
 
@@ -496,6 +497,7 @@ If you used the predecessor *Simple Audio Player*, your shelf and display settin
 | End a song / start a new one | Pause key **❚❚** in the recorder |
 | Listen to the radio | **TUNER** → **SEARCH …** → double-click a station |
 | Store a station | **MEMORY** → preset key **1–16** |
+| Reorder the presets | **LIST …** below **PRESET** → drag stations in the list |
 | Record the radio | **REC** on the tuner (press again to stop) |
 | Back to the cassette | **▶** on the player |
 | Strip mode on/off | **STRIP MODE** or **⤢**, or Ctrl+M |

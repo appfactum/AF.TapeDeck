@@ -387,7 +387,7 @@ Der Ton läuft durch den Player wie bei einem Verstärker mit Eingangswahlschalt
 | Links | Die Instrumente **SIGNAL** (Füllstand des Empfangspuffers) und **TUNING** (pendelt beim Verbinden, steht in der Mitte, sobald der Sender empfangen wird); darunter **SEARCH …** und **MEMORY** |
 | Mitte | LED-Display mit den Lampen **● LIVE**, **STEREO**, **BUFFER**, **MEMORY** und **● REC**, dem Speicherplatz (z. B. **P3**), Sendername, laufendem Titel sowie Genre, Format und Land (Spektrum bzw. VU-Meter zeigt das Display des Players); darunter die **Senderskala** |
 | Rechts | Drehknopf **TUNING** mit Kanalanzeige (z. B. `CH 03/16`), darunter **REC** (Radio aufnehmen) |
-| Unten | Die Senderspeicher **1–16** in zwei Reihen, mit den Namen der gespeicherten Sender |
+| Unten | Die Senderspeicher **1–16** in zwei Reihen, mit den Namen der gespeicherten Sender; links unter **PRESET** die Taste **LIST …** (Preset-Liste) |
 
 ### 9.1 Sender suchen und hören
 
@@ -401,6 +401,7 @@ Die Suche bleibt geöffnet, solange Sie möchten – so können Sie in Ruhe durc
 
 - **Speichern:** Sender hören, **MEMORY** drücken (die Lampe blinkt), dann eine Speichertaste **1–16**. Der Name erscheint unter der Taste. Ein Sender steht immer nur in einem Speicher; ein belegter Speicher wird überschrieben. **MEMORY** erneut drücken bricht ab.
 - **Hören:** eine Speichertaste drücken – ihre LED leuchtet, solange der Sender läuft.
+- **Reihenfolge ändern:** **LIST …** unter **PRESET** öffnet die Preset-Liste mit allen 16 Speichern. Ziehen Sie einen Sender an eine andere Stelle – eine rote Linie zeigt, wo er landet; die Sender dazwischen rücken nach, leere Plätze wandern mit. Ein Doppelklick (oder **TUNE IN**) schaltet einen Sender ein. Die neue Reihenfolge wird sofort gespeichert.
 - **Drehknopf TUNING:** blättert durch die Speicher 1–16; der Tuner schaltet um, sobald der Knopf kurz stillsteht.
 - Die Speicher und der zuletzt gehörte Sender bleiben erhalten. Beim Einschalten spielt der Tuner gleich den zuletzt gehörten Sender.
 
@@ -498,6 +499,7 @@ Haben Sie den Vorgänger *Simple Audio Player* genutzt, übernimmt AF.TAPEDECK b
 | Song beenden / neuen beginnen | Pausentaste **❚❚** im Recorder |
 | Radio hören | **TUNER** → **SEARCH …** → Doppelklick auf einen Sender |
 | Sender speichern | **MEMORY** → Speichertaste **1–16** |
+| Senderspeicher umsortieren | **LIST …** unter **PRESET** → Sender in der Liste ziehen |
 | Radio aufnehmen | **REC** am Tuner (erneut drücken beendet) |
 | Zurück zur Kassette | **▶** am Player |
 | Strip-Modus ein/aus | **STRIP MODE** bzw. **⤢** oder Strg+M |
