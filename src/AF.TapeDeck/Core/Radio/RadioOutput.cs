@@ -30,6 +30,16 @@ public sealed class RadioOutput
     /// <summary>Gerade zu hörender Titel (z. B. "a-ha - Take On Me") oder <c>null</c>.</summary>
     public string? CurrentTitle { get; private set; }
 
+    /// <summary>
+    /// True, solange der aktuelle Abschnitt Werbung oder eine Senderkennung ist
+    /// (<see cref="RadioAdDetector"/>); der Recorder nimmt ihn dann nicht auf.
+    /// Wird aus dem Aufnahme-Thread gelesen.
+    /// </summary>
+    public bool IsAdvertisement => isAdvertisement;
+
+    /// <summary>Wert von <see cref="IsAdvertisement"/> (threadübergreifend gelesen).</summary>
+    private volatile bool isAdvertisement;
+
     /// <summary>True, solange ein Sender läuft.</summary>
     public bool IsOnAir { get; private set; }
 
@@ -70,6 +80,7 @@ public sealed class RadioOutput
         StationName = stationName;
         IsOnAir = isOnAir;
         CurrentTitle = currentTitle;
+        isAdvertisement = isOnAir && RadioAdDetector.IsAdvertisement(currentTitle, stationName);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

@@ -43,7 +43,7 @@ Built with C# 14 / .NET 10 and WPF, with a custom device look throughout.
 - **Station dial by genre** instead of frequency (Pop, Rock, News · Talk, Jazz · Soul, Classical, Electronic, Alternative) with a red pointer that glides to the station.
 - LED display with station, **current song** (ICY metadata), genre and format; discreet **SIGNAL** and **TUNING** meters.
 - Plays through the deck like an amplifier's input selector: volume, equalizer and AUTO LEVEL apply; **▶** on the deck returns to the cassette where it left off.
-- **Record the radio** with one key: **REC** on the tuner records straight into the recorder – independent of volume and equalizer – and splits songs exactly where the station's title changes.
+- **Record the radio** with one key: **REC** on the tuner records straight into the recorder – independent of volume and equalizer – and splits songs exactly where the station's title changes; ads and station jingles are left out, pieces under one minute are not saved.
 - Decoded by FFmpeg (MP3, AAC, Ogg Vorbis, Opus, HLS) with automatic reconnect and a buffer that bridges short dropouts.
 
 ### Recorder

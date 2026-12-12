@@ -318,7 +318,7 @@ Sie schalten den Recorder mit der Taste **RECORDER** am Player ein (oder mit **�
 |---|---|
 | Oben links | Netztaste (⏻) – schaltet den Recorder aus |
 | Links | Kassettenfach (die Spulen drehen sich während der Aufnahme), darunter **REC**, **❚❚** und **■** |
-| Mitte | LED-Display mit den Lampen **● REC**, **SYNC**, **PAUSE** und **SAVE**, dem Format, dem Zählwerk (Titelnummer **TRK** und Länge), dem erkannten Titel, dem Signalmonitor und einer Statuszeile (zuletzt gespeicherte Datei, Anzahl **SAVED**); darunter die Quellenwahl **SOURCE** |
+| Mitte | LED-Display mit den Lampen **● REC**, **SYNC**, **PAUSE**, **SAVE** und **AD SKIP** (nur beim Tuner, Abschnitt 9.4), dem Format, dem Zählwerk (Titelnummer **TRK** und Länge), dem erkannten Titel, dem Signalmonitor und einer Statuszeile (zuletzt gespeicherte Datei, Anzahl **SAVED**); darunter die Quellenwahl **SOURCE** |
 | Rechts | Zwei analoge VU-Meter (**LEVEL**), darunter die Formattasten **MP3**, **FLAC**, **AAC** und **OGG** |
 | Unten | **SPLIT AT PAUSES**, **SPLIT ON NEW TITLE**, **AUTO TAGS** und der Speicherort (**SAVE TO**) |
 
@@ -414,7 +414,9 @@ Statt Frequenzen trägt die Skala Genre-Bereiche: **POP**, **ROCK**, **NEWS · T
 
 - Aufgenommen wird der Ton direkt vom Tuner – unabhängig von **VOLUME**, **EQUALIZER** und **AUTO LEVEL** und auch unter Windows 10 nur das Radio, ohne andere Geräusche des PCs.
 - **Titelnamen** kommen vom Sender. Mit **SPLIT ON NEW TITLE** wird jeder Song eine eigene Datei, benannt nach Interpret und Titel; mit **AUTO TAGS** kommen Album, Jahr und Cover dazu (Abschnitt 8.4). Der Tuner ordnet jeden Titelwechsel genau der Stelle im Ton zu, an der er zu hören ist; wie gut das zum Song passt, hängt davon ab, wie pünktlich der Sender den Titel meldet.
-- Sender ohne Titelangaben nimmt der Recorder ebenfalls auf; die Dateien heißen dann `Titel001_…`, und **SPLIT AT PAUSES** oder die Pausentaste trennen die Songs.
+- **Werbung wird ausgelassen:** Der Recorder erkennt Werbung und Senderkennungen an den Angaben des Senders und nimmt sie nicht auf – die Lampe **AD SKIP** leuchtet, und im Display steht `ADVERTISING – NOT RECORDED`. Der Song davor wird abgeschlossen; der nächste beginnt, sobald wieder Musik läuft. Als Werbung gilt, was der Sender selbst als Werbung kennzeichnet (z. B. Werbe-Server großer Sender), was als Titel „Werbung“, „Advertisement“, „Commercial break“, „Promo“, „Jingle“ o. Ä. trägt, und was nur den Sendernamen zeigt (z. B. „Radio Hamburg“ oder „1LIVE – Mehr Musik“). Am Ton selbst lässt sich Werbung nicht sicher erkennen; sendet ein Sender während der Werbung weiter den letzten Songtitel, bleibt sie im Mitschnitt – meist fällt sie dann aber unter die Mindestlänge.
+- **Mindestlänge eine Minute:** Stücke vom Tuner unter 60 Sekunden werden nicht gespeichert (Einspieler, Wetter, Verkehr, angeschnittene Songs beim Start). Die Statuszeile meldet, was ausgelassen wurde. Bei anderen Quellen gilt die Grenze nicht.
+- Sender ohne Titelangaben nimmt der Recorder ebenfalls auf; die Dateien heißen dann `Titel001_…`, und **SPLIT AT PAUSES** oder die Pausentaste trennen die Songs. Werbung kann der Recorder dann nicht erkennen.
 - Wechseln Sie während der Aufnahme den Sender, läuft die Aufnahme weiter. Übernimmt die Kassette am Player, pausiert der Mitschnitt, bis das Radio wieder läuft.
 
 > **Bitte beachten Sie das Urheberrecht.** Mitschnitte von Radiosendungen sind in der Regel nur für den privaten Gebrauch erlaubt.

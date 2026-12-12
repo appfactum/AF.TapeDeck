@@ -15,6 +15,9 @@ namespace AF.TapeDeck.Core.Recording;
 /// aufgenommen wird erst nach <see cref="StartRecording"/>.</item>
 /// <item>Ohne Windows 11 (Process Loopback) nimmt der Recorder den gesamten
 /// Systemton auf; die Titel werden trotzdem aus der gewählten Anwendung gelesen.</item>
+/// <item>Beim eigenen Tuner lässt der Recorder Werbung und Senderkennungen aus
+/// (<see cref="RadioOutput.IsAdvertisement"/>, je Datenblock zum Zeitpunkt des Hörens)
+/// und speichert nur Titel ab <see cref="TunerMinimumTrackDuration"/>.</item>
 /// </list>
 /// Der Aufnahme-Thread kopiert die Pakete nur in eine Warteschlange; Auswertung,
 /// Titeltrennung und Schreiben erledigt ein eigener Verarbeitungs-Thread. So
@@ -35,6 +38,9 @@ namespace AF.TapeDeck.Core.Recording;
 /// </example>
 public sealed class AppAudioRecorder : IAsyncDisposable
 {
+    /// <summary>Kürzeste Länge eines gespeicherten Titels bei Aufnahmen vom Tuner (kürzere sind meist Einblendungen).</summary>
+    public static readonly TimeSpan TunerMinimumTrackDuration = TimeSpan.FromSeconds(60);
+
     /// <summary>Serialisiert Datenblöcke und Befehle.</summary>
     private readonly Lock sync = new();
 
@@ -65,6 +71,12 @@ public sealed class AppAudioRecorder : IAsyncDisposable
     /// <summary>Zuletzt erkannter Titel der Quelle (wird von der Oberfläche gesetzt).</summary>
     private volatile TrackTitle? currentTitle;
 
+    /// <summary>True, solange der Tuner die Quelle ist (wird im Aufnahme-Thread gelesen).</summary>
+    private volatile bool isTunerSource;
+
+    /// <summary>Wert von <see cref="IsSuppressing"/> (vom Verarbeitungs-Thread gesetzt).</summary>
+    private volatile bool isSuppressing;
+
     /// <summary>True nach <see cref="DisposeAsync"/>: kein neuer Mitschnitt mehr.</summary>
     private volatile bool isDisposed;
 
@@ -82,6 +94,7 @@ public sealed class AppAudioRecorder : IAsyncDisposable
             options ?? new TrackSplitterOptions(),
             AudioCaptureSession.Format.SampleRate);
         splitter.TrackBoundary += Monitor.MarkTrackBoundary;
+        splitter.TrackSkipped += duration => TrackSkipped?.Invoke(duration);
         saver.Saved += saved => TrackSaved?.Invoke(saved);
         saver.Failed += message => SaveFailed?.Invoke(message);
         processing = Task.Run(processBlocksAsync);
@@ -157,6 +170,14 @@ public sealed class AppAudioRecorder : IAsyncDisposable
     /// <summary>Anzahl der Titel, die noch gespeichert werden.</summary>
     public int PendingSaves => saver.PendingCount;
 
+    /// <summary>True, solange ein Abschnitt ausgelassen wird (Werbung beim Tuner).</summary>
+    public bool IsSuppressing => isSuppressing;
+
+    /// <summary>
+    /// Ein Titel wurde nicht gespeichert, weil er zu kurz war (Länge; Hintergrund-Thread).
+    /// </summary>
+    public event Action<TimeSpan>? TrackSkipped;
+
     /// <summary>Ein Titel wurde gespeichert (Hintergrund-Thread).</summary>
     public event Action<SavedRecording>? TrackSaved;
 
@@ -203,6 +224,14 @@ public sealed class AppAudioRecorder : IAsyncDisposable
             Monitor.Clear();
             Source = null;
             currentTitle = null;
+            isTunerSource = false;
+
+            // Radio: Einblendungen unter einer Minute nicht speichern; andere Quellen wie bisher
+            lock (sync)
+            {
+                splitter.MinimumSavedDuration = source.IsTuner ? TunerMinimumTrackDuration : TimeSpan.Zero;
+                splitter.IsSuppressed = false;
+            }
 
             // Tuner: direkt am Ausgang des eigenen Tuners anschließen (kein Windows-Mitschnitt)
             bool useSystemMix = !source.IsTuner && (source.IsSystemMix || !CanRecordSingleApplication);
@@ -229,6 +258,7 @@ public sealed class AppAudioRecorder : IAsyncDisposable
             IsCapturingSystemMix = useSystemMix;
             capture = session;
             Source = source;
+            isTunerSource = source.IsTuner;
         }
         finally
         {
@@ -318,9 +348,11 @@ public sealed class AppAudioRecorder : IAsyncDisposable
             return;
         }
 
+        // Werbung wird zum Zeitpunkt des Hörens markiert – nicht erst, wenn der Block verarbeitet wird
+        bool isAdvertisement = isTunerSource && tunerOutput is { IsAdvertisement: true };
         byte[] buffer = ArrayPool<byte>.Shared.Rent(pcm.Length);
         pcm.CopyTo(buffer);
-        if (!blocks.Writer.TryWrite(new PcmBlock(buffer, pcm.Length)))
+        if (!blocks.Writer.TryWrite(new PcmBlock(buffer, pcm.Length, isAdvertisement)))
         {
             ArrayPool<byte>.Shared.Return(buffer);
         }
@@ -360,8 +392,11 @@ public sealed class AppAudioRecorder : IAsyncDisposable
         Monitor.Process(pcm);
         lock (sync)
         {
+            splitter.IsSuppressed = block.IsAdvertisement;
             splitter.Process(pcm, currentTitle);
         }
+
+        isSuppressing = block.IsAdvertisement;
     }
 
     /// <summary>
@@ -458,5 +493,6 @@ public sealed class AppAudioRecorder : IAsyncDisposable
     /// </summary>
     /// <param name="Buffer">Puffer aus dem ArrayPool.</param>
     /// <param name="Length">Belegte Bytes.</param>
-    private readonly record struct PcmBlock(byte[] Buffer, int Length);
+    /// <param name="IsAdvertisement">True, wenn der Block während Werbung beim Tuner gehört wurde.</param>
+    private readonly record struct PcmBlock(byte[] Buffer, int Length, bool IsAdvertisement);
 }

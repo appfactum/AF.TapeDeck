@@ -78,8 +78,10 @@ public interface IRecordedTrackFile
 /// <item><b>Titelwechsel:</b> <see cref="SplitTrack"/> beendet den Titel sofort, der
 /// nächste beginnt ohne Lücke.</item>
 /// </list>
-/// Titel unter <see cref="TrackSplitterOptions.MinimumTrackDuration"/> werden verworfen
-/// (z. B. Klickgeräusche). Für den Titelnamen zählt, welcher erkannte Titel während
+/// Titel unter <see cref="MinimumSavedDuration"/> (Standard:
+/// <see cref="TrackSplitterOptions.MinimumTrackDuration"/>) werden verworfen (z. B.
+/// Klickgeräusche; beim Radio Einblendungen unter einer Minute). Mit
+/// <see cref="IsSuppressed"/> lässt sich ein Abschnitt ganz auslassen (z. B. Werbung). Für den Titelnamen zählt, welcher erkannte Titel während
 /// der Aufnahme am längsten angezeigt wurde.
 /// <para>
 /// Nicht threadsicher: Der Aufrufer serialisiert Datenblöcke und Befehle.
@@ -163,6 +165,7 @@ public sealed class TrackSplitter
         preRollBuffer = new byte[Math.Max(BytesPerFrame, toBytes(options.PreRoll))];
         maximumTrackFrames = (long)(options.MaximumTrackDuration.TotalSeconds * sampleRate);
         AutoSplit = options.AutoSplit;
+        MinimumSavedDuration = options.MinimumTrackDuration;
     }
 
     /// <summary>Aktueller Zustand.</summary>
@@ -181,9 +184,51 @@ public sealed class TrackSplitter
     public bool AutoSplit { get; set; }
 
     /// <summary>
+    /// Kürzere Titel werden nicht gespeichert (z. B. 60 s beim Radio). Nie kürzer als
+    /// <see cref="TrackSplitterOptions.MinimumTrackDuration"/>; die Trennung bei
+    /// Titelwechseln (<see cref="SplitTrack"/>) bleibt davon unberührt.
+    /// </summary>
+    public TimeSpan MinimumSavedDuration
+    {
+        get;
+        set => field = value > options.MinimumTrackDuration ? value : options.MinimumTrackDuration;
+    }
+
+    /// <summary>
+    /// Auslassen ein/aus (z. B. während Werbung): Beim Einschalten wird der laufende
+    /// Titel abgeschlossen; solange eingeschaltet, wird nichts aufgenommen. Danach
+    /// beginnt der nächste Titel mit dem nächsten Signal. Die Pausentaste bleibt davon unberührt.
+    /// </summary>
+    public bool IsSuppressed
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+            clearPreRoll();
+            if (value && State == RecorderState.Recording)
+            {
+                finishTrack();
+                State = RecorderState.Waiting;
+            }
+        }
+    }
+
+    /// <summary>
     /// Wird aufgerufen, wenn ein Titel beginnt oder endet (z. B. für die Markierung im Monitor).
     /// </summary>
     public event Action? TrackBoundary;
+
+    /// <summary>
+    /// Ein Titel wurde nicht gespeichert, weil er kürzer als <see cref="MinimumSavedDuration"/>
+    /// war (aber länger als ein bloßes Störgeräusch); mit seiner Länge.
+    /// </summary>
+    public event Action<TimeSpan>? TrackSkipped;
 
     /// <summary>
     /// Schaltet auf Aufnahme: Der erste Titel beginnt mit dem nächsten Signal.
@@ -283,6 +328,12 @@ public sealed class TrackSplitter
     /// <param name="currentTitle">Angezeigter Titel.</param>
     private void processBlock(ReadOnlySpan<byte> block, TrackTitle? currentTitle)
     {
+        // Ausgelassener Abschnitt (z. B. Werbung): weder aufnehmen noch als Vorlauf merken
+        if (IsSuppressed && State != RecorderState.Paused)
+        {
+            return;
+        }
+
         bool isSilent = isBelowThreshold(block);
         switch (State)
         {
@@ -412,10 +463,14 @@ public sealed class TrackSplitter
 
         currentFile = null;
         TimeSpan duration = CurrentTrackDuration;
-        if (duration < options.MinimumTrackDuration)
+        if (duration < MinimumSavedDuration)
         {
             file.Discard();
             TrackNumber--;
+            if (duration >= options.MinimumTrackDuration)
+            {
+                TrackSkipped?.Invoke(duration);
+            }
         }
         else
         {

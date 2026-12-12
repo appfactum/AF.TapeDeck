@@ -148,6 +148,7 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         recorder.SaveFailed += message => dispatcher.InvokeAsync(() => showMessage("Track not saved as planned", message, DeckMessageKind.Warning));
         recorder.CaptureFailed += error => dispatcher.InvokeAsync(() => onCaptureFailed(error));
         recorder.RecordingFailed += error => dispatcher.InvokeAsync(() => onRecordingFailed(error));
+        recorder.TrackSkipped += duration => dispatcher.InvokeAsync(() => onTrackSkipped(duration));
 
         RecordCommand = new RelayCommand(startRecording, () => CanRecord);
         PauseCommand = new RelayCommand(recorder.TogglePause, () => IsRecordingActive);
@@ -324,6 +325,9 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
     /// <summary>Lampe SYNC: wartet auf das Signal für den nächsten Titel.</summary>
     public bool IsSyncLampOn { get; private set => SetProperty(ref field, value); }
 
+    /// <summary>Lampe AD SKIP: Werbung beim Tuner wird gerade ausgelassen.</summary>
+    public bool IsAdSkipLampOn { get; private set => SetProperty(ref field, value); }
+
     /// <summary>Lampe SAVE: Titel werden gerade gespeichert.</summary>
     public bool IsSaveLampOn { get; private set => SetProperty(ref field, value); }
 
@@ -344,6 +348,9 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
 
     /// <summary>Hinweistext ohne erkannten Titel.</summary>
     private const string NoTitleText = "NO TITLE INFO – NAMES: TITEL001_MM_SS";
+
+    /// <summary>Anzeige, solange beim Tuner Werbung ausgelassen wird.</summary>
+    private const string AdvertisementTitleText = "ADVERTISING – NOT RECORDED";
 
     /// <summary>Statuszeile (letzte Meldung, z. B. gespeicherter Titel).</summary>
     public string StatusText { get; private set => SetProperty(ref field, value); } = string.Empty;
@@ -724,7 +731,9 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         IsTapeRunning = state == RecorderState.Recording;
         IsRecLampOn = state is RecorderState.Recording or RecorderState.Waiting;
         IsPauseLampOn = state == RecorderState.Paused;
-        IsSyncLampOn = state == RecorderState.Waiting && (now.TotalMilliseconds % 1000) < 600;
+        bool isSkippingAd = state != RecorderState.Stopped && recorder.IsSuppressing;
+        IsAdSkipLampOn = isSkippingAd;
+        IsSyncLampOn = state == RecorderState.Waiting && !isSkippingAd && (now.TotalMilliseconds % 1000) < 600;
         IsSaveLampOn = recorder.PendingSaves > 0;
         if (state != lastState)
         {
@@ -783,6 +792,15 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         TrackTitle? title;
         if (source.IsTuner)
         {
+            // Werbung: wird ausgelassen (je Datenblock im Recorder) – kein Titel, keine Trennung
+            if (tunerOutput.IsAdvertisement)
+            {
+                lastTitle = null;
+                recorder.SetCurrentTitle(null);
+                TitleText = AdvertisementTitleText;
+                return;
+            }
+
             // Tuner: Titel vom Sender, zeitgleich mit dem aufgenommenen Ton
             title = toRadioTitle(tunerOutput.CurrentTitle);
         }
@@ -817,6 +835,14 @@ public sealed class RecorderViewModel : ObservableObject, IAsyncDisposable
         recorder.SetCurrentTitle(title);
         TitleText = title?.DisplayText ?? NoTitleText;
     }
+
+    /// <summary>
+    /// Ein Titel vom Tuner war kürzer als eine Minute und wurde nicht gespeichert: in der Statuszeile melden.
+    /// </summary>
+    /// <param name="duration">Länge des verworfenen Stücks.</param>
+    private void onTrackSkipped(TimeSpan duration) =>
+        StatusText = string.Create(CultureInfo.InvariantCulture,
+            $"Not saved: {(int)duration.TotalMinutes}:{duration.Seconds:00} – tracks from the tuner are saved from {(int)AppAudioRecorder.TunerMinimumTrackDuration.TotalSeconds} seconds.");
 
     /// <summary>
     /// Macht aus dem Titel eines Radiosenders ("Interpret - Titel") einen Titel des Recorders.

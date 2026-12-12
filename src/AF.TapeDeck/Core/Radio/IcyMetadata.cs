@@ -10,6 +10,18 @@ namespace AF.TapeDeck.Core.Radio;
 /// </summary>
 public static class IcyMetadata
 {
+    /// <summary>
+    /// Titel, den <see cref="ParseStreamTitle"/> für einen vom Sender als Werbung
+    /// gekennzeichneten Block liefert (z. B. <c>adw_ad='true'</c> von Werbe-Servern).
+    /// </summary>
+    public const string AdvertisementTitle = "Advertisement";
+
+    /// <summary>
+    /// Kennzeichen von Werbe-Servern in Metadatenblöcken (z. B. AdsWizz/Triton:
+    /// <c>adw_ad='true'</c>, <c>insertionType='midroll'</c>).
+    /// </summary>
+    private static readonly string[] AdvertisementMarkers = ["adw_ad='true'", "adw_ad=\"true\"", "insertionType='", "insertionType=\""];
+
     /// <summary>Strikte UTF-8-Dekodierung (wirft bei ungültigen Bytes, dann gilt Latin-1).</summary>
     private static readonly Encoding StrictUtf8 = new UTF8Encoding(false, throwOnInvalidBytes: true);
 
@@ -18,7 +30,10 @@ public static class IcyMetadata
     /// enthalten; das Ende ist "';" bzw. das Blockende.
     /// </summary>
     /// <param name="block">Metadatenblock (mit Nullbytes aufgefüllt).</param>
-    /// <returns>Titel ohne umgebende Leerzeichen oder <c>null</c>, wenn keiner (oder ein leerer) enthalten ist.</returns>
+    /// <returns>
+    /// Titel ohne umgebende Leerzeichen; <see cref="AdvertisementTitle"/>, wenn der Block als
+    /// Werbung gekennzeichnet ist; <c>null</c>, wenn kein (oder ein leerer) Titel enthalten ist.
+    /// </returns>
     /// <example>
     /// <code>
     /// string? title = IcyMetadata.ParseStreamTitle("StreamTitle='a-ha - Take On Me';"u8);   // "a-ha - Take On Me"
@@ -33,6 +48,16 @@ public static class IcyMetadata
         }
 
         string text = decode(block);
+
+        // Vom Sender als Werbung gekennzeichnet: gilt unabhängig vom (oft leeren) Titel
+        foreach (string advertisementMarker in AdvertisementMarkers)
+        {
+            if (text.Contains(advertisementMarker, StringComparison.OrdinalIgnoreCase))
+            {
+                return AdvertisementTitle;
+            }
+        }
+
         const string Marker = "StreamTitle='";
         int start = text.IndexOf(Marker, StringComparison.OrdinalIgnoreCase);
         if (start < 0)

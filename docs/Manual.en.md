@@ -316,7 +316,7 @@ Switch the recorder on with the **RECORDER** key on the player (or **● Recorde
 |---|---|
 | Top left | Power key (⏻) – switches the recorder off |
 | Left | Cassette compartment (the reels turn while recording), below it **REC**, **❚❚** and **■** |
-| Middle | LED display with the lamps **● REC**, **SYNC**, **PAUSE** and **SAVE**, the format, the counter (**TRK** track number and length), the recognised title, the signal monitor and a status line (last saved file, **SAVED** count); below it the **SOURCE** selection |
+| Middle | LED display with the lamps **● REC**, **SYNC**, **PAUSE**, **SAVE** and **AD SKIP** (tuner only, section 9.4), the format, the counter (**TRK** track number and length), the recognised title, the signal monitor and a status line (last saved file, **SAVED** count); below it the **SOURCE** selection |
 | Right | Two analog VU meters (**LEVEL**), below them the format keys **MP3**, **FLAC**, **AAC** and **OGG** |
 | Bottom | **SPLIT AT PAUSES**, **SPLIT ON NEW TITLE**, **AUTO TAGS** and the folder (**SAVE TO**) |
 
@@ -412,7 +412,9 @@ Instead of frequencies, the dial carries genre ranges: **POP**, **ROCK**, **NEWS
 
 - The sound is recorded directly from the tuner – independent of **VOLUME**, **EQUALIZER** and **AUTO LEVEL**, and even on Windows 10 only the radio, without other sounds of the PC.
 - **Track names** come from the station. With **SPLIT ON NEW TITLE** every song becomes its own file, named after artist and title; with **AUTO TAGS** album, year and cover are added (section 8.4). The tuner assigns every title change to exactly the point in the sound where it can be heard; how well that matches the song depends on how punctually the station announces the title.
-- Stations without song information are recorded too; the files are then named `Titel001_…`, and **SPLIT AT PAUSES** or the pause key separate the songs.
+- **Ads are left out:** the recorder recognises advertising and station jingles by the information the station sends and does not record them – the **AD SKIP** lamp is lit and the display shows `ADVERTISING – NOT RECORDED`. The song before is finished; the next one starts as soon as music plays again. Counted as advertising is what the station itself marks as an ad (e.g. the ad servers of large stations), what carries a title like “Werbung”, “Advertisement”, “Commercial break”, “Promo” or “Jingle”, and what only shows the station's name (e.g. “Radio Hamburg” or “1LIVE – Mehr Musik”). Ads cannot be recognised reliably by the sound itself; if a station keeps sending the last song title during the ads, they stay in the recording – but then they usually fall below the minimum length.
+- **Minimum length one minute:** pieces from the tuner shorter than 60 seconds are not saved (jingles, weather, traffic, songs cut off at the start). The status line reports what was left out. Other sources are not affected.
+- Stations without song information are recorded too; the files are then named `Titel001_…`, and **SPLIT AT PAUSES** or the pause key separate the songs. Ads cannot be recognised then.
 - If you change the station while recording, the recording continues. If the cassette on the player takes over, the recording pauses until the radio plays again.
 
 > **Please respect copyright.** Recordings of radio broadcasts are usually permitted for private use only.

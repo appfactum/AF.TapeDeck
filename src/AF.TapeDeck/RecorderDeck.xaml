@@ -275,8 +275,11 @@
                                         <TextBlock Style="{StaticResource StatusLamp}" Text="SYNC" IsEnabled="{Binding IsSyncLampOn}" ToolTipService.ShowOnDisabled="True"
                                                    ToolTip="{controls:SuperTip 'Sync start', Text='Waiting for sound – the next track starts with the signal.'}"/>
                                         <TextBlock Style="{StaticResource StatusLamp}" Text="PAUSE" IsEnabled="{Binding IsPauseLampOn}"/>
-                                        <TextBlock Style="{StaticResource StatusLamp}" Margin="0" Text="SAVE" IsEnabled="{Binding IsSaveLampOn}" ToolTipService.ShowOnDisabled="True"
+                                        <TextBlock Style="{StaticResource StatusLamp}" Text="SAVE" IsEnabled="{Binding IsSaveLampOn}" ToolTipService.ShowOnDisabled="True"
                                                    ToolTip="{controls:SuperTip 'Saving', Text='Finished tracks are being converted and saved in the background.'}"/>
+                                        <!-- Nur beim Tuner: leuchtet, solange Werbung ausgelassen wird -->
+                                        <TextBlock Style="{StaticResource StatusLamp}" Margin="0" Text="AD SKIP" IsEnabled="{Binding IsAdSkipLampOn}" ToolTipService.ShowOnDisabled="True"
+                                                   ToolTip="{controls:SuperTip 'Ad skip', Text='When recording from the tuner, advertising and station jingles are recognised by the titles the station sends and left out. The lamp is lit while an ad is skipped.', Hint='Tracks from the tuner shorter than one minute are not saved either.'}"/>
                                     </StackPanel>
                                     <TextBlock Style="{StaticResource LedText}" FontSize="10" Margin="0,3,0,0" Opacity="0.75" TextTrimming="CharacterEllipsis"
                                                Text="{Binding FormatDisplayText, StringFormat='FORMAT  {0}'}"/>
